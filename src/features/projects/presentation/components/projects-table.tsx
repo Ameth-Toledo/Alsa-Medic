@@ -13,6 +13,7 @@ import {
 	getProjectSales,
 	getSalesTotals,
 } from "../../domain/project-rules";
+import { getProjectHref } from "../project-links";
 import { ProjectKindBadge, ProjectStatusBadge } from "./project-badges";
 
 interface ProjectsTableProps {
@@ -46,7 +47,7 @@ export default function ProjectsTable({
 						const totals = getSalesTotals(projectSales);
 
 						return (
-							<tr key={project.id} className={tableStyles.row}>
+							<tr key={project.id} className={tableStyles.clickableRow}>
 								<td className={tableStyles.td}>
 									<div className="flex items-center gap-3">
 										<span
@@ -56,9 +57,12 @@ export default function ProjectsTable({
 											{getInitials(project.name)}
 										</span>
 										<span>
-											<span className="block font-semibold text-foreground">
+											<a
+												href={getProjectHref(project.id)}
+												className={`block ${tableStyles.stretchedLink}`}
+											>
 												{project.name}
-											</span>
+											</a>
 											<span className="block text-[11px] text-muted-foreground">
 												{formatProjectCode(project.number)} ·{" "}
 												{projectSales.length} venta(s)

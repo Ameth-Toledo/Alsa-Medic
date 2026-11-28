@@ -1,6 +1,12 @@
+import { roundMoney } from "../../../core/lib/format-money";
 import { normalizeText, parseAmount } from "../../../core/lib/text";
 import type { Sale } from "../../sales/domain/models/sale";
 import { getSaleBalance } from "../../sales/domain/sale-status-rules";
+import type { Transaction } from "../../transactions/domain/models/transaction";
+import {
+	getTotals,
+	sortTransactions,
+} from "../../transactions/domain/transaction-rules";
 import type { Project, ProjectKind, ProjectStatus } from "./models/project";
 import type { ProjectForm, ProjectFormErrors } from "./models/project-form";
 
@@ -74,4 +80,33 @@ export function filterProjects(projects: Project[], filters: ProjectFilters) {
 			(filters.kind === "Todos" || project.kind === filters.kind) &&
 			(!filters.status || project.status === filters.status),
 	);
+}
+
+/** Todas las cifras del detalle salen de aquí para que siempre coincidan. */
+export function getProjectOverview(
+	project: Project,
+	allSales: Sale[],
+	allTransactions: Transaction[],
+) {
+	const sales = getProjectSales(project, allSales).sort(
+		(a, b) => b.date.localeCompare(a.date) || b.folio.localeCompare(a.folio),
+	);
+	const transactions = sortTransactions(
+		allTransactions.filter((item) => item.projectId === project.id),
+	);
+	const totals = getSalesTotals(sales);
+	const expenses = getTotals(transactions).expense;
+
+	return {
+		sales,
+		transactions,
+		...totals,
+		expenses,
+		/** Utilidad (caja) = Cobrado − Egresos. */
+		profit: roundMoney(totals.collected - expenses),
+		goalProgress:
+			project.incomeGoal > 0
+				? (totals.collected / project.incomeGoal) * 100
+				: null,
+	};
 }

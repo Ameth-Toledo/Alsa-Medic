@@ -11,6 +11,10 @@ const collection = createLocalStorageCollection<Project>(
 export const localStorageProjectRepository: ProjectRepository = {
 	getProjects: () => collection.read(),
 
+	deleteProject: (id) => {
+		collection.write(collection.read().filter((item) => item.id !== id));
+	},
+
 	saveProject: (project) => {
 		const projects = collection.read();
 		const exists = projects.some((item) => item.id === project.id);

@@ -1,0 +1,12 @@
+---
+import ProjectDetailView from '../../../features/projects/presentation/views/project-detail-view';
+import DashboardLayout from '../../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout
+	title="Detalle de proyecto · Alsa Medic"
+	activeHref="/proyectos"
+	headerLabel="Proyectos"
+>
+	<ProjectDetailView client:load />
+</DashboardLayout>
