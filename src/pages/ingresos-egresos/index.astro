@@ -1,0 +1,12 @@
+---
+import TransactionsView from '../../features/transactions/presentation/views/transactions-view';
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout
+	title="Ingresos y Egresos · Alsa Medic"
+	activeHref="/ingresos-egresos"
+	headerLabel="Ingresos y Egresos"
+>
+	<TransactionsView client:load />
+</DashboardLayout>

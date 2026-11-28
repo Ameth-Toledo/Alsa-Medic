@@ -41,7 +41,11 @@ describe("reglas de movimientos", () => {
 		const saved: Transaction[] = [];
 		const credits: CreditRequest[] = [];
 		new SaveTransactionUseCase(
-			{ getTransactions: () => saved, saveTransaction: (item) => saved.push(item) },
+			{
+				getTransactions: () => saved,
+				saveTransaction: (item) => saved.push(item),
+				deleteTransaction: () => {},
+			},
 			{ saveCreditRequest: (item) => credits.push(item) },
 		).execute({ ...form, origin: "credit", lender: "Financiera Ejemplo" });
 

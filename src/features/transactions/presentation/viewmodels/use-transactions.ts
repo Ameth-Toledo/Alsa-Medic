@@ -3,9 +3,11 @@
 import { getProjectsUseCase } from "../../../projects/di/project-use-cases";
 import { useLocalData } from "../../../../shared/hooks/use-local-data";
 import {
+	deleteTransactionUseCase,
 	getTransactionsUseCase,
 	saveTransactionUseCase,
 } from "../../di/transaction-use-cases";
+import type { Transaction } from "../../domain/models/transaction";
 import type { TransactionForm } from "../../domain/models/transaction-form";
 
 function loadTransactions() {
@@ -21,10 +23,15 @@ export function useTransactions() {
 		"No se pudieron cargar los movimientos.",
 	);
 
-	const saveTransaction = (form: TransactionForm) => {
-		saveTransactionUseCase.execute(form);
+	const saveTransaction = (form: TransactionForm, current?: Transaction) => {
+		saveTransactionUseCase.execute(form, current);
 		reload();
 	};
 
-	return { data, error, isLoading, reload, saveTransaction };
+	const deleteTransaction = (transaction: Transaction) => {
+		deleteTransactionUseCase.execute(transaction);
+		reload();
+	};
+
+	return { data, error, isLoading, reload, saveTransaction, deleteTransaction };
 }

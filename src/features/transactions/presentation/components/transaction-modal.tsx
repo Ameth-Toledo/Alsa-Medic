@@ -13,6 +13,7 @@ import { buttonStyles } from "../../../../shared/components/kit/styles";
 import type { Project } from "../../../projects/domain/models/project";
 import {
 	creditIncomeCategory,
+	type Transaction,
 	type TransactionType,
 } from "../../domain/models/transaction";
 import {
@@ -29,6 +30,8 @@ import {
 
 interface TransactionModalProps {
 	initialType: TransactionType;
+	/** Movimiento manual que se está editando. */
+	transaction?: Transaction;
 	initialProjectId?: string;
 	projects: Project[];
 	onClose: () => void;
@@ -42,18 +45,19 @@ const typeOptions: { value: TransactionType; label: string }[] = [
 
 export default function TransactionModal({
 	initialType,
+	transaction,
 	initialProjectId = "",
 	projects,
 	onClose,
 	onSave,
 }: TransactionModalProps) {
 	const [form, setForm] = useState<TransactionForm>(() => ({
-		type: initialType,
-		amount: "",
-		date: toIsoDate(new Date()),
-		category: getCategories(initialType)[0],
-		projectId: initialProjectId,
-		concept: "",
+		type: transaction?.type ?? initialType,
+		amount: transaction ? String(transaction.amount) : "",
+		date: transaction?.date ?? toIsoDate(new Date()),
+		category: transaction?.category ?? getCategories(initialType)[0],
+		projectId: transaction?.projectId ?? initialProjectId,
+		concept: transaction?.concept ?? "",
 		origin: "normal",
 		lender: "",
 		calculation: creditCalculations[0],
@@ -92,7 +96,7 @@ export default function TransactionModal({
 
 	return (
 		<Modal
-			title={`Nuevo ${noun}`}
+			title={`${transaction ? "Editar" : "Nuevo"} ${noun}`}
 			subtitle={
 				form.type === "Ingreso"
 					? "Registra una entrada de dinero"
@@ -173,7 +177,7 @@ export default function TransactionModal({
 				onChange={(event) => update({ concept: event.target.value })}
 			/>
 
-			{form.type === "Ingreso" && (
+			{form.type === "Ingreso" && !transaction && (
 				<SelectField
 					wide
 					label="Origen del ingreso"
