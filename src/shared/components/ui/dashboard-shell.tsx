@@ -2,6 +2,7 @@
 
 import { Bell, Moon, PanelLeft, Settings, Sun, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { useNavigationBadges } from "@/shared/navigation/presentation/viewmodels/use-navigation-badges";
 import { getNavigationItemsForReact } from "@/shared/navigation/presentation/viewmodels/use-navigation-react";
 import NotificationsPanel from "@/shared/notifications/presentation/components/notifications-panel";
 import {
@@ -37,6 +38,7 @@ export default function DashboardShell({
 }: DashboardShellProps) {
 	const [theme, setTheme] = useState<"dark" | "light">("dark");
 	const [notificationsOpen, setNotificationsOpen] = useState(false);
+	const badges = useNavigationBadges();
 	const activeLabel =
 		headerLabel ??
 		navigation.find((item) => item.href === activeHref)?.label ??
@@ -101,6 +103,7 @@ export default function DashboardShell({
 											href={href}
 											isActive={activeHref === href}
 											icon={<Icon className="size-4" />}
+											badge={badges[href]}
 										>
 											{label}
 										</AnimatedSidebarMenuButton>
