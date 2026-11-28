@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ChatMessage } from "../../domain/models/assistant-answer";
 import Kalashnikov, { type KalashnikovMood } from "./kalashnikov";
@@ -45,6 +45,8 @@ interface ChatPanelProps {
 	isThinking: boolean;
 	onAsk: (question: string) => boolean;
 	onClose: () => void;
+	muted: boolean;
+	onToggleMuted: () => void;
 }
 
 export default function ChatPanel({
@@ -53,6 +55,8 @@ export default function ChatPanel({
 	isThinking,
 	onAsk,
 	onClose,
+	muted,
+	onToggleMuted,
 }: ChatPanelProps) {
 	const [draft, setDraft] = useState("");
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -87,6 +91,20 @@ export default function ChatPanel({
 						Asistente · respuestas simuladas
 					</p>
 				</div>
+				<button
+					type="button"
+					onClick={onToggleMuted}
+					aria-pressed={muted}
+					aria-label="Silenciar el maullido"
+					title={muted ? "Activar el maullido" : "Silenciar el maullido"}
+					className={`${roundButton} hover:bg-muted`}
+				>
+					{muted ? (
+						<VolumeX aria-hidden="true" className="size-4" />
+					) : (
+						<Volume2 aria-hidden="true" className="size-4" />
+					)}
+				</button>
 				<button type="button" onClick={onClose} aria-label="Cerrar el chat" className={`${roundButton} hover:bg-muted`}>
 					<X aria-hidden="true" className="size-4" />
 				</button>

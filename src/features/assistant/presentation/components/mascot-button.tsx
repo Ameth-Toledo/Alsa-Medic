@@ -9,6 +9,8 @@ interface MascotButtonProps {
 	controls: string;
 	isThinking: boolean;
 	onClick: () => void;
+	/** El cursor se acercó (no aplica a pantallas táctiles). */
+	onCursorNear: () => void;
 }
 
 /** Patitas apoyadas en la orilla de la pantalla. */
@@ -31,7 +33,10 @@ function Paws() {
 
 /** Kaláshnikov asomado por la orilla; al tocarlo abre o cierra el chat. */
 const MascotButton = forwardRef<HTMLButtonElement, MascotButtonProps>(
-	function MascotButton({ expanded, controls, isThinking, onClick }, ref) {
+	function MascotButton(
+		{ expanded, controls, isThinking, onClick, onCursorNear },
+		ref,
+	) {
 		const [isNear, setIsNear] = useState(false);
 
 		return (
@@ -49,7 +54,11 @@ const MascotButton = forwardRef<HTMLButtonElement, MascotButtonProps>(
 					aria-expanded={expanded}
 					aria-controls={controls}
 					onClick={onClick}
-					onPointerEnter={() => setIsNear(true)}
+					onPointerEnter={(event) => {
+						setIsNear(true);
+						// Al tocar la pantalla ya suena con el clic.
+						if (event.pointerType === "mouse") onCursorNear();
+					}}
 					onPointerLeave={() => setIsNear(false)}
 					onFocus={() => setIsNear(true)}
 					onBlur={() => setIsNear(false)}

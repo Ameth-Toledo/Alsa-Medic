@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { subscribeToOpenAssistant } from "../assistant-events";
 import { useAssistantChat } from "../viewmodels/use-assistant-chat";
+import { useMeow } from "../viewmodels/use-meow";
 import ChatPanel from "./chat-panel";
 import MascotButton from "./mascot-button";
 
@@ -13,6 +14,7 @@ export default function AssistantLauncher() {
 	const [isOpen, setIsOpen] = useState(false);
 	const buttonRef = useRef<HTMLButtonElement>(null);
 	const { messages, isThinking, ask } = useAssistantChat();
+	const { muted, meow, toggleMuted } = useMeow();
 
 	const close = useCallback(() => {
 		setIsOpen(false);
@@ -47,6 +49,8 @@ export default function AssistantLauncher() {
 					isThinking={isThinking}
 					onAsk={ask}
 					onClose={close}
+					muted={muted}
+					onToggleMuted={toggleMuted}
 				/>
 			)}
 			<MascotButton
@@ -54,7 +58,16 @@ export default function AssistantLauncher() {
 				expanded={isOpen}
 				controls={PANEL_ID}
 				isThinking={isThinking}
-				onClick={() => (isOpen ? close() : setIsOpen(true))}
+				onCursorNear={() => meow("hover")}
+				onClick={() => {
+					if (isOpen) {
+						close();
+						return;
+					}
+					// Maúlla al abrir, no al cerrar.
+					meow("click");
+					setIsOpen(true);
+				}}
 			/>
 		</>
 	);
