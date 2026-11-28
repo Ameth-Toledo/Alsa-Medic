@@ -4,7 +4,6 @@ import {
 	ArrowDown,
 	ArrowLeftRight,
 	ArrowUp,
-	Download,
 	SearchX,
 	Wallet,
 } from "lucide-react";
@@ -15,6 +14,7 @@ import {
 	formatSignedMoney,
 } from "../../../../core/lib/format-money";
 import ConfirmDialog from "../../../../shared/components/kit/confirm-dialog";
+import DownloadButton from "../../../../shared/components/kit/download-button";
 import {
 	EmptyState,
 	ErrorState,
@@ -61,7 +61,7 @@ const periodOptions: { value: PeriodFilter; label: string }[] = [
 ];
 
 const selectStyles =
-	"h-9 min-w-0 max-w-full flex-1 rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none";
+	"h-9 min-w-40 max-w-full flex-1 rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none";
 
 type ModalState = { type: TransactionType; transaction?: Transaction } | null;
 
@@ -183,20 +183,21 @@ export default function TransactionsView() {
 										✕ Limpiar filtros
 									</button>
 								)}
-								<button
-									type="button"
-									disabled={filtered.length === 0}
-									onClick={() =>
-										downloadCsv(
-											`movimientos-${today}.csv`,
-											buildTransactionsCsv(filtered, projects),
-										)
-									}
-									className={`${buttonStyles.secondary} ml-auto`}
-								>
-									<Download aria-hidden="true" className="size-4" />
-									CSV
-								</button>
+								<div className="ml-auto">
+									{/* La clave reinicia el botón cuando cambian los filtros. */}
+									<DownloadButton
+										key={JSON.stringify(filters)}
+										label="CSV"
+										description="Descargar en CSV los movimientos del filtro actual"
+										disabled={filtered.length === 0}
+										onDownload={() =>
+											downloadCsv(
+												`movimientos-${today}.csv`,
+												buildTransactionsCsv(filtered, projects),
+											)
+										}
+									/>
+								</div>
 							</div>
 
 							{filtered.length === 0 ? (

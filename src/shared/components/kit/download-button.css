@@ -1,0 +1,257 @@
+/* ------------------------------------------------------------------
+   From Uiverse.io by nazar-gavrylyk - https://uiverse.io/nazar-gavrylyk/evil-dragon-24
+   MIT License, Copyright (c) nazar-gavrylyk (Nazar)
+   Adaptado: clases con prefijo "dl-", colores por tema, teclado y estado
+   deshabilitado.
+   ------------------------------------------------------------------ */
+.dl-container {
+	--dl-blue: rgb(91, 91, 240);
+	--dl-fill: #3333a8;
+	--dl-text: var(--foreground);
+	--dl-dot: rgb(91, 91, 240);
+	--dl-pulse: 91, 91, 240;
+	box-sizing: border-box;
+	width: 160px;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+/* En oscuro: azul sin matiz morado y los detalles blancos del original. */
+.dark .dl-container {
+	--dl-blue: rgb(47, 111, 196);
+	--dl-fill: #17457f;
+	--dl-text: #fff;
+	--dl-dot: #fff;
+	--dl-pulse: 147, 197, 253;
+}
+
+.dl-label {
+	background-color: transparent;
+	border: 2px solid var(--dl-blue);
+	display: flex;
+	align-items: center;
+	border-radius: 50px;
+	width: 160px;
+	cursor: pointer;
+	transition: all 0.4s ease;
+	padding: 5px;
+	position: relative;
+}
+
+.dl-label::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background-color: var(--dl-dot);
+	width: 8px;
+	height: 8px;
+	transition: all 0.4s ease;
+	border-radius: 100%;
+	margin: auto;
+	opacity: 0;
+	visibility: hidden;
+}
+
+/* Oculto a la vista, pero se puede enfocar y activar con el teclado. */
+.dl-input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.dl-label:has(.dl-input:focus-visible) {
+	outline: 2px solid var(--ring);
+	outline-offset: 3px;
+}
+
+.dl-label:has(.dl-input:disabled) {
+	cursor: not-allowed;
+	opacity: 0.45;
+}
+
+.dl-title {
+	margin: 0;
+	font-size: 17px;
+	line-height: 1.2;
+	color: var(--dl-text);
+	transition: all 0.4s ease;
+	position: absolute;
+	right: 18px;
+	bottom: 17px;
+	min-width: 76px;
+	text-align: center;
+}
+
+.dl-title:last-child {
+	min-width: 0;
+	opacity: 0;
+	visibility: hidden;
+}
+
+.dl-circle {
+	height: 45px;
+	width: 45px;
+	flex: none;
+	border-radius: 50%;
+	background-color: var(--dl-blue);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	transition: all 0.4s ease;
+	position: relative;
+	box-shadow: 0 0 0 0 rgb(var(--dl-pulse));
+	overflow: hidden;
+}
+
+.dl-circle .dl-icon {
+	color: #fff;
+	width: 30px;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	transition: all 0.4s ease;
+}
+
+.dl-circle .dl-square {
+	aspect-ratio: 1;
+	width: 15px;
+	border-radius: 2px;
+	background-color: #fff;
+	opacity: 0;
+	visibility: hidden;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	transition: all 0.4s ease;
+}
+
+.dl-circle::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0;
+	background-color: var(--dl-fill);
+	width: 100%;
+	height: 0;
+	transition: all 0.4s ease;
+}
+
+.dl-label:has(.dl-input:checked) {
+	width: 57px;
+	animation: dl-installed 0.4s ease 3.5s forwards;
+}
+
+.dl-label:has(.dl-input:checked)::before {
+	animation: dl-rotate 3s ease-in-out 0.4s forwards;
+}
+
+.dl-label .dl-input:checked + .dl-circle {
+	animation:
+		dl-pulse 1s forwards,
+		dl-circle-delete 0.2s ease 3.5s forwards;
+	rotate: 180deg;
+}
+
+.dl-label .dl-input:checked + .dl-circle::before {
+	animation: dl-installing 3s ease-in-out forwards;
+}
+
+.dl-label .dl-input:checked + .dl-circle .dl-icon {
+	opacity: 0;
+	visibility: hidden;
+}
+
+.dl-label .dl-input:checked ~ .dl-circle .dl-square {
+	opacity: 1;
+	visibility: visible;
+}
+
+.dl-label .dl-input:checked ~ .dl-title {
+	opacity: 0;
+	visibility: hidden;
+}
+
+.dl-label .dl-input:checked ~ .dl-title:last-child {
+	animation: dl-show-message 0.4s ease 3.5s forwards;
+}
+
+@keyframes dl-pulse {
+	0% {
+		scale: 0.95;
+		box-shadow: 0 0 0 0 rgba(var(--dl-pulse), 0.7);
+	}
+	70% {
+		scale: 1;
+		box-shadow: 0 0 0 16px rgba(var(--dl-pulse), 0);
+	}
+	100% {
+		scale: 0.95;
+		box-shadow: 0 0 0 0 rgba(var(--dl-pulse), 0);
+	}
+}
+
+@keyframes dl-installing {
+	from {
+		height: 0;
+	}
+	to {
+		height: 100%;
+	}
+}
+
+@keyframes dl-rotate {
+	0% {
+		transform: rotate(-90deg) translate(27px) rotate(0);
+		opacity: 1;
+		visibility: visible;
+	}
+	99% {
+		transform: rotate(270deg) translate(27px) rotate(270deg);
+		opacity: 1;
+		visibility: visible;
+	}
+	100% {
+		opacity: 0;
+		visibility: hidden;
+	}
+}
+
+@keyframes dl-installed {
+	100% {
+		width: 150px;
+		border-color: rgb(35, 174, 35);
+	}
+}
+
+@keyframes dl-circle-delete {
+	100% {
+		opacity: 0;
+		visibility: hidden;
+	}
+}
+
+@keyframes dl-show-message {
+	100% {
+		opacity: 1;
+		visibility: visible;
+		right: 56px;
+	}
+}
+
+/* Sin movimiento: se pasa directo al estado final. */
+@media (prefers-reduced-motion: reduce) {
+	.dl-container *,
+	.dl-container *::before,
+	.dl-label::before {
+		animation-duration: 0.01ms !important;
+		animation-delay: 0ms !important;
+		transition: none !important;
+	}
+}
