@@ -190,6 +190,33 @@ body::before {
   color: var(--on-ink);
 }
 
+/*
+ * La flecha nativa de los select queda pegada al borde redondeado: se dibuja
+ * una propia, centrada y con el mismo margen en todos.
+ */
+.aether-content select {
+  appearance: none;
+  padding-inline: 1rem 2.5rem;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 0.75rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.aether-content select:disabled {
+  cursor: default;
+}
+
+:root {
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2355555e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.25 6 7.75l3.5-3.5'/%3E%3C/svg%3E");
+}
+
+.dark {
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23c3c9d4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.25 6 7.75l3.5-3.5'/%3E%3C/svg%3E");
+}
+
 .aether-content th {
   font-family: var(--font-jetbrains), monospace;
   font-size: 10px;

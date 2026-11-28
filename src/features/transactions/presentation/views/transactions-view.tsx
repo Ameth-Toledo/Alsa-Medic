@@ -169,7 +169,7 @@ export default function TransactionsView() {
 									aria-label="Filtrar por proyecto"
 									value={filters.projectId}
 									onChange={(event) => updateFilters({ projectId: event.target.value })}
-									className={`${selectStyles} sm:max-w-56`}
+									className={`${selectStyles} sm:max-w-48`}
 								>
 									<option value="">Todos los proyectos</option>
 									{projects.map((project) => (

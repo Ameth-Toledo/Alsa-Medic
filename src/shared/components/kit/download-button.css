@@ -2,7 +2,7 @@
    From Uiverse.io by nazar-gavrylyk - https://uiverse.io/nazar-gavrylyk/evil-dragon-24
    MIT License, Copyright (c) nazar-gavrylyk (Nazar)
    Adaptado: clases con prefijo "dl-", colores por tema, teclado y estado
-   deshabilitado.
+   deshabilitado. Medidas reducidas a los 36 px de los demás controles.
    ------------------------------------------------------------------ */
 .dl-container {
 	--dl-blue: rgb(91, 91, 240);
@@ -11,7 +11,8 @@
 	--dl-dot: rgb(91, 91, 240);
 	--dl-pulse: 91, 91, 240;
 	box-sizing: border-box;
-	width: 160px;
+	width: 104px;
+	height: 36px;
 	margin: 0;
 	padding: 0;
 	display: flex;
@@ -34,10 +35,12 @@
 	display: flex;
 	align-items: center;
 	border-radius: 50px;
-	width: 160px;
+	box-sizing: border-box;
+	width: 104px;
+	height: 36px;
 	cursor: pointer;
 	transition: all 0.4s ease;
-	padding: 5px;
+	padding: 2px;
 	position: relative;
 }
 
@@ -46,8 +49,8 @@
 	position: absolute;
 	inset: 0;
 	background-color: var(--dl-dot);
-	width: 8px;
-	height: 8px;
+	width: 5px;
+	height: 5px;
 	transition: all 0.4s ease;
 	border-radius: 100%;
 	margin: auto;
@@ -76,14 +79,16 @@
 
 .dl-title {
 	margin: 0;
-	font-size: 17px;
+	font-size: 12px;
+	font-weight: 500;
 	line-height: 1.2;
 	color: var(--dl-text);
 	transition: all 0.4s ease;
 	position: absolute;
-	right: 18px;
-	bottom: 17px;
-	min-width: 76px;
+	top: 50%;
+	translate: 0 -50%;
+	right: 6px;
+	min-width: 62px;
 	text-align: center;
 }
 
@@ -94,8 +99,8 @@
 }
 
 .dl-circle {
-	height: 45px;
-	width: 45px;
+	height: 28px;
+	width: 28px;
 	flex: none;
 	border-radius: 50%;
 	background-color: var(--dl-blue);
@@ -110,7 +115,7 @@
 
 .dl-circle .dl-icon {
 	color: #fff;
-	width: 30px;
+	width: 19px;
 	position: absolute;
 	top: 50%;
 	left: 50%;
@@ -120,7 +125,7 @@
 
 .dl-circle .dl-square {
 	aspect-ratio: 1;
-	width: 15px;
+	width: 9px;
 	border-radius: 2px;
 	background-color: #fff;
 	opacity: 0;
@@ -144,7 +149,7 @@
 }
 
 .dl-label:has(.dl-input:checked) {
-	width: 57px;
+	width: 36px;
 	animation: dl-installed 0.4s ease 3.5s forwards;
 }
 
@@ -189,7 +194,7 @@
 	}
 	70% {
 		scale: 1;
-		box-shadow: 0 0 0 16px rgba(var(--dl-pulse), 0);
+		box-shadow: 0 0 0 10px rgba(var(--dl-pulse), 0);
 	}
 	100% {
 		scale: 0.95;
@@ -208,12 +213,12 @@
 
 @keyframes dl-rotate {
 	0% {
-		transform: rotate(-90deg) translate(27px) rotate(0);
+		transform: rotate(-90deg) translate(17px) rotate(0);
 		opacity: 1;
 		visibility: visible;
 	}
 	99% {
-		transform: rotate(270deg) translate(27px) rotate(270deg);
+		transform: rotate(270deg) translate(17px) rotate(270deg);
 		opacity: 1;
 		visibility: visible;
 	}
@@ -225,7 +230,7 @@
 
 @keyframes dl-installed {
 	100% {
-		width: 150px;
+		width: 100px;
 		border-color: rgb(35, 174, 35);
 	}
 }
@@ -241,7 +246,7 @@
 	100% {
 		opacity: 1;
 		visibility: visible;
-		right: 56px;
+		right: 34px;
 	}
 }
 
