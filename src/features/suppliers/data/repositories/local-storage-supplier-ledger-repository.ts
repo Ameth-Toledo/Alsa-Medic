@@ -19,4 +19,16 @@ const payments = createLocalStorageCollection<SupplierPayment>(
 export const localStorageSupplierLedgerRepository: SupplierLedgerRepository = {
 	getPurchases: () => purchases.read(),
 	getPayments: () => payments.read(),
+	savePurchase: (purchase) => {
+		purchases.write([...purchases.read(), purchase]);
+	},
+	savePayment: (payment) => {
+		payments.write([...payments.read(), payment]);
+	},
+	deletePurchase: (id) => {
+		purchases.write(purchases.read().filter((item) => item.id !== id));
+	},
+	deletePayment: (id) => {
+		payments.write(payments.read().filter((item) => item.id !== id));
+	},
 };

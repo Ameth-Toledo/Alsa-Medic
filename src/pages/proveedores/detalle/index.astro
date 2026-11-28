@@ -1,0 +1,12 @@
+---
+import SupplierDetailView from '../../../features/suppliers/presentation/views/supplier-detail-view';
+import DashboardLayout from '../../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout
+	title="Detalle de proveedor · Alsa Medic"
+	activeHref="/proveedores"
+	headerLabel="Proveedores"
+>
+	<SupplierDetailView client:load />
+</DashboardLayout>

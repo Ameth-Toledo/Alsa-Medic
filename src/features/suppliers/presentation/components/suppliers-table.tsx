@@ -10,6 +10,7 @@ import type { Purchase } from "../../domain/models/purchase";
 import type { Supplier } from "../../domain/models/supplier";
 import type { SupplierPayment } from "../../domain/models/supplier-payment";
 import { getSupplierBalance } from "../../domain/supplier-rules";
+import { getSupplierHref } from "../supplier-links";
 
 const avatarColors = [
 	"42,120,214",
@@ -52,7 +53,7 @@ export default function SuppliersTable({
 						const color = avatarColors[(supplier.number - 1) % avatarColors.length];
 
 						return (
-							<tr key={supplier.id} className={tableStyles.row}>
+							<tr key={supplier.id} className={tableStyles.clickableRow}>
 								<td className={tableStyles.td}>
 									<div className="flex items-center gap-3">
 										<span
@@ -66,9 +67,12 @@ export default function SuppliersTable({
 											{getInitials(supplier.name)}
 										</span>
 										<span>
-											<span className="block font-semibold text-foreground">
+											<a
+												href={getSupplierHref(supplier.id)}
+												className={`block ${tableStyles.stretchedLink}`}
+											>
 												{supplier.name}
-											</span>
+											</a>
 											{supplier.email && (
 												<span className="block text-[11px] text-muted-foreground">
 													{supplier.email}

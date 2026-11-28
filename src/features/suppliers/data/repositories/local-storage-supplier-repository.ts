@@ -11,6 +11,10 @@ const collection = createLocalStorageCollection<Supplier>(
 export const localStorageSupplierRepository: SupplierRepository = {
 	getSuppliers: () => collection.read(),
 
+	deleteSupplier: (id) => {
+		collection.write(collection.read().filter((item) => item.id !== id));
+	},
+
 	saveSupplier: (supplier) => {
 		const suppliers = collection.read();
 		const exists = suppliers.some((item) => item.id === supplier.id);

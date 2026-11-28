@@ -1,6 +1,7 @@
-import { roundMoney } from "../../../core/lib/format-money";
-import { normalizeText } from "../../../core/lib/text";
+import { formatMoney, roundMoney } from "../../../core/lib/format-money";
+import { normalizeText, parseAmount } from "../../../core/lib/text";
 import type { Purchase } from "./models/purchase";
+import type { PaymentForm, PurchaseForm } from "./models/purchase-form";
 import type { Supplier } from "./models/supplier";
 import type { SupplierForm, SupplierFormErrors } from "./models/supplier-form";
 import type { SupplierPayment } from "./models/supplier-payment";
@@ -68,4 +69,68 @@ export function filterSuppliers(suppliers: Supplier[], query: string) {
 				].join(" "),
 			).includes(text),
 	);
+}
+
+export const TAX_RATE = 0.16;
+
+export function getPurchaseFormTotals(form: PurchaseForm) {
+	const subtotal = roundMoney(
+		form.items.reduce(
+			(sum, item) =>
+				sum +
+				(parseAmount(item.quantity) || 0) * (parseAmount(item.unitCost) || 0),
+			0,
+		),
+	);
+	const shipping = roundMoney(parseAmount(form.shipping) || 0);
+	const tax = form.includesTax ? roundMoney(subtotal * TAX_RATE) : 0;
+
+	return { subtotal, shipping, tax, total: roundMoney(subtotal + shipping + tax) };
+}
+
+/** Las claves de artículo son `concept-1`, `quantity-1`, `unitCost-1`. */
+export function validatePurchase(form: PurchaseForm) {
+	const errors: Record<string, string> = {};
+	if (!form.date) errors.date = "Elige una fecha.";
+
+	form.items.forEach((item) => {
+		if (!item.concept.trim()) {
+			errors[`concept-${item.key}`] = "Escribe el artículo o concepto.";
+		}
+		const quantity = parseAmount(item.quantity);
+		if (!(quantity > 0)) {
+			errors[`quantity-${item.key}`] = "Debe ser mayor a 0.";
+		} else if (item.productId && !Number.isInteger(quantity)) {
+			errors[`quantity-${item.key}`] = "Usa un número entero.";
+		}
+		if (!(parseAmount(item.unitCost) >= 0)) {
+			errors[`unitCost-${item.key}`] = "Escribe un costo de 0 o más.";
+		}
+	});
+
+	if (form.shipping.trim() && !(parseAmount(form.shipping) >= 0)) {
+		errors.shipping = "El envío debe ser 0 o más.";
+	}
+	if (
+		Object.keys(errors).length === 0 &&
+		!(getPurchaseFormTotals(form).total > 0)
+	) {
+		errors.total = "El total debe ser mayor a 0.";
+	}
+
+	return errors;
+}
+
+export function validatePayment(form: PaymentForm, balance: number) {
+	const errors: Partial<Record<keyof PaymentForm, string>> = {};
+	const amount = parseAmount(form.amount);
+
+	if (!(amount > 0)) {
+		errors.amount = "El monto debe ser mayor a 0.";
+	} else if (roundMoney(amount) > balance) {
+		errors.amount = `No puede ser mayor al saldo (${formatMoney(balance)}).`;
+	}
+	if (!form.date) errors.date = "Elige una fecha.";
+
+	return errors;
 }
