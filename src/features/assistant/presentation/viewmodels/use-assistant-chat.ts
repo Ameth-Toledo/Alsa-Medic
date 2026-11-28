@@ -14,7 +14,7 @@ const REPLY_DELAY = 500;
 const greeting: ChatMessage = {
 	id: 0,
 	author: "assistant",
-	text: "Hola. Pregúntame sobre los datos del sistema. Por ahora mis respuestas son simuladas y usan datos de ejemplo.",
+	text: "¡Miau! Soy Kaláshnikov. Pregúntame sobre los datos del sistema. Por ahora mis respuestas son simuladas y usan datos de ejemplo.",
 };
 
 /** La conversación se conserva al cambiar de página, solo en esta pestaña. */

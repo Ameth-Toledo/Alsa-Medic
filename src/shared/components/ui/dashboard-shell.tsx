@@ -213,7 +213,7 @@ export default function DashboardShell({
 					</div>
 				</header>
 
-				<div className="aether-content min-h-0 flex-1 overflow-y-auto pb-24">
+				<div className="aether-content min-h-0 flex-1 overflow-y-auto pb-28">
 					{children}
 				</div>
 			</AnimatedSidebarInset>

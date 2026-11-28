@@ -3,6 +3,7 @@
 import { ArrowRight, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ChatMessage } from "../../domain/models/assistant-answer";
+import Kalashnikov, { type KalashnikovMood } from "./kalashnikov";
 import "../styles/assistant-chat.css";
 
 const suggestions = [
@@ -12,6 +13,28 @@ const suggestions = [
 	"Ingresos y egresos",
 	"Resumen de ventas",
 ];
+
+/** Piensa mientras consulta y se alegra un momento al responder. */
+function useReplyMood(isThinking: boolean): KalashnikovMood {
+	const [isHappy, setIsHappy] = useState(false);
+	const wasThinking = useRef(false);
+
+	useEffect(() => {
+		const justAnswered = wasThinking.current && !isThinking;
+		wasThinking.current = isThinking;
+		if (!justAnswered) return;
+
+		setIsHappy(true);
+		const timer = window.setTimeout(() => setIsHappy(false), 1500);
+		return () => {
+			window.clearTimeout(timer);
+			setIsHappy(false);
+		};
+	}, [isThinking]);
+
+	if (isThinking) return "thinking";
+	return isHappy ? "happy" : "idle";
+}
 
 const roundButton =
 	"grid size-9 shrink-0 place-items-center rounded-full border border-border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring";
@@ -34,6 +57,7 @@ export default function ChatPanel({
 	const [draft, setDraft] = useState("");
 	const inputRef = useRef<HTMLInputElement>(null);
 	const logRef = useRef<HTMLDivElement>(null);
+	const avatarMood = useReplyMood(isThinking);
 
 	useEffect(() => {
 		inputRef.current?.focus();
@@ -51,13 +75,16 @@ export default function ChatPanel({
 
 	return (
 		<section id={id} role="dialog" aria-labelledby={`${id}-title`} className="ai-chat">
-			<div className="flex items-center gap-3 border-border border-b py-4 pr-4 pl-5">
+			<div className="flex items-center gap-3 border-border border-b py-3 pr-4 pl-4">
+				<div className="ai-chat-avatar">
+					<Kalashnikov mood={avatarMood} />
+				</div>
 				<div className="min-w-0 flex-1">
 					<h2 id={`${id}-title`} className="text-sm font-semibold">
-						Asistente Alsa Medic
+						Kaláshnikov
 					</h2>
 					<p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
-						Demostración · respuestas simuladas
+						Asistente · respuestas simuladas
 					</p>
 				</div>
 				<button type="button" onClick={onClose} aria-label="Cerrar el chat" className={`${roundButton} hover:bg-muted`}>

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { subscribeToOpenAssistant } from "../assistant-events";
 import { useAssistantChat } from "../viewmodels/use-assistant-chat";
 import ChatPanel from "./chat-panel";
-import SparkleButton from "./sparkle-button";
+import MascotButton from "./mascot-button";
 
 const PANEL_ID = "assistant-chat";
 
@@ -49,11 +49,11 @@ export default function AssistantLauncher() {
 					onClose={close}
 				/>
 			)}
-			<SparkleButton
+			<MascotButton
 				ref={buttonRef}
-				label="Consultar IA"
 				expanded={isOpen}
 				controls={PANEL_ID}
+				isThinking={isThinking}
 				onClick={() => (isOpen ? close() : setIsOpen(true))}
 			/>
 		</>
