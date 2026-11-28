@@ -3,6 +3,7 @@
 import { Bell, Moon, PanelLeft, Settings, Sun, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useCurrentBreadcrumb } from "@/shared/navigation/presentation/breadcrumb-store";
+import AssistantLauncher from "@/features/assistant/presentation/components/assistant-launcher";
 import { useNavigationBadges } from "@/shared/navigation/presentation/viewmodels/use-navigation-badges";
 import { getNavigationItemsForReact } from "@/shared/navigation/presentation/viewmodels/use-navigation-react";
 import NotificationsPanel from "@/shared/notifications/presentation/components/notifications-panel";
@@ -71,12 +72,12 @@ export default function DashboardShell({
 	};
 
 	return (
-		<AnimatedSidebarProvider className="min-h-svh bg-background">
+		<AnimatedSidebarProvider className="min-h-svh">
 			<AnimatedSidebar
 				ariaLabel="Navegación principal"
 				collapsible="icon"
 				className="min-h-0"
-				panelClassName="h-svh border-foreground/[0.08]"
+				panelClassName="aether-sidebar h-svh"
 			>
 				<AnimatedSidebarHeader className="p-3 pb-2">
 					<div className="flex min-h-11 items-center gap-3 overflow-hidden px-2">
@@ -142,7 +143,7 @@ export default function DashboardShell({
 			</AnimatedSidebar>
 
 			<AnimatedSidebarInset>
-				<header className="flex h-16 shrink-0 items-center gap-3 border-border border-b px-4">
+				<header className="aether-header flex h-14 shrink-0 items-center gap-3 px-4">
 					<AnimatedSidebarTrigger className="text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
 						<PanelLeft aria-hidden="true" className="size-4" />
 					</AnimatedSidebarTrigger>
@@ -212,8 +213,12 @@ export default function DashboardShell({
 					</div>
 				</header>
 
-				<div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+				<div className="aether-content min-h-0 flex-1 overflow-y-auto pb-24">
+					{children}
+				</div>
 			</AnimatedSidebarInset>
+
+			<AssistantLauncher />
 
 			<NotificationsPanel
 				open={notificationsOpen}

@@ -1,0 +1,50 @@
+/* ------------------------------------------------------------------
+   From Uiverse.io by JkHuger - https://uiverse.io/JkHuger/fat-bat-0
+   MIT License, Copyright (c) JHEY - https://codepen.io/jh3y/pen/LYJMPBL, Jhey - https://codepen.io/jh3y/pen/LYJMPBL
+   Adaptado: clases con prefijo "ai-" y reglas limitadas a este botón.
+   ------------------------------------------------------------------ */
+.ai-launcher{position:fixed;right:22px;bottom:22px;z-index:40;isolation:isolate;--transition:.25s;--spark:1.8s;--cut:.1em;
+--ai-hue:260;--ai-hue-a:270;--ai-sat:97%;--ai-light-a:72%;--ai-light-b:70%;--ai-light-base:44%;--ai-glow:.75}
+.dark .ai-launcher{--ai-hue:215;--ai-hue-a:208;--ai-sat:70%;--ai-light-a:46%;--ai-light-b:38%;--ai-light-base:20%;--ai-glow:.28}
+.ai-launcher{font-family:var(--font-inter),sans-serif}
+.ai-sparkle-button{--active:0;--bg:radial-gradient(40% 50% at center 100%,hsl(var(--ai-hue-a) calc(var(--active) * var(--ai-sat)) var(--ai-light-a) / var(--active)),transparent),radial-gradient(80% 100% at center 120%,hsl(var(--ai-hue) calc(var(--active) * var(--ai-sat)) var(--ai-light-b) / var(--active)),transparent),hsl(var(--ai-hue) calc(var(--active) * var(--ai-sat)) calc((var(--active) * var(--ai-light-base)) + 12%));
+background:var(--bg);font-size:1.05rem;font-weight:500;border:0;cursor:pointer;padding:1em 1em;display:flex;align-items:center;gap:.25em;white-space:nowrap;border-radius:100px;position:relative;
+box-shadow:0 0 calc(var(--active) * 3em) calc(var(--active) * 1em) hsl(var(--ai-hue) var(--ai-sat) 61% / var(--ai-glow)),0 0em 0 0 hsl(var(--ai-hue) calc(var(--active) * var(--ai-sat)) calc((var(--active) * var(--ai-light-base)) + 30%)) inset,0 -.05em 0 0 hsl(var(--ai-hue) calc(var(--active) * var(--ai-sat)) calc(var(--active) * var(--ai-light-base))) inset;
+scale:calc(1 + (var(--active) * .1));transition:.3s}
+.ai-sparkle-button:active{scale:1;transition:.3s}
+.ai-sparkle path{color:hsl(0 0% calc((var(--active,0) * 70%) + var(--base)));transform-box:fill-box;transform-origin:center;fill:currentColor;stroke:currentColor;animation-delay:calc((var(--transition) * 1.5) + (var(--delay) * 1s));animation-duration:.6s;transition:color var(--transition)}
+.ai-sparkle-button:is(:hover,:focus-visible) .ai-sparkle path{animation-name:ai-bounce}
+@keyframes ai-bounce{35%,65%{scale:var(--scale)}}
+.ai-sparkle path:nth-of-type(1){--scale:.5;--delay:.1;--base:40%}
+.ai-sparkle path:nth-of-type(2){--scale:1.5;--delay:.2;--base:20%}
+.ai-sparkle path:nth-of-type(3){--scale:2.5;--delay:.35;--base:30%}
+.ai-sparkle-button::before{content:"";position:absolute;inset:-.2em;z-index:-1;border:.25em solid hsl(var(--ai-hue) var(--ai-sat) 50% / .5);border-radius:100px;opacity:var(--active,0);transition:opacity var(--transition)}
+.ai-spark{position:absolute;inset:0;border-radius:100px;rotate:0deg;overflow:hidden;-webkit-mask:linear-gradient(white,transparent 50%);mask:linear-gradient(white,transparent 50%);animation:ai-flip calc(var(--spark) * 2) infinite steps(2,end)}
+@keyframes ai-flip{to{rotate:360deg}}
+.ai-spark::before{content:"";position:absolute;width:200%;aspect-ratio:1;top:0%;left:50%;z-index:-1;translate:-50% -15%;rotate:0;transform:rotate(-90deg);opacity:calc((var(--active)) + .4);background:conic-gradient(from 0deg,transparent 0 340deg,white 360deg);transition:opacity var(--transition);animation:ai-rotate var(--spark) linear infinite both}
+.ai-spark::after{content:"";position:absolute;inset:var(--cut);border-radius:100px}
+.ai-backdrop{position:absolute;inset:var(--cut);background:var(--bg);border-radius:100px;transition:background var(--transition)}
+@keyframes ai-rotate{to{transform:rotate(90deg)}}
+.ai-sparkle-button:is(:hover,:focus-visible) ~ .ai-particle-pen{--active:1;--play-state:running}
+.ai-sparkle-button:is(:hover,:focus-visible){--active:1;--play-state:running}
+.ai-particle-pen{position:absolute;width:200%;aspect-ratio:1;top:50%;left:50%;translate:-50% -50%;-webkit-mask:radial-gradient(white,transparent 65%);mask:radial-gradient(white,transparent 65%);z-index:-1;pointer-events:none;opacity:var(--active,0);transition:opacity var(--transition)}
+.ai-particle{fill:white;width:calc(var(--size,.25) * 1rem);aspect-ratio:1;position:absolute;top:calc(var(--y) * 1%);left:calc(var(--x) * 1%);opacity:var(--alpha,1);animation:ai-float-out calc(var(--duration,1) * 1s) calc(var(--delay) * -1s) infinite linear;transform-origin:var(--origin-x,1000%) var(--origin-y,1000%);z-index:-1;animation-play-state:var(--play-state,paused)}
+.ai-particle path{fill:hsl(0 0% 90%);stroke:none}
+.ai-particle:nth-of-type(even){animation-direction:reverse}
+@keyframes ai-float-out{to{rotate:360deg}}
+.ai-text{translate:2% -6%;letter-spacing:.01ch;background:linear-gradient(90deg,hsl(0 0% calc((var(--active) * 100%) + 65%)),hsl(0 0% calc((var(--active) * 100%) + 26%)));-webkit-background-clip:text;background-clip:text;color:transparent;transition:background var(--transition)}
+.ai-sparkle-button svg{inline-size:1.25em;translate:-25% -5%}
+@media(prefers-reduced-motion:reduce){.ai-launcher *,.ai-launcher *::before{animation:none!important}}
+
+/* Sobre fondo negro, el botón en reposo necesita contorno y texto más claro. */
+.dark .ai-sparkle-button:not(:hover, :focus-visible) {
+	outline: 1px solid rgb(96 165 250 / 0.32);
+}
+
+.dark .ai-sparkle-button:not(:hover, :focus-visible) .ai-text {
+	background-image: linear-gradient(90deg, hsl(214 40% 88%), hsl(214 35% 66%));
+}
+
+.dark .ai-sparkle-button:not(:hover, :focus-visible) .ai-sparkle path {
+	color: hsl(214 60% 78%);
+}

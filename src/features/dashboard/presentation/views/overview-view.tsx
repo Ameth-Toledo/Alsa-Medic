@@ -10,6 +10,7 @@ import {
 	Users,
 	Wallet,
 } from "lucide-react";
+import CommandDock from "@/features/assistant/presentation/components/command-dock";
 import { formatCurrency } from "@/core/lib/format-currency";
 import AccountsReceivablePanel from "../components/accounts-receivable-panel";
 import FinancialCard from "../components/financial-card";
@@ -56,16 +57,19 @@ export default function OverviewView() {
 	return (
 		<section className="space-y-8">
 			<div>
-				<p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+				<p className="aether-eyebrow text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
 					Dashboard
 				</p>
 				<h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
-					¡Hola! {name}, este es tu resumen general
+					¡Hola! {name},{" "}
+					<span className="aether-gradient-text">este es tu resumen general</span>
 				</h1>
 				<p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
 					Métricas clave de Alsa Medic para el periodo actual.
 				</p>
 			</div>
+
+			<CommandDock />
 
 			<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
 				<FinancialCard
