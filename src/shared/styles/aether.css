@@ -70,6 +70,50 @@ body::before {
   }
 }
 
+/*
+ * Menú contraído: el panel flotante mide 56 px, así que se quitan los márgenes
+ * internos anidados para que logo, iconos y avatar queden centrados en
+ * círculos de 38 px.
+ */
+@media (min-width: 768px) {
+  [data-slot="sidebar"][data-state="collapsed"]
+    :is([data-slot="sidebar-header"], [data-slot="sidebar-content"], [data-slot="sidebar-footer"]) {
+    padding-inline: 0;
+  }
+
+  [data-slot="sidebar"][data-state="collapsed"] [data-slot="sidebar-group"] {
+    padding-inline: 0;
+  }
+
+  [data-slot="sidebar"][data-state="collapsed"] [data-slot="sidebar-header"] > div {
+    justify-content: center;
+    gap: 0;
+    padding-inline: 0;
+  }
+
+  [data-slot="sidebar"][data-state="collapsed"] [data-slot="sidebar-header"] img {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  [data-slot="sidebar"][data-state="collapsed"]
+    :is([data-slot="sidebar-menu"] a, [data-slot="sidebar-footer"] > button) {
+    justify-content: center;
+    gap: 0;
+    width: 2.375rem;
+    height: 2.375rem;
+    min-height: 2.375rem;
+    margin-inline: auto;
+    padding: 0;
+    border-radius: 999px;
+  }
+
+  /* El texto oculto no debe seguir ocupando espacio junto al icono. */
+  [data-slot="sidebar"][data-state="collapsed"] [data-slot="sidebar-menu"] a > span.flex-1 {
+    display: none;
+  }
+}
+
 .aether-header {
   margin: 0.75rem 0.75rem 0;
   border: 1px solid var(--border);
