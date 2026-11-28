@@ -1,0 +1,12 @@
+---
+import BankView from '../../features/bank/presentation/views/bank-view';
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout
+	title="Bancos · Alsa Medic"
+	activeHref="/bancos"
+	headerLabel="Bancos"
+>
+	<BankView client:load />
+</DashboardLayout>

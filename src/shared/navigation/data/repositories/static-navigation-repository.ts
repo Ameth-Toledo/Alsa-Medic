@@ -9,7 +9,7 @@ const items: NavigationItem[] = [
 	{ label: 'Inventario', href: '/inventario', icon: 'inventory' },
 	{ label: 'Clientes', href: '/clientes', icon: 'customers' },
 	{ label: 'Proveedores', href: '/proveedores', icon: 'suppliers' },
-	{ label: 'Banco', href: '/banco', icon: 'bank' },
+	{ label: 'Bancos', href: '/bancos', icon: 'bank' },
 	{ label: 'Ingresos y Egresos', href: '/ingresos-egresos', icon: 'transactions' },
 	{ label: 'Creditos', href: '/creditos', icon: 'credits' },
 	{ label: 'Impuestos', href: '/impuestos', icon: 'taxes' },
