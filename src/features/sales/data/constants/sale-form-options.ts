@@ -18,7 +18,7 @@ export const seedSaleFormOptions: SaleFormOptions = {
 			type: "Producto",
 			price: 0,
 		},
-		{ id: "cat-2", description: "Consulta médica", type: "Servicio", price: 1500 },
+		{ id: "cat-2", description: "Insumos médicos", type: "Producto", price: 1500 },
 		{ id: "cat-3", description: "Jeringa 10 ml", type: "Producto", price: 25 },
 		{ id: "cat-4", description: "Aplicación", type: "Servicio", price: 500 },
 	],
