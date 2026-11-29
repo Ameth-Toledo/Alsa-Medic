@@ -30,6 +30,7 @@ interface FormErrors {
 }
 
 interface NewSaleModalProps {
+	open: boolean;
 	initialProjectId?: string;
 	onClose: () => void;
 	onCreate: (input: CreateSaleInput) => void;
@@ -40,6 +41,7 @@ const inputClass =
 const errorClass = "mt-1 text-[10px] text-red-600 dark:text-red-400";
 
 export default function NewSaleModal({
+	open,
 	initialProjectId,
 	onClose,
 	onCreate,
@@ -79,17 +81,47 @@ export default function NewSaleModal({
 	);
 
 	useEffect(() => {
-		clientRef.current?.focus();
-	}, []);
+		if (!open) return;
+
+		setClient("");
+		setProject(
+			initialProjectId
+				? options.projects.find(
+						(item) =>
+							item.id === initialProjectId || item.name === initialProjectId,
+					)?.id ?? ""
+				: "",
+		);
+		setDate(new Date().toISOString().slice(0, 10));
+		setNotes("");
+		setLines([
+			{
+				key: nextLineKey.current++,
+				catalogId: "manual",
+				description: "",
+				type: "Producto",
+				quantity: "1",
+				unitPrice: "0",
+			},
+		]);
+		setErrors({ lines: {} });
+		setIsSaving(false);
+	}, [open, initialProjectId, options]);
 
 	useEffect(() => {
+		if (open) clientRef.current?.focus();
+	}, [open]);
+
+	useEffect(() => {
+		if (!open) return;
+
 		const handleKeyDown = (event: KeyboardEvent) => {
 			if (event.key === "Escape") onClose();
 		};
 
 		window.addEventListener("keydown", handleKeyDown);
 		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, [onClose]);
+	}, [open, onClose]);
 
 	const updateLine = (key: number, patch: Partial<ConceptLine>) => {
 		setLines((current) =>
@@ -182,18 +214,27 @@ export default function NewSaleModal({
 	};
 
 	return (
-		<div
-			className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/50 p-4 sm:items-center"
-			onMouseDown={onClose}
-		>
+		<>
 			<div
+				aria-hidden="true"
+				onClick={onClose}
+				className={`fixed inset-0 z-[65] bg-black/50 transition-opacity duration-300 ${
+					open ? "opacity-100" : "pointer-events-none opacity-0"
+				}`}
+			/>
+
+			<aside
+				id="new-sale-panel"
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby="new-sale-title"
-				onMouseDown={(event) => event.stopPropagation()}
-				className="my-auto max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-border bg-background shadow-xl"
+				aria-hidden={!open}
+				inert={!open}
+				className={`fixed inset-y-0 right-0 z-[70] flex w-1/2 min-w-[360px] flex-col border-l border-border bg-background shadow-xl transition-transform duration-300 ease-out ${
+					open ? "translate-x-0" : "pointer-events-none translate-x-full"
+				}`}
 			>
-				<div className="flex items-start justify-between gap-4 border-b border-border p-5">
+				<div className="flex h-16 shrink-0 items-start justify-between gap-4 border-b border-border p-4">
 					<div>
 						<h2 id="new-sale-title" className="text-sm font-semibold text-foreground">
 							Nueva venta
@@ -212,9 +253,9 @@ export default function NewSaleModal({
 					</button>
 				</div>
 
-				<form onSubmit={handleSubmit}>
-					<div className="space-y-5 p-5">
-						<div className="grid gap-4 sm:grid-cols-2">
+				<form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+					<div className="@container min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
+						<div className="grid gap-4 @sm:grid-cols-2">
 							<div className="space-y-1">
 								<label htmlFor="sale-client" className="text-xs text-muted-foreground">
 									Cliente *
@@ -313,7 +354,7 @@ export default function NewSaleModal({
 
 							{lines.map((line, index) => (
 								<div key={line.key} className="rounded-lg border border-border p-3">
-									<div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+									<div className="grid gap-3 @2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
 										<div className="space-y-1">
 											<label
 												htmlFor={`concept-catalog-${line.key}`}
@@ -476,7 +517,7 @@ export default function NewSaleModal({
 						</div>
 					</div>
 
-					<div className="flex flex-wrap justify-end gap-2 border-t border-border p-5">
+					<div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-border p-5">
 						<button
 							type="button"
 							onClick={onClose}
@@ -487,13 +528,13 @@ export default function NewSaleModal({
 						<button
 							type="submit"
 							disabled={isSaving}
-							className="rounded-lg bg-[#2A78D6] px-4 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+							className="rounded-lg bg-[#D5FF66] px-4 py-2 text-xs font-medium text-[#0a0a0a] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
 						>
 							{isSaving ? "Guardando…" : "✓ Crear venta"}
 						</button>
 					</div>
 				</form>
-			</div>
-		</div>
+			</aside>
+		</>
 	);
 }
