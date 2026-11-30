@@ -3,7 +3,14 @@ export function normalizeText(value: string) {
 		.normalize("NFD")
 		.replace(/[̀-ͯ]/g, "")
 		.toLowerCase()
+		.replace(/\s+/g, " ")
 		.trim();
+}
+
+/** Compara nombres sin distinguir acentos, mayúsculas ni espacios de más. */
+export function isSameName(first: string | undefined, second: string | undefined) {
+	if (!first || !second) return false;
+	return normalizeText(first) === normalizeText(second);
 }
 
 export function getInitials(name: string) {

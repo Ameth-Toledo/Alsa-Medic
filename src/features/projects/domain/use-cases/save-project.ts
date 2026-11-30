@@ -1,7 +1,8 @@
 import { toIsoDate } from "../../../../core/lib/format-date";
-import { parseAmount } from "../../../../core/lib/text";
+import { isSameName, parseAmount } from "../../../../core/lib/text";
 import type { SaleRepository } from "../../../sales/domain/repositories/sale-repository";
-import type { Project, ProjectKind } from "../models/project";
+import type { Project } from "../models/project";
+import type { ProjectKind } from "../models/project-kind";
 import type { ProjectForm } from "../models/project-form";
 import type { ProjectRepository } from "../repositories/project-repository";
 
@@ -36,7 +37,7 @@ export class SaveProjectUseCase {
 		if (current && current.name !== project.name) {
 			this.sales
 				.getSales()
-				.filter((sale) => sale.project === current.name)
+				.filter((sale) => isSameName(sale.project, current.name))
 				.forEach((sale) =>
 					this.sales.saveSale({ ...sale, project: project.name }),
 				);

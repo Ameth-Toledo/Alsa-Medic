@@ -18,6 +18,8 @@ export class CreateSaleUseCase {
 				0,
 			),
 			paid: 0,
+			payments: [],
+			creditNotes: [],
 		};
 
 		this.repository.saveSale(sale);
