@@ -12,7 +12,18 @@ function readSales(): Sale[] {
 		if (!stored) return seedSales;
 
 		const parsed: unknown = JSON.parse(stored);
-		return Array.isArray(parsed) ? (parsed as Sale[]) : seedSales;
+		return Array.isArray(parsed)
+			? (parsed as Sale[]).map((sale) => ({
+					...sale,
+					payments: sale.payments ?? [],
+					creditNotes: sale.creditNotes ?? [],
+					concepts: (sale.concepts ?? []).map((concept) =>
+						concept.description === "Consulta médica"
+							? { ...concept, description: "Insumos médicos", type: "Producto" }
+							: concept,
+					),
+				}))
+			: seedSales;
 	} catch {
 		return seedSales;
 	}
@@ -29,11 +40,17 @@ export const localStorageSaleRepository: SaleRepository = {
 			(a, b) => b.date.localeCompare(a.date) || b.folio.localeCompare(a.folio),
 		),
 
+	getSaleByFolio: (folio) => readSales().find((sale) => sale.folio === folio),
+
 	saveSale: (sale) => {
 		writeSales([
 			sale,
 			...readSales().filter((item) => item.folio !== sale.folio),
 		]);
+	},
+
+	deleteSale: (folio) => {
+		writeSales(readSales().filter((sale) => sale.folio !== folio));
 	},
 
 	getNextFolio: () => {

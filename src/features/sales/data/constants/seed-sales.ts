@@ -8,14 +8,15 @@ export const seedSales: Sale[] = [
 		client: "Dr. Alex de la Cruz Guillen",
 		concepts: [
 			{
-				description: "Consulta médica",
-				type: "Servicio",
+				description: "Insumos médicos",
+				type: "Producto",
 				quantity: 1,
 				unitPrice: 1500,
 			},
 		],
 		total: 1500,
 		paid: 0,
+		payments: [],
 	},
 	{
 		folio: "VTA-0009",
@@ -33,6 +34,16 @@ export const seedSales: Sale[] = [
 		],
 		total: 2400,
 		paid: 2400,
+		payments: [
+			{
+				id: "VTA-0009-1",
+				date: "2026-10-10",
+				amount: 2400,
+				method: "Transferencia",
+				reference: "TRF-1026",
+				note: "Cobro total",
+			},
+		],
 	},
 	{
 		folio: "VTA-0008",
@@ -55,5 +66,14 @@ export const seedSales: Sale[] = [
 		notes: "Entrega parcial",
 		total: 1800,
 		paid: 600,
+		payments: [
+			{
+				id: "VTA-0008-1",
+				date: "2026-10-02",
+				amount: 600,
+				method: "Efectivo",
+				note: "Primer abono",
+			},
+		],
 	},
 ];
