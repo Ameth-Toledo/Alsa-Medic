@@ -189,7 +189,7 @@ export default function SettingsView() {
 						<CategoryInput
 							label="Categorías de ingresos"
 							items={settings.incomeCategories}
-							placeholder="Ej. Consultas"
+							placeholder="Ej. Insumos médicos"
 							onChange={(items) => update("incomeCategories", items)}
 						/>
 					</div>

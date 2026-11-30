@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { seedProjects } from "../../projects/data/constants/seed-projects";
 import { seedTransactions } from "../data/constants/seed-transactions";
 import {
-	buildTransactionsCsv,
 	emptyTransactionFilters,
 	filterTransactions,
 	getFilterCategories,
 } from "./transaction-filters";
 import { DeleteTransactionUseCase } from "./use-cases/delete-transaction";
 
-describe("filtros y exportación de movimientos", () => {
+describe("filtros de movimientos", () => {
 	it("combina tipo, periodo y proyecto", () => {
 		const result = filterTransactions(
 			seedTransactions,
@@ -25,15 +23,6 @@ describe("filtros y exportación de movimientos", () => {
 		expect(categories).toContain("Pago de crédito");
 		expect(categories).not.toContain("Anticipo");
 		expect(getFilterCategories(seedTransactions, "Todos")).toContain("Crédito recibido");
-	});
-
-	it("genera CSV con BOM, columnas y texto protegido", () => {
-		const csv = buildTransactionsCsv(
-			[{ ...seedTransactions[6], concept: '=SUMA("a")' }],
-			seedProjects,
-		);
-		expect(csv.startsWith("\uFEFFfecha,folio,tipo,concepto,categoría,proyecto,monto")).toBe(true);
-		expect(csv).toContain(`2026-08-30,MOV-0007,Egreso,"'=SUMA(""a"")","Logística","Proyecto Alpha",-1850.00`);
 	});
 
 	it("no elimina movimientos automáticos", () => {

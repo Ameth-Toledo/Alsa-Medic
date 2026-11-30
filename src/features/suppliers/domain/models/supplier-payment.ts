@@ -1,11 +1,4 @@
-export const paymentMethods = [
-	"Transferencia",
-	"Efectivo",
-	"Tarjeta",
-	"Cheque",
-] as const;
-
-export type PaymentMethod = (typeof paymentMethods)[number];
+import type { PaymentMethod } from "./payment-method";
 
 export interface SupplierPayment {
 	id: string;

@@ -1,14 +1,9 @@
-import type { ReactNode } from "react";
+import type { DetailLayoutProps } from "./types/detail-layout-props";
+import type { KeyValueListProps } from "./types/key-value-list-props";
+import type { SectionProps } from "./types/section-props";
+import type { SidePanelProps } from "./types/side-panel-props";
 
-export function Section({
-	title,
-	actions,
-	children,
-}: {
-	title: string;
-	actions?: ReactNode;
-	children: ReactNode;
-}) {
+export function Section({ title, actions, children }: SectionProps) {
 	return (
 		<section className="overflow-hidden rounded-xl border border-border bg-background">
 			<div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
@@ -20,13 +15,7 @@ export function Section({
 	);
 }
 
-export function SidePanel({
-	title,
-	children,
-}: {
-	title: string;
-	children: ReactNode;
-}) {
+export function SidePanel({ title, children }: SidePanelProps) {
 	return (
 		<section className="space-y-3 rounded-xl border border-border bg-background p-5">
 			<h2 className="text-sm font-semibold text-foreground">{title}</h2>
@@ -35,11 +24,7 @@ export function SidePanel({
 	);
 }
 
-export function KeyValueList({
-	items,
-}: {
-	items: { label: string; value: string }[];
-}) {
+export function KeyValueList({ items }: KeyValueListProps) {
 	return (
 		<dl className="text-xs">
 			{items.map((item) => (
@@ -58,13 +43,7 @@ export function KeyValueList({
 }
 
 /** Contenido principal y panel lateral; se apilan en pantallas angostas. */
-export function DetailLayout({
-	children,
-	aside,
-}: {
-	children: ReactNode;
-	aside: ReactNode;
-}) {
+export function DetailLayout({ children, aside }: DetailLayoutProps) {
 	return (
 		<div className="flex flex-wrap items-start gap-6">
 			<div className="min-w-0 flex-[999_1_32rem] space-y-6">{children}</div>

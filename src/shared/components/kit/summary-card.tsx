@@ -1,13 +1,5 @@
-import type { LucideIcon } from "lucide-react";
-import { toneStyles, type Tone } from "./styles";
-
-export interface SummaryCardProps {
-	label: string;
-	value: string;
-	detail?: string;
-	Icon: LucideIcon;
-	tone?: Tone;
-}
+import { toneStyles } from "./styles";
+import type { SummaryCardProps } from "./types/summary-card-props";
 
 export function SummaryCard({
 	label,

@@ -1,13 +1,11 @@
 import { Pencil } from "lucide-react";
-import { formatMoney } from "../../../../core/lib/format-money";
+import { formatAmount } from "../../../../core/lib/format-amount";
 import { getInitials } from "../../../../core/lib/text";
 import {
 	iconButtonStyles,
 	tableStyles,
 	toneStyles,
 } from "../../../../shared/components/kit/styles";
-import type { Sale } from "../../../sales/domain/models/sale";
-import type { Project } from "../../domain/models/project";
 import {
 	formatProjectCode,
 	getProjectSales,
@@ -15,12 +13,7 @@ import {
 } from "../../domain/project-rules";
 import { getProjectHref } from "../project-links";
 import { ProjectKindBadge, ProjectStatusBadge } from "./project-badges";
-
-interface ProjectsTableProps {
-	projects: Project[];
-	sales: Sale[];
-	onEdit: (project: Project) => void;
-}
+import type { ProjectsTableProps } from "../models/projects-table-props";
 
 export default function ProjectsTable({
 	projects,
@@ -80,12 +73,12 @@ export default function ProjectsTable({
 									<ProjectStatusBadge status={project.status} />
 								</td>
 								<td className={`${tableStyles.td} ${tableStyles.amount} text-foreground`}>
-									{formatMoney(totals.billed)}
+									{formatAmount(totals.billed)}
 								</td>
 								<td
 									className={`${tableStyles.td} ${tableStyles.amount} ${totals.due > 0 ? `font-semibold ${toneStyles.negative}` : toneStyles.muted}`}
 								>
-									{formatMoney(totals.due)}
+									{formatAmount(totals.due)}
 								</td>
 								<td className={`${tableStyles.td} text-right`}>
 									<button

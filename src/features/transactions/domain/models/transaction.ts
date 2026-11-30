@@ -1,25 +1,4 @@
-export const incomeCategories = [
-	"Cobro de venta",
-	"Anticipo",
-	"Otros ingresos",
-] as const;
-
-export const expenseCategories = [
-	"Pago a proveedor",
-	"Compra de inventario",
-	"Nómina",
-	"Renta",
-	"Servicios",
-	"Marketing",
-	"Logística",
-	"Otros egresos",
-] as const;
-
-/** Categorías que solo genera el sistema. */
-export const creditIncomeCategory = "Crédito recibido";
-export const creditPaymentCategory = "Pago de crédito";
-
-export type TransactionType = "Ingreso" | "Egreso";
+import type { TransactionType } from "./transaction-type";
 
 export interface Transaction {
 	id: string;
@@ -29,7 +8,17 @@ export interface Transaction {
 	amount: number;
 	category: string;
 	concept: string;
-	/** Generado por otro módulo: no se edita ni elimina a mano. */
+	/**
+	 * No se edita ni elimina desde el libro porque otro registro depende de él:
+	 * abonos de ventas, pagos de otros módulos y el ingreso por crédito, que aunque
+	 * se captura en la modal queda ligado a un pasivo del mismo importe.
+	 */
 	automatic: boolean;
 	projectId?: string;
+	/** Folio propio cuando no pertenece al consecutivo `MOV-`. */
+	code?: string;
+	/** Venta que originó el cobro. */
+	saleFolio?: string;
+	/** Proyecto identificado por nombre, como lo guardan las ventas. */
+	projectName?: string;
 }

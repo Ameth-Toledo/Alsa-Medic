@@ -3,16 +3,7 @@
 import { useRef, useState } from "react";
 import Modal from "./modal";
 import { buttonStyles } from "./styles";
-
-interface ConfirmDialogProps {
-	title: string;
-	message: string;
-	confirmLabel?: string;
-	/** Si la acción no está permitida, solo se informa el motivo. */
-	blocked?: boolean;
-	onCancel: () => void;
-	onConfirm: () => void;
-}
+import type { ConfirmDialogProps } from "./types/confirm-dialog-props";
 
 export default function ConfirmDialog({
 	title,

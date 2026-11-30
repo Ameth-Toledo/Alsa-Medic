@@ -10,9 +10,9 @@ import {
 	XAxis,
 	YAxis,
 } from "recharts";
-import { formatMoney } from "../../../../core/lib/format-money";
-import type { MonthlyCashFlow } from "../../../transactions/domain/transaction-rules";
-import { formatThousandsTick, getAxisTicks, getMonthLabel } from "../chart-axis";
+import { formatAmount } from "../../../../core/lib/format-amount";
+import type { MonthlyCashFlow } from "../../../transactions/domain/models/monthly-cash-flow";
+import { formatThousandsTick, getAxisTicks, getMonthLabel } from "../../../../core/lib/chart-axis";
 
 const INCOME_COLOR = "#2A78D6";
 const EXPENSE_COLOR = "#EB6834";
@@ -27,7 +27,7 @@ function FlowTooltip({ active, payload, label }: TooltipContentProps) {
 				<p key={String(entry.dataKey)} className="text-muted-foreground">
 					{entry.name}:{" "}
 					<span className="font-medium text-foreground">
-						{formatMoney(Number(entry.value))}
+						{formatAmount(Number(entry.value))}
 					</span>
 				</p>
 			))}
@@ -89,7 +89,7 @@ export default function CashFlowChart({ flow }: { flow: MonthlyCashFlow[] }) {
 						/>
 						<Tooltip
 							content={(props) => <FlowTooltip {...props} />}
-							cursor={{ fill: "var(--muted)" }}
+							cursor={{ fill: "transparent", stroke: "none" }}
 						/>
 						<Bar dataKey="income" name="Entradas" fill={INCOME_COLOR} radius={[2, 2, 0, 0]} maxBarSize={18} />
 						<Bar dataKey="expense" name="Salidas" fill={EXPENSE_COLOR} radius={[2, 2, 0, 0]} maxBarSize={18} />

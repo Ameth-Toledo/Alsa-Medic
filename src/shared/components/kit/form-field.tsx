@@ -4,18 +4,13 @@ import type {
 	SelectHTMLAttributes,
 	TextareaHTMLAttributes,
 } from "react";
+import type { FieldProps } from "./types/field-props";
 
 const controlStyles =
 	"w-full rounded-lg border bg-background px-3 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:bg-muted";
 
 function borderFor(error?: string) {
 	return error ? "border-red-500" : "border-border";
-}
-
-interface FieldProps {
-	label: string;
-	error?: string;
-	wide?: boolean;
 }
 
 function Field({

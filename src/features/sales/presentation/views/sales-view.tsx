@@ -8,6 +8,7 @@ import NewSaleModal from "../components/new-sale-modal";
 import SalesFilters from "../components/sales-filters";
 import SalesSummary from "../components/sales-summary";
 import SalesTable from "../components/sales-table";
+import type { SalesViewProps } from "../models/sales-view-props";
 import { useSales } from "../viewmodels/use-sales";
 
 const statusFilters: Record<ReturnType<typeof getSaleStatus>, SaleStatusFilter> = {
@@ -16,7 +17,7 @@ const statusFilters: Record<ReturnType<typeof getSaleStatus>, SaleStatusFilter> 
 	Pagada: "Pagadas",
 };
 
-export default function SalesView() {
+export default function SalesView({ projects }: SalesViewProps) {
 	const { sales, isLoading, error, createSale, retry } = useSales();
 	const [query, setQuery] = useState("");
 	const [status, setStatus] = useState<SaleStatusFilter>("Todas");
@@ -48,7 +49,9 @@ export default function SalesView() {
 				<button
 					type="button"
 					onClick={() => setIsModalOpen(true)}
-					className="ml-auto inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#2A78D6] px-4 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+					aria-expanded={isModalOpen}
+					aria-controls="new-sale-panel"
+					className="ml-auto inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#D5FF66] px-4 py-2 text-xs font-medium text-[#0a0a0a] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				>
 					<Plus aria-hidden="true" className="size-4" />
 					Nueva venta
@@ -93,7 +96,7 @@ export default function SalesView() {
 								<button
 									type="button"
 									onClick={() => setIsModalOpen(true)}
-									className="rounded-lg bg-[#2A78D6] px-4 py-2 text-xs font-medium text-white hover:opacity-90"
+									className="rounded-lg bg-[#D5FF66] px-4 py-2 text-xs font-medium text-[#0a0a0a] hover:opacity-90"
 								>
 									Crear la primera venta
 								</button>
@@ -109,13 +112,13 @@ export default function SalesView() {
 				</>
 			)}
 
-			{isModalOpen && (
-				<NewSaleModal
-					initialProjectId={initialProjectId}
-					onClose={() => setIsModalOpen(false)}
-					onCreate={createSale}
-				/>
-			)}
+			<NewSaleModal
+				open={isModalOpen}
+				initialProjectId={initialProjectId}
+				projects={projects}
+				onClose={() => setIsModalOpen(false)}
+				onCreate={createSale}
+			/>
 		</div>
 	);
 }

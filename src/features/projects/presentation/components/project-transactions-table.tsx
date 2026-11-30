@@ -1,14 +1,10 @@
 import { formatDate } from "../../../../core/lib/format-date";
-import { formatSignedMoney } from "../../../../core/lib/format-money";
+import { formatSignedAmount } from "../../../../core/lib/format-signed-amount";
 import Badge from "../../../../shared/components/kit/badge";
 import { tableStyles, toneStyles } from "../../../../shared/components/kit/styles";
-import type { Transaction } from "../../../transactions/domain/models/transaction";
+import type { ProjectTransactionsTableProps } from "../models/project-transactions-table-props";
 
-export default function ProjectTransactionsTable({
-	transactions,
-}: {
-	transactions: Transaction[];
-}) {
+export default function ProjectTransactionsTable({ transactions }: ProjectTransactionsTableProps) {
 	return (
 		<div className="overflow-x-auto">
 			<table className={`${tableStyles.table} min-w-[560px]`}>
@@ -40,7 +36,7 @@ export default function ProjectTransactionsTable({
 								<td
 									className={`${tableStyles.td} ${tableStyles.amount} font-semibold ${isIncome ? toneStyles.positive : toneStyles.negative}`}
 								>
-									{formatSignedMoney(isIncome ? item.amount : -item.amount)}
+									{formatSignedAmount(isIncome ? item.amount : -item.amount)}
 								</td>
 							</tr>
 						);

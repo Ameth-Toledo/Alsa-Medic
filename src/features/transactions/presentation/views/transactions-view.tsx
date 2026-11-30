@@ -10,10 +10,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toIsoDate } from "../../../../core/lib/format-date";
-import {
-	formatMoney,
-	formatSignedMoney,
-} from "../../../../core/lib/format-money";
+import { formatAmount } from "../../../../core/lib/format-amount";
+import { formatSignedAmount } from "../../../../core/lib/format-signed-amount";
 import ConfirmDialog from "../../../../shared/components/kit/confirm-dialog";
 import {
 	EmptyState,
@@ -28,23 +26,21 @@ import {
 } from "../../../../shared/components/kit/styles";
 import { SummaryGrid } from "../../../../shared/components/kit/summary-card";
 import ViewHeader from "../../../../shared/components/kit/view-header";
-import type {
-	Transaction,
-	TransactionType,
-} from "../../domain/models/transaction";
+import type { PeriodFilter } from "../../domain/models/period-filter";
+import type { Transaction } from "../../domain/models/transaction";
+import type { TransactionFilters } from "../../domain/models/transaction-filters";
 import {
-	buildTransactionsCsv,
 	emptyTransactionFilters,
 	filterTransactions,
 	getFilterCategories,
-	type PeriodFilter,
-	type TransactionFilters,
 } from "../../domain/transaction-filters";
 import { getTotals } from "../../domain/transaction-rules";
 import TransactionModal from "../components/transaction-modal";
 import TransactionsTable from "../components/transactions-table";
-import { downloadCsv } from "../download-csv";
+import { downloadCsv } from "../export/download-csv";
+import { buildTransactionsCsv } from "../export/transactions-csv";
 import { useTransactions } from "../viewmodels/use-transactions";
+import type { ModalState } from "../models/transaction-modal-state";
 
 const PAGE_SIZE = 10;
 
@@ -63,14 +59,12 @@ const periodOptions: { value: PeriodFilter; label: string }[] = [
 const selectStyles =
 	"h-9 min-w-0 max-w-full flex-1 rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none";
 
-type ModalState = { type: TransactionType; transaction?: Transaction } | null;
-
 export default function TransactionsView() {
 	const {
 		data,
 		error,
 		isLoading,
-		reload,
+		retry,
 		saveTransaction,
 		deleteTransaction,
 	} = useTransactions();
@@ -102,7 +96,7 @@ export default function TransactionsView() {
 	const renderContent = () => {
 		if (isLoading) return <LoadingState label="Cargando movimientos…" />;
 		if (error || !data) {
-			return <ErrorState message={error ?? ""} onRetry={reload} />;
+			return <ErrorState message={error ?? ""} onRetry={retry} />;
 		}
 
 		const { transactions, projects } = data;
@@ -120,11 +114,11 @@ export default function TransactionsView() {
 			<>
 				<SummaryGrid
 					cards={[
-						{ label: "Ingresos", value: formatMoney(income), detail: "En el filtro actual", Icon: ArrowUp, tone: "positive" },
-						{ label: "Egresos", value: formatMoney(expense), detail: "En el filtro actual", Icon: ArrowDown, tone: "negative" },
+						{ label: "Ingresos", value: formatAmount(income), detail: "En el filtro actual", Icon: ArrowUp, tone: "positive" },
+						{ label: "Egresos", value: formatAmount(expense), detail: "En el filtro actual", Icon: ArrowDown, tone: "negative" },
 						{
 							label: "Balance",
-							value: formatSignedMoney(balance),
+							value: formatSignedAmount(balance),
 							detail: balance > 0 ? "Positivo" : balance < 0 ? "Negativo" : "En equilibrio",
 							Icon: Wallet,
 							tone: balance > 0 ? "positive" : balance < 0 ? "negative" : "neutral",

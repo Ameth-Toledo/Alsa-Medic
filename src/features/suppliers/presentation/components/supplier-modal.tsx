@@ -7,18 +7,10 @@ import {
 } from "../../../../shared/components/kit/form-field";
 import Modal from "../../../../shared/components/kit/modal";
 import { buttonStyles } from "../../../../shared/components/kit/styles";
-import type { Supplier } from "../../domain/models/supplier";
-import type {
-	SupplierForm,
-	SupplierFormErrors,
-} from "../../domain/models/supplier-form";
+import type { SupplierForm } from "../../domain/models/supplier-form";
+import type { SupplierFormErrors } from "../../domain/models/supplier-form-errors";
 import { validateSupplier } from "../../domain/supplier-rules";
-
-interface SupplierModalProps {
-	supplier?: Supplier;
-	onClose: () => void;
-	onSave: (form: SupplierForm, current?: Supplier) => void;
-}
+import type { SupplierModalProps } from "../models/supplier-modal-props";
 
 export default function SupplierModal({
 	supplier,
@@ -31,6 +23,7 @@ export default function SupplierModal({
 		phone: supplier?.phone ?? "",
 		email: supplier?.email ?? "",
 		rfc: supplier?.rfc ?? "",
+		address: supplier?.address ?? "",
 		notes: supplier?.notes ?? "",
 	}));
 	const [errors, setErrors] = useState<SupplierFormErrors>({});
@@ -114,6 +107,14 @@ export default function SupplierModal({
 				error={errors.rfc}
 				onChange={(event) => update({ rfc: event.target.value })}
 			/>
+			{supplier && (
+				<TextField
+					wide
+					label="Dirección"
+					value={form.address}
+					onChange={(event) => update({ address: event.target.value })}
+				/>
+			)}
 			<TextAreaField
 				wide
 				label="Notas"

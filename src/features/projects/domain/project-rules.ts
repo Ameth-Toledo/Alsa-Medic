@@ -1,14 +1,12 @@
-import { roundMoney } from "../../../core/lib/format-money";
-import { normalizeText, parseAmount } from "../../../core/lib/text";
+import { roundMoney } from "../../../core/lib/round-money";
+import { isSameName, normalizeText, parseAmount } from "../../../core/lib/text";
 import type { Sale } from "../../sales/domain/models/sale";
 import { getSaleBalance } from "../../sales/domain/sale-status-rules";
-import type { Transaction } from "../../transactions/domain/models/transaction";
-import {
-	getTotals,
-	sortTransactions,
-} from "../../transactions/domain/transaction-rules";
-import type { Project, ProjectKind, ProjectStatus } from "./models/project";
-import type { ProjectForm, ProjectFormErrors } from "./models/project-form";
+import type { Project } from "./models/project";
+import type { ProjectMovement } from "./models/project-movement";
+import type { ProjectFilters } from "./models/project-filters";
+import type { ProjectForm } from "./models/project-form";
+import type { ProjectFormErrors } from "./models/project-form-errors";
 
 export function formatProjectCode(number: number) {
 	return `PRY-${String(number).padStart(3, "0")}`;
@@ -20,15 +18,13 @@ export function validateProject(
 	editingId?: string,
 ): ProjectFormErrors {
 	const errors: ProjectFormErrors = {};
-	const name = normalizeText(form.name);
 
-	if (!name) {
+	if (!normalizeText(form.name)) {
 		errors.name = "Escribe el nombre del proyecto.";
 	} else if (
 		// Las ventas se relacionan con el proyecto por su nombre.
 		projects.some(
-			(project) =>
-				project.id !== editingId && normalizeText(project.name) === name,
+			(project) => project.id !== editingId && isSameName(project.name, form.name),
 		)
 	) {
 		errors.name = "Ya existe un proyecto con ese nombre.";
@@ -47,25 +43,23 @@ export function validateProject(
 	return errors;
 }
 
+/** Única regla que relaciona una venta con un proyecto: el nombre normalizado. */
+export function isProjectSale(project: Pick<Project, "name">, sale: Sale) {
+	return isSameName(sale.project, project.name);
+}
+
 export function getProjectSales(project: Project, sales: Sale[]) {
-	return sales.filter((sale) => sale.project === project.name);
+	return sales.filter((sale) => isProjectSale(project, sale));
 }
 
 export function getSalesTotals(sales: Sale[]) {
 	return sales.reduce(
 		(totals, sale) => ({
 			billed: totals.billed + sale.total,
-			collected: totals.collected + sale.paid,
 			due: totals.due + getSaleBalance(sale),
 		}),
-		{ billed: 0, collected: 0, due: 0 },
+		{ billed: 0, due: 0 },
 	);
-}
-
-export interface ProjectFilters {
-	query: string;
-	kind: ProjectKind | "Todos";
-	status: ProjectStatus | "";
 }
 
 export function filterProjects(projects: Project[], filters: ProjectFilters) {
@@ -82,31 +76,42 @@ export function filterProjects(projects: Project[], filters: ProjectFilters) {
 	);
 }
 
+function sumMovements(movements: ProjectMovement[]) {
+	return roundMoney(movements.reduce((total, item) => total + item.amount, 0));
+}
+
 /** Todas las cifras del detalle salen de aquí para que siempre coincidan. */
-export function getProjectOverview(
+export function getProjectOverview<T extends ProjectMovement>(
 	project: Project,
 	allSales: Sale[],
-	allTransactions: Transaction[],
+	allMovements: T[],
 ) {
 	const sales = getProjectSales(project, allSales).sort(
 		(a, b) => b.date.localeCompare(a.date) || b.folio.localeCompare(a.folio),
 	);
-	const transactions = sortTransactions(
-		allTransactions.filter((item) => item.projectId === project.id),
+	const transactions = allMovements
+		.filter((item) => item.projectId === project.id)
+		.sort((a, b) => b.date.localeCompare(a.date) || b.number - a.number);
+	// Los abonos y otros ingresos automáticos ya se cuentan en la venta o son financiamiento.
+	const manualIncome = sumMovements(
+		transactions.filter((item) => item.type === "Ingreso" && !item.automatic),
 	);
-	const totals = getSalesTotals(sales);
-	const expenses = getTotals(transactions).expense;
+	const collected = roundMoney(
+		sales.reduce((total, sale) => total + sale.paid, 0) + manualIncome,
+	);
+	const expenses = sumMovements(
+		transactions.filter((item) => item.type === "Egreso"),
+	);
 
 	return {
 		sales,
 		transactions,
-		...totals,
+		...getSalesTotals(sales),
+		collected,
 		expenses,
 		/** Utilidad (caja) = Cobrado − Egresos. */
-		profit: roundMoney(totals.collected - expenses),
+		profit: roundMoney(collected - expenses),
 		goalProgress:
-			project.incomeGoal > 0
-				? (totals.collected / project.incomeGoal) * 100
-				: null,
+			project.incomeGoal > 0 ? (collected / project.incomeGoal) * 100 : null,
 	};
 }

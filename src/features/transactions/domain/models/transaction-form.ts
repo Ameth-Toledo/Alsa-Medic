@@ -1,8 +1,5 @@
-import type { TransactionType } from "./transaction";
-
-export type IncomeOrigin = "normal" | "credit";
-
-export const creditCalculations = ["Tasa de interés anual (%)"] as const;
+import type { IncomeOrigin } from "./income-origin";
+import type { TransactionType } from "./transaction-type";
 
 export interface TransactionForm {
 	type: TransactionType;
@@ -17,7 +14,3 @@ export interface TransactionForm {
 	annualRate: string;
 	termMonths: string;
 }
-
-export type TransactionFormErrors = Partial<
-	Record<keyof TransactionForm, string>
->;

@@ -8,6 +8,6 @@ export const defaultSettings: BusinessSettings = {
 	address: '',
 	currency: 'MXN',
 	theme: 'dark',
-	incomeCategories: ['Consultas', 'Ventas', 'Servicios'],
+	incomeCategories: ['Insumos médicos', 'Ventas', 'Servicios'],
 	expenseCategories: ['Nómina', 'Proveedores', 'Impuestos'],
 };

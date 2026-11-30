@@ -10,33 +10,19 @@ import {
 import Modal from "../../../../shared/components/kit/modal";
 import SegmentedControl from "../../../../shared/components/kit/segmented-control";
 import { buttonStyles } from "../../../../shared/components/kit/styles";
-import type { Project } from "../../../projects/domain/models/project";
-import {
-	creditIncomeCategory,
-	type Transaction,
-	type TransactionType,
-} from "../../domain/models/transaction";
-import {
-	creditCalculations,
-	type IncomeOrigin,
-	type TransactionForm,
-	type TransactionFormErrors,
-} from "../../domain/models/transaction-form";
+import { creditCalculations } from "../../domain/models/credit-calculations";
+import type { IncomeOrigin } from "../../domain/models/income-origin";
+import { creditIncomeCategory } from "../../domain/models/transaction-categories";
+import type { TransactionForm } from "../../domain/models/transaction-form";
+import type { TransactionFormErrors } from "../../domain/models/transaction-form-errors";
+import type { TransactionType } from "../../domain/models/transaction-type";
 import {
 	getCategories,
 	isCreditIncome,
 	validateTransaction,
 } from "../../domain/transaction-rules";
 
-interface TransactionModalProps {
-	initialType: TransactionType;
-	/** Movimiento manual que se está editando. */
-	transaction?: Transaction;
-	initialProjectId?: string;
-	projects: Project[];
-	onClose: () => void;
-	onSave: (form: TransactionForm) => void;
-}
+import type { TransactionModalProps } from "../models/transaction-modal-props";
 
 const typeOptions: { value: TransactionType; label: string }[] = [
 	{ value: "Ingreso", label: "↑ Ingreso" },

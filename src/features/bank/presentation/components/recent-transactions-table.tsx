@@ -1,14 +1,12 @@
 import { formatDate } from "../../../../core/lib/format-date";
-import { formatMoney } from "../../../../core/lib/format-money";
+import { formatAmount } from "../../../../core/lib/format-amount";
 import Badge from "../../../../shared/components/kit/badge";
 import { tableStyles, toneStyles } from "../../../../shared/components/kit/styles";
-import type { Transaction } from "../../../transactions/domain/models/transaction";
+import type { RecentTransactionsTableProps } from "../models/recent-transactions-table-props";
 
 export default function RecentTransactionsTable({
 	transactions,
-}: {
-	transactions: Transaction[];
-}) {
+}: RecentTransactionsTableProps) {
 	return (
 		<div className="overflow-x-auto">
 			<table className={`${tableStyles.table} min-w-[640px]`}>
@@ -41,12 +39,12 @@ export default function RecentTransactionsTable({
 								<td
 									className={`${tableStyles.td} ${tableStyles.amount} ${isIncome ? `font-semibold ${toneStyles.positive}` : toneStyles.muted}`}
 								>
-									{isIncome ? `+${formatMoney(item.amount)}` : "—"}
+									{isIncome ? `+${formatAmount(item.amount)}` : "—"}
 								</td>
 								<td
 									className={`${tableStyles.td} ${tableStyles.amount} ${isIncome ? toneStyles.muted : `font-semibold ${toneStyles.negative}`}`}
 								>
-									{isIncome ? "—" : formatMoney(-item.amount)}
+									{isIncome ? "—" : formatAmount(-item.amount)}
 								</td>
 							</tr>
 						);

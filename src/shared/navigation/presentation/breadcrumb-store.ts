@@ -1,16 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-
-/**
- * Permite que una vista (otra isla de React) defina la ruta de la barra
- * superior con datos que solo se conocen en el navegador.
- */
-export interface Breadcrumb {
-	parentLabel: string;
-	parentHref: string;
-	current: string;
-}
+import type { Breadcrumb } from "./models/breadcrumb";
 
 let breadcrumb: Breadcrumb | null = null;
 const listeners = new Set<() => void>();
@@ -41,8 +32,8 @@ export function useBreadcrumb(
 	current: string | null,
 ) {
 	useEffect(() => {
-		if (!current) return;
-		publish({ parentLabel, parentHref, current });
+		// Sin título actual se limpia la ruta que pudiera venir de la vista anterior.
+		publish(current ? { parentLabel, parentHref, current } : null);
 		return () => publish(null);
 	}, [parentLabel, parentHref, current]);
 }

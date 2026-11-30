@@ -1,16 +1,13 @@
-import { roundMoney } from "../../../core/lib/format-money";
+import { roundMoney } from "../../../core/lib/round-money";
 import { normalizeText } from "../../../core/lib/text";
 import type { Purchase } from "./models/purchase";
 import type { Supplier } from "./models/supplier";
-import type { SupplierForm, SupplierFormErrors } from "./models/supplier-form";
+import type { SupplierForm } from "./models/supplier-form";
+import type { SupplierFormErrors } from "./models/supplier-form-errors";
 import type { SupplierPayment } from "./models/supplier-payment";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const rfcPattern = /^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/i;
-
-export function formatSupplierCode(number: number) {
-	return `PRV-${String(number).padStart(3, "0")}`;
-}
 
 export function validateSupplier(form: SupplierForm): SupplierFormErrors {
 	const errors: SupplierFormErrors = {};
@@ -50,6 +47,11 @@ export function getSupplierBalance(
 	);
 
 	return { invested, paid, balance: roundMoney(invested - paid) };
+}
+
+/** Suma solo lo que se debe: un saldo a favor no resta deuda con otros proveedores. */
+export function getTotalPayable(balances: number[]) {
+	return roundMoney(balances.reduce((sum, balance) => sum + Math.max(0, balance), 0));
 }
 
 export function filterSuppliers(suppliers: Supplier[], query: string) {

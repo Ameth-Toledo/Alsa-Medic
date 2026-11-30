@@ -1,13 +1,9 @@
 "use client";
 
-import { createSaleUseCase, getSalesUseCase } from "../../../sales/di/sale-use-cases";
-import type { CreateSaleInput } from "../../../sales/domain/models/create-sale-input";
-import { getSaleFormOptions } from "../../../sales/presentation/viewmodels/use-sale-form-options";
-import {
-	getTransactionsUseCase,
-	saveTransactionUseCase,
-} from "../../../transactions/di/transaction-use-cases";
-import type { TransactionForm } from "../../../transactions/domain/models/transaction-form";
+import { getSaleFormOptionsUseCase } from "../../../sales/di/sale-form-options-use-cases";
+import { getSalesUseCase } from "../../../sales/di/sale-use-cases";
+import { getTransactionsUseCase } from "../../../transactions/di/transaction-use-cases";
+import { linkProjectsByName } from "../../../transactions/domain/link-projects-by-name";
 import { useLocalData } from "../../../../shared/hooks/use-local-data";
 import {
 	deleteProjectUseCase,
@@ -18,16 +14,18 @@ import type { Project } from "../../domain/models/project";
 import type { ProjectForm } from "../../domain/models/project-form";
 
 function loadProjectDetail() {
+	const projects = getProjectsUseCase.execute();
+
 	return {
-		projects: getProjectsUseCase.execute(),
+		projects,
 		sales: getSalesUseCase.execute(),
-		transactions: getTransactionsUseCase.execute(),
-		clients: getSaleFormOptions().clients.map((client) => client.name),
+		transactions: linkProjectsByName(getTransactionsUseCase.execute(), projects),
+		clients: getSaleFormOptionsUseCase.execute().clients.map((client) => client.name),
 	};
 }
 
 export function useProjectDetail() {
-	const { data, error, isLoading, reload } = useLocalData(
+	const { data, error, isLoading, reload, retry } = useLocalData(
 		loadProjectDetail,
 		"No se pudo cargar el proyecto.",
 	);
@@ -41,24 +39,5 @@ export function useProjectDetail() {
 		deleteProjectUseCase.execute(project);
 	};
 
-	const createSale = (input: CreateSaleInput) => {
-		createSaleUseCase.execute(input);
-		reload();
-	};
-
-	const saveTransaction = (form: TransactionForm) => {
-		saveTransactionUseCase.execute(form);
-		reload();
-	};
-
-	return {
-		data,
-		error,
-		isLoading,
-		reload,
-		saveProject,
-		deleteProject,
-		createSale,
-		saveTransaction,
-	};
+	return { data, error, isLoading, reload, retry, saveProject, deleteProject };
 }
