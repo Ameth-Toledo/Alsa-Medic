@@ -14,12 +14,12 @@ export class SaveSupplierUseCase {
 		const supplier: Supplier = {
 			id: current?.id ?? `prv-${nextNumber}`,
 			number: current?.number ?? nextNumber,
-			address: current?.address,
 			name: form.name.trim(),
 			contact: form.contact.trim() || undefined,
 			phone: form.phone.trim() || undefined,
 			email: form.email.trim() || undefined,
 			rfc: form.rfc.trim().toUpperCase() || undefined,
+			address: form.address.trim() || undefined,
 			notes: form.notes.trim() || undefined,
 		};
 

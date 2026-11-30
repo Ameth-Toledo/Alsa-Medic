@@ -4,7 +4,6 @@ export interface SupplierForm {
 	phone: string;
 	email: string;
 	rfc: string;
+	address: string;
 	notes: string;
 }
-
-export type SupplierFormErrors = Partial<Record<keyof SupplierForm, string>>;

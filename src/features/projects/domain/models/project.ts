@@ -1,13 +1,5 @@
-export const projectKinds = ["Productos", "Servicios"] as const;
-export const projectStatuses = [
-	"Activo",
-	"Pausado",
-	"Completado",
-	"Cancelado",
-] as const;
-
-export type ProjectKind = (typeof projectKinds)[number];
-export type ProjectStatus = (typeof projectStatuses)[number];
+import type { ProjectKind } from "./project-kind";
+import type { ProjectStatus } from "./project-status";
 
 export interface Project {
 	id: string;

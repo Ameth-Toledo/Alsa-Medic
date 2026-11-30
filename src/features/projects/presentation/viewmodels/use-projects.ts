@@ -1,6 +1,6 @@
 "use client";
 
-import { getSaleFormOptions } from "../../../sales/presentation/viewmodels/use-sale-form-options";
+import { getSaleFormOptionsUseCase } from "../../../sales/di/sale-form-options-use-cases";
 import { getSalesUseCase } from "../../../sales/di/sale-use-cases";
 import { useLocalData } from "../../../../shared/hooks/use-local-data";
 import { getProjectsUseCase, saveProjectUseCase } from "../../di/project-use-cases";
@@ -11,12 +11,12 @@ function loadProjects() {
 	return {
 		projects: getProjectsUseCase.execute(),
 		sales: getSalesUseCase.execute(),
-		clients: getSaleFormOptions().clients.map((client) => client.name),
+		clients: getSaleFormOptionsUseCase.execute().clients.map((client) => client.name),
 	};
 }
 
 export function useProjects() {
-	const { data, error, isLoading, reload } = useLocalData(
+	const { data, error, isLoading, reload, retry } = useLocalData(
 		loadProjects,
 		"No se pudieron cargar los proyectos.",
 	);
@@ -26,5 +26,5 @@ export function useProjects() {
 		reload();
 	};
 
-	return { data, error, isLoading, reload, saveProject };
+	return { data, error, isLoading, retry, saveProject };
 }

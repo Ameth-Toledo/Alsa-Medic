@@ -1,4 +1,5 @@
-import type { ProjectKind, ProjectStatus } from "./project";
+import type { ProjectKind } from "./project-kind";
+import type { ProjectStatus } from "./project-status";
 
 /** Valores tal como se capturan en el formulario. */
 export interface ProjectForm {
@@ -11,5 +12,3 @@ export interface ProjectForm {
 	targetDate: string;
 	notes: string;
 }
-
-export type ProjectFormErrors = Partial<Record<keyof ProjectForm, string>>;

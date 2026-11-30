@@ -1,6 +1,7 @@
-import { roundMoney } from "../../../../core/lib/format-money";
+import { roundMoney } from "../../../../core/lib/round-money";
 import { parseAmount } from "../../../../core/lib/text";
-import { creditIncomeCategory, type Transaction } from "../models/transaction";
+import type { Transaction } from "../models/transaction";
+import { creditIncomeCategory } from "../models/transaction-categories";
 import type { TransactionForm } from "../models/transaction-form";
 import type { CreditRequestRepository } from "../repositories/credit-request-repository";
 import type { TransactionRepository } from "../repositories/transaction-repository";
@@ -21,7 +22,11 @@ export class SaveTransactionUseCase {
 		const nextNumber =
 			Math.max(
 				0,
-				...this.repository.getTransactions().map((item) => item.number),
+				// Los folios externos (abonos) llevan su propio consecutivo.
+				...this.repository
+					.getTransactions()
+					.filter((item) => !item.code)
+					.map((item) => item.number),
 			) + 1;
 		const number = current?.number ?? nextNumber;
 		// Al editar no se puede convertir un movimiento en crédito.

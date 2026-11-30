@@ -2,7 +2,7 @@
 
 import { Folder, Package, Plus, SearchX, Users } from "lucide-react";
 import { useState } from "react";
-import { formatMoney } from "../../../../core/lib/format-money";
+import { formatAmount } from "../../../../core/lib/format-amount";
 import {
 	EmptyState,
 	ErrorState,
@@ -13,16 +13,14 @@ import SegmentedControl from "../../../../shared/components/kit/segmented-contro
 import { buttonStyles } from "../../../../shared/components/kit/styles";
 import { SummaryGrid } from "../../../../shared/components/kit/summary-card";
 import ViewHeader from "../../../../shared/components/kit/view-header";
-import {
-	projectStatuses,
-	type Project,
-	type ProjectKind,
-} from "../../domain/models/project";
+import type { Project } from "../../domain/models/project";
+import type { ProjectFilters } from "../../domain/models/project-filters";
+import type { ProjectKind } from "../../domain/models/project-kind";
+import { projectStatuses } from "../../domain/models/project-status";
 import {
 	filterProjects,
 	getProjectSales,
 	getSalesTotals,
-	type ProjectFilters,
 } from "../../domain/project-rules";
 import ProjectModal from "../components/project-modal";
 import ProjectsTable from "../components/projects-table";
@@ -37,7 +35,7 @@ const kindOptions: { value: ProjectFilters["kind"]; label: string }[] = [
 ];
 
 export default function ProjectsView() {
-	const { data, error, isLoading, reload, saveProject } = useProjects();
+	const { data, error, isLoading, retry, saveProject } = useProjects();
 	const [filters, setFilters] = useState(emptyFilters);
 	const [modal, setModal] = useState<{ project?: Project } | null>(null);
 
@@ -55,7 +53,7 @@ export default function ProjectsView() {
 	const renderContent = () => {
 		if (isLoading) return <LoadingState label="Cargando proyectos…" />;
 		if (error || !data) {
-			return <ErrorState message={error ?? ""} onRetry={reload} />;
+			return <ErrorState message={error ?? ""} onRetry={retry} />;
 		}
 
 		const { projects, sales } = data;
@@ -84,13 +82,13 @@ export default function ProjectsView() {
 						{
 							label: "Proyectos de Productos",
 							value: countBy("Productos"),
-							detail: `Facturado: ${formatMoney(billedBy("Productos"))}`,
+							detail: `Facturado: ${formatAmount(billedBy("Productos"))}`,
 							Icon: Package,
 						},
 						{
 							label: "Proyectos de Servicios",
 							value: countBy("Servicios"),
-							detail: `Facturado: ${formatMoney(billedBy("Servicios"))}`,
+							detail: `Facturado: ${formatAmount(billedBy("Servicios"))}`,
 							Icon: Users,
 						},
 					]}

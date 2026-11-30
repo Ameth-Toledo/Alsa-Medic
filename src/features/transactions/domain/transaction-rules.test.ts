@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { formatThousandsTick, getAxisTicks } from "../../bank/presentation/chart-axis";
 import { seedTransactions } from "../data/constants/seed-transactions";
 import type { CreditRequest } from "./models/credit-request";
 import type { Transaction } from "./models/transaction";
@@ -59,10 +58,5 @@ describe("reglas de movimientos", () => {
 		const flow = getMonthlyCashFlow(seedTransactions, new Date(2026, 10, 28));
 		expect(flow.map((item) => item.key)).toEqual(["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"]);
 		expect(getMonthlyCashFlow([], new Date(2027, 0, 5))[0]).toEqual({ key: "2026-08", income: 0, expense: 0 });
-	});
-
-	it("ajusta el eje al máximo en miles", () => {
-		expect(getAxisTicks(50000).map(formatThousandsTick)).toEqual(["$0", "$20k", "$40k", "$60k", "$80k"]);
-		expect(getAxisTicks(0)[4]).toBe(4000);
 	});
 });

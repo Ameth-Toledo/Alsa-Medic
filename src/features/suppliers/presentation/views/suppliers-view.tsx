@@ -2,7 +2,7 @@
 
 import { Plus, SearchX, ShoppingCart, Truck, Wallet } from "lucide-react";
 import { useState } from "react";
-import { formatMoney } from "../../../../core/lib/format-money";
+import { formatAmount } from "../../../../core/lib/format-amount";
 import {
 	EmptyState,
 	ErrorState,
@@ -16,13 +16,14 @@ import type { Supplier } from "../../domain/models/supplier";
 import {
 	filterSuppliers,
 	getSupplierBalance,
+	getTotalPayable,
 } from "../../domain/supplier-rules";
 import SupplierModal from "../components/supplier-modal";
 import SuppliersTable from "../components/suppliers-table";
 import { useSuppliers } from "../viewmodels/use-suppliers";
 
 export default function SuppliersView() {
-	const { data, error, isLoading, reload, saveSupplier } = useSuppliers();
+	const { data, error, isLoading, retry, saveSupplier } = useSuppliers();
 	const [query, setQuery] = useState("");
 	const [modal, setModal] = useState<{ supplier?: Supplier } | null>(null);
 
@@ -36,21 +37,18 @@ export default function SuppliersView() {
 	const renderContent = () => {
 		if (isLoading) return <LoadingState label="Cargando proveedores…" />;
 		if (error || !data) {
-			return <ErrorState message={error ?? ""} onRetry={reload} />;
+			return <ErrorState message={error ?? ""} onRetry={retry} />;
 		}
 
 		const { suppliers, purchases, payments } = data;
 		const filtered = filterSuppliers(suppliers, query);
-		const totals = suppliers.reduce(
-			(sum, supplier) => {
-				const item = getSupplierBalance(supplier.id, purchases, payments);
-				return {
-					invested: sum.invested + item.invested,
-					balance: sum.balance + item.balance,
-				};
-			},
-			{ invested: 0, balance: 0 },
+		const balances = suppliers.map((supplier) =>
+			getSupplierBalance(supplier.id, purchases, payments),
 		);
+		const totals = {
+			invested: balances.reduce((sum, item) => sum + item.invested, 0),
+			payable: getTotalPayable(balances.map((item) => item.balance)),
+		};
 
 		return (
 			<>
@@ -63,16 +61,16 @@ export default function SuppliersView() {
 						},
 						{
 							label: "Total invertido/comprado",
-							value: formatMoney(totals.invested),
+							value: formatAmount(totals.invested),
 							detail: "Acumulado",
 							Icon: ShoppingCart,
 						},
 						{
 							label: "Total por pagar",
-							value: formatMoney(totals.balance),
+							value: formatAmount(totals.payable),
 							detail: "Les debemos",
 							Icon: Wallet,
-							tone: totals.balance > 0 ? "negative" : "neutral",
+							tone: totals.payable > 0 ? "negative" : "neutral",
 						},
 					]}
 				/>
