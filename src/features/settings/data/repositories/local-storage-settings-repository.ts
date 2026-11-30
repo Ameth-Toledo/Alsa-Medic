@@ -11,7 +11,13 @@ export const localStorageSettingsRepository: SettingsRepository = {
 		try {
 			const stored = localStorage.getItem(STORAGE_KEY);
 			if (!stored) return defaultSettings;
-			return { ...defaultSettings, ...JSON.parse(stored) } as BusinessSettings;
+			const parsed = JSON.parse(stored) as Partial<BusinessSettings>;
+			const incomeCategories = Array.isArray(parsed.incomeCategories)
+				? parsed.incomeCategories.map((category) =>
+						category === "Consultas" ? "Insumos médicos" : category,
+					)
+				: defaultSettings.incomeCategories;
+			return { ...defaultSettings, ...parsed, incomeCategories };
 		} catch {
 			return defaultSettings;
 		}

@@ -19,7 +19,7 @@ function loadSuppliers() {
 }
 
 export function useSuppliers() {
-	const { data, error, isLoading, reload } = useLocalData(
+	const { data, error, isLoading, reload, retry } = useLocalData(
 		loadSuppliers,
 		"No se pudieron cargar los proveedores.",
 	);
@@ -30,5 +30,5 @@ export function useSuppliers() {
 		notifyDataChanged();
 	};
 
-	return { data, error, isLoading, reload, saveSupplier };
+	return { data, error, isLoading, retry, saveSupplier };
 }

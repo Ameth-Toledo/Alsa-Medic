@@ -63,26 +63,3 @@ export function EmptyState({
 		</div>
 	);
 }
-
-export function NotFoundState({
-	title,
-	backHref,
-	backLabel,
-}: {
-	title: string;
-	backHref: string;
-	backLabel: string;
-}) {
-	return (
-		<div className="flex flex-col items-center gap-3 rounded-xl border border-border px-4 py-12 text-center">
-			<p className="text-3xl font-bold text-foreground">404</p>
-			<h1 className="text-sm font-semibold text-foreground">{title}</h1>
-			<p className="text-xs text-muted-foreground">
-				Puede que se haya eliminado o que el enlace sea incorrecto.
-			</p>
-			<a href={backHref} className={buttonStyles.primary}>
-				← Volver a {backLabel}
-			</a>
-		</div>
-	);
-}

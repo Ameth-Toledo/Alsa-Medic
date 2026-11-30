@@ -1,8 +1,10 @@
-import { normalizeText, parseAmount } from "../../../core/lib/text";
+import { isSameName, normalizeText, parseAmount } from "../../../core/lib/text";
 import type { Sale } from "../../sales/domain/models/sale";
 import { getSaleBalance } from "../../sales/domain/sale-status-rules";
-import type { Project, ProjectKind, ProjectStatus } from "./models/project";
-import type { ProjectForm, ProjectFormErrors } from "./models/project-form";
+import type { Project } from "./models/project";
+import type { ProjectFilters } from "./models/project-filters";
+import type { ProjectForm } from "./models/project-form";
+import type { ProjectFormErrors } from "./models/project-form-errors";
 
 export function formatProjectCode(number: number) {
 	return `PRY-${String(number).padStart(3, "0")}`;
@@ -14,15 +16,13 @@ export function validateProject(
 	editingId?: string,
 ): ProjectFormErrors {
 	const errors: ProjectFormErrors = {};
-	const name = normalizeText(form.name);
 
-	if (!name) {
+	if (!normalizeText(form.name)) {
 		errors.name = "Escribe el nombre del proyecto.";
 	} else if (
 		// Las ventas se relacionan con el proyecto por su nombre.
 		projects.some(
-			(project) =>
-				project.id !== editingId && normalizeText(project.name) === name,
+			(project) => project.id !== editingId && isSameName(project.name, form.name),
 		)
 	) {
 		errors.name = "Ya existe un proyecto con ese nombre.";
@@ -42,24 +42,17 @@ export function validateProject(
 }
 
 export function getProjectSales(project: Project, sales: Sale[]) {
-	return sales.filter((sale) => sale.project === project.name);
+	return sales.filter((sale) => isSameName(sale.project, project.name));
 }
 
 export function getSalesTotals(sales: Sale[]) {
 	return sales.reduce(
 		(totals, sale) => ({
 			billed: totals.billed + sale.total,
-			collected: totals.collected + sale.paid,
 			due: totals.due + getSaleBalance(sale),
 		}),
-		{ billed: 0, collected: 0, due: 0 },
+		{ billed: 0, due: 0 },
 	);
-}
-
-export interface ProjectFilters {
-	query: string;
-	kind: ProjectKind | "Todos";
-	status: ProjectStatus | "";
 }
 
 export function filterProjects(projects: Project[], filters: ProjectFilters) {

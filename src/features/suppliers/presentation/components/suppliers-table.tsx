@@ -1,5 +1,5 @@
 import { Pencil } from "lucide-react";
-import { formatMoney } from "../../../../core/lib/format-money";
+import { formatAmount } from "../../../../core/lib/format-amount";
 import { getInitials } from "../../../../core/lib/text";
 import {
 	iconButtonStyles,
@@ -86,17 +86,19 @@ export default function SuppliersTable({
 									</span>
 								</td>
 								<td className={`${tableStyles.td} ${tableStyles.amount} text-foreground`}>
-									{formatMoney(totals.invested)}
+									{formatAmount(totals.invested)}
 								</td>
 								<td
 									className={`${tableStyles.td} ${tableStyles.amount} ${totals.paid > 0 ? toneStyles.positive : toneStyles.muted}`}
 								>
-									{formatMoney(totals.paid)}
+									{formatAmount(totals.paid)}
 								</td>
 								<td
 									className={`${tableStyles.td} ${tableStyles.amount} ${totals.balance > 0 ? `font-semibold ${toneStyles.negative}` : toneStyles.muted}`}
 								>
-									{formatMoney(totals.balance)}
+									{totals.balance < 0
+										? `A favor ${formatAmount(-totals.balance)}`
+										: formatAmount(totals.balance)}
 								</td>
 								<td className={`${tableStyles.td} text-right`}>
 									<button

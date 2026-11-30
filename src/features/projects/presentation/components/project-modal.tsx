@@ -9,17 +9,14 @@ import {
 import Modal from "../../../../shared/components/kit/modal";
 import { buttonStyles } from "../../../../shared/components/kit/styles";
 import { toIsoDate } from "../../../../core/lib/format-date";
+import type { Project } from "../../domain/models/project";
+import type { ProjectForm } from "../../domain/models/project-form";
+import type { ProjectFormErrors } from "../../domain/models/project-form-errors";
+import { projectKinds, type ProjectKind } from "../../domain/models/project-kind";
 import {
-	projectKinds,
 	projectStatuses,
-	type Project,
-	type ProjectKind,
 	type ProjectStatus,
-} from "../../domain/models/project";
-import type {
-	ProjectForm,
-	ProjectFormErrors,
-} from "../../domain/models/project-form";
+} from "../../domain/models/project-status";
 import { validateProject } from "../../domain/project-rules";
 
 interface ProjectModalProps {
