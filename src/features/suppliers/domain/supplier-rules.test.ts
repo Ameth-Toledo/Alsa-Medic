@@ -8,6 +8,7 @@ import type { SupplierForm } from "./models/supplier-form";
 import {
 	filterSuppliers,
 	getSupplierBalance,
+	getTotalPayable,
 	validateSupplier,
 } from "./supplier-rules";
 
@@ -17,6 +18,7 @@ const form: SupplierForm = {
 	phone: "",
 	email: "",
 	rfc: "",
+	address: "",
 	notes: "",
 };
 
@@ -41,5 +43,9 @@ describe("reglas de proveedores", () => {
 	it("busca también por RFC y teléfono", () => {
 		expect(filterSuppliers(seedSuppliers, "iqd18")).toHaveLength(1);
 		expect(filterSuppliers(seedSuppliers, "81 0000")).toHaveLength(1);
+	});
+
+	it("no descuenta los saldos a favor del total por pagar", () => {
+		expect(getTotalPayable([8428, -500, 0])).toBe(8428);
 	});
 });
