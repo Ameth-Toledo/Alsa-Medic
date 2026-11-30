@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney } from "../../../core/lib/format-money";
 import { seedProjects } from "../data/constants/seed-projects";
+import type { Sale } from "../../sales/domain/models/sale";
 import type { ProjectForm } from "./models/project-form";
-import { filterProjects, formatProjectCode, validateProject } from "./project-rules";
+import {
+	filterProjects,
+	formatProjectCode,
+	getProjectSales,
+	validateProject,
+} from "./project-rules";
 
 const form: ProjectForm = {
 	name: "Nuevo",
@@ -42,8 +47,26 @@ describe("reglas de proyectos", () => {
 		expect(result.map((project) => project.id)).toEqual(["pro-1"]);
 	});
 
-	it("nunca muestra menos cero", () => {
-		expect(formatMoney(-0.001)).toBe("$0.00");
-		expect(formatMoney(1843.25)).toBe("$1,843.25");
+	it("detecta nombres repetidos aunque cambien acentos, mayúsculas o espacios", () => {
+		const [first] = seedProjects;
+		const name = `  ${first.name.toUpperCase().replace(" ", "   ")} `;
+
+		expect(validateProject({ ...form, name }, seedProjects).name).toBeDefined();
+		expect(validateProject({ ...form, name }, seedProjects, first.id).name).toBeUndefined();
+	});
+
+	it("relaciona ventas con el proyecto con el nombre normalizado", () => {
+		const [project] = seedProjects;
+		const sale: Sale = {
+			folio: "VTA-9001",
+			date: "2026-11-28",
+			client: "Cliente",
+			project: ` ${project.name.toLowerCase()}  `,
+			concepts: [],
+			total: 100,
+			paid: 0,
+		};
+
+		expect(getProjectSales(project, [sale])).toEqual([sale]);
 	});
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { formatCurrency } from "@/core/lib/format-currency";
+import { formatAmount } from "@/core/lib/format-amount";
 import {
 	Bar,
 	BarChart,
@@ -35,7 +35,7 @@ function FlowTooltip({
 				<p key={String(entry.dataKey ?? entry.name)} className="text-muted-foreground">
 					{entry.name}:{" "}
 					<span className="font-medium text-foreground">
-						{formatCurrency(Number(entry.value))}
+						{formatAmount(Number(entry.value))}
 					</span>
 				</p>
 			))}
