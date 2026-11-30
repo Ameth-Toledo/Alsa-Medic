@@ -1,20 +1,15 @@
-import { roundMoney } from "../../../core/lib/format-money";
+import { roundMoney } from "../../../core/lib/round-money";
 import { parseAmount } from "../../../core/lib/text";
+import type { MonthlyCashFlow } from "./models/monthly-cash-flow";
+import type { Transaction } from "./models/transaction";
 import {
 	creditIncomeCategory,
 	expenseCategories,
 	incomeCategories,
-	type Transaction,
-	type TransactionType,
-} from "./models/transaction";
-import type {
-	TransactionForm,
-	TransactionFormErrors,
-} from "./models/transaction-form";
-
-export function formatTransactionCode(number: number) {
-	return `MOV-${String(number).padStart(4, "0")}`;
-}
+} from "./models/transaction-categories";
+import type { TransactionForm } from "./models/transaction-form";
+import type { TransactionFormErrors } from "./models/transaction-form-errors";
+import type { TransactionType } from "./models/transaction-type";
 
 export function getCategories(type: TransactionType): readonly string[] {
 	return type === "Ingreso" ? incomeCategories : expenseCategories;
@@ -85,13 +80,6 @@ export function sumByCategory(transactions: Transaction[], category: string) {
 
 export function getCreditIncome(transactions: Transaction[]) {
 	return sumByCategory(transactions, creditIncomeCategory);
-}
-
-export interface MonthlyCashFlow {
-	/** AAAA-MM */
-	key: string;
-	income: number;
-	expense: number;
 }
 
 /** Últimos `months` meses, incluido el de `today`. */

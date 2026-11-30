@@ -1,0 +1,11 @@
+import type { Project } from "../../../projects/domain/models/project";
+import type { TransactionForm } from "../../domain/models/transaction-form";
+import type { TransactionType } from "../../domain/models/transaction-type";
+
+export interface TransactionModalProps {
+	initialType: TransactionType;
+	initialProjectId?: string;
+	projects: Project[];
+	onClose: () => void;
+	onSave: (form: TransactionForm) => void;
+}

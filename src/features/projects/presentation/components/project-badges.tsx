@@ -1,4 +1,5 @@
-import Badge, { type BadgeTone } from "../../../../shared/components/kit/badge";
+import Badge from "../../../../shared/components/kit/badge";
+import type { BadgeTone } from "../../../../shared/components/kit/badge-tone";
 import type { ProjectKind } from "../../domain/models/project-kind";
 import type { ProjectStatus } from "../../domain/models/project-status";
 

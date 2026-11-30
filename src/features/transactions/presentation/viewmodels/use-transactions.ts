@@ -16,7 +16,7 @@ function loadTransactions() {
 }
 
 export function useTransactions() {
-	const { data, error, isLoading, reload } = useLocalData(
+	const { data, error, isLoading, reload, retry } = useLocalData(
 		loadTransactions,
 		"No se pudieron cargar los movimientos.",
 	);
@@ -26,5 +26,5 @@ export function useTransactions() {
 		reload();
 	};
 
-	return { data, error, isLoading, reload, saveTransaction };
+	return { data, error, isLoading, retry, saveTransaction };
 }

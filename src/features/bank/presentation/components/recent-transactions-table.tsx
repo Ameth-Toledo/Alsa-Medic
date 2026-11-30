@@ -1,5 +1,5 @@
 import { formatDate } from "../../../../core/lib/format-date";
-import { formatMoney } from "../../../../core/lib/format-money";
+import { formatAmount } from "../../../../core/lib/format-amount";
 import Badge from "../../../../shared/components/kit/badge";
 import { tableStyles, toneStyles } from "../../../../shared/components/kit/styles";
 import type { Transaction } from "../../../transactions/domain/models/transaction";
@@ -41,12 +41,12 @@ export default function RecentTransactionsTable({
 								<td
 									className={`${tableStyles.td} ${tableStyles.amount} ${isIncome ? `font-semibold ${toneStyles.positive}` : toneStyles.muted}`}
 								>
-									{isIncome ? `+${formatMoney(item.amount)}` : "—"}
+									{isIncome ? `+${formatAmount(item.amount)}` : "—"}
 								</td>
 								<td
 									className={`${tableStyles.td} ${tableStyles.amount} ${isIncome ? toneStyles.muted : `font-semibold ${toneStyles.negative}`}`}
 								>
-									{isIncome ? "—" : formatMoney(-item.amount)}
+									{isIncome ? "—" : formatAmount(-item.amount)}
 								</td>
 							</tr>
 						);

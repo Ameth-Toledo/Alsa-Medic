@@ -2,6 +2,7 @@ import { createLocalStorageCollection } from "../../../../core/lib/local-storage
 import type { Transaction } from "../../domain/models/transaction";
 import type { TransactionRepository } from "../../domain/repositories/transaction-repository";
 import { seedTransactions } from "../constants/seed-transactions";
+import { readSaleIncomeTransactions } from "./local-storage-sale-income-source";
 
 const collection = createLocalStorageCollection<Transaction>(
 	"alsa-medic-transactions",
@@ -9,7 +10,7 @@ const collection = createLocalStorageCollection<Transaction>(
 );
 
 export const localStorageTransactionRepository: TransactionRepository = {
-	getTransactions: () => collection.read(),
+	getTransactions: () => [...collection.read(), ...readSaleIncomeTransactions()],
 
 	saveTransaction: (transaction) => {
 		const items = collection.read();
