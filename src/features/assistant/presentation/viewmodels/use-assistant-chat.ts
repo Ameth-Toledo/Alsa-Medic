@@ -2,11 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { toIsoDate } from "../../../../core/lib/format-date";
-import { askAssistantUseCase } from "../../di/assistant-use-cases";
-import type {
-	AssistantAnswer,
-	ChatMessage,
-} from "../../domain/models/assistant-answer";
+import { parseChatHistory } from "../../domain/chat-history";
+import type { AssistantAnswer } from "../../domain/models/assistant-answer";
+import type { ChatMessage } from "../../domain/models/chat-message";
+import type { AskAssistant } from "../models/ask-assistant";
 
 const STORAGE_KEY = "alsa-medic-assistant-chat";
 const REPLY_DELAY = 500;
@@ -20,18 +19,13 @@ const greeting: ChatMessage = {
 /** La conversación se conserva al cambiar de página, solo en esta pestaña. */
 function readMessages(): ChatMessage[] {
 	try {
-		const parsed: unknown = JSON.parse(
-			window.sessionStorage.getItem(STORAGE_KEY) ?? "null",
-		);
-		return Array.isArray(parsed) && parsed.length > 0
-			? (parsed as ChatMessage[])
-			: [greeting];
+		return parseChatHistory(window.sessionStorage.getItem(STORAGE_KEY)) ?? [greeting];
 	} catch {
 		return [greeting];
 	}
 }
 
-export function useAssistantChat() {
+export function useAssistantChat(askAssistant: AskAssistant) {
 	const [messages, setMessages] = useState<ChatMessage[]>([greeting]);
 	const [isThinking, setIsThinking] = useState(false);
 	const timer = useRef<number | null>(null);
@@ -68,7 +62,7 @@ export function useAssistantChat() {
 			timer.current = null;
 			setIsThinking(false);
 			try {
-				append("assistant", askAssistantUseCase.execute(text, toIsoDate(new Date())));
+				append("assistant", askAssistant(text, toIsoDate(new Date())));
 			} catch {
 				append("assistant", {
 					text: "No pude consultar los datos del sistema. Inténtalo de nuevo.",

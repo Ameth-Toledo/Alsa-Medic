@@ -3,15 +3,7 @@
 import { forwardRef, useState } from "react";
 import Kalashnikov from "./kalashnikov";
 import "../styles/mascot-button.css";
-
-interface MascotButtonProps {
-	expanded: boolean;
-	controls: string;
-	isThinking: boolean;
-	onClick: () => void;
-	/** El cursor se acercó (no aplica a pantallas táctiles). */
-	onCursorNear: () => void;
-}
+import type { MascotButtonProps } from "../models/mascot-button-props";
 
 /** Patitas apoyadas en la orilla de la pantalla. */
 function Paws() {

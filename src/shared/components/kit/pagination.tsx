@@ -1,11 +1,5 @@
 import { buttonStyles } from "./styles";
-
-interface PaginationProps {
-	page: number;
-	pageSize: number;
-	total: number;
-	onChange: (page: number) => void;
-}
+import type { PaginationProps } from "./types/pagination-props";
 
 export default function Pagination({
 	page,

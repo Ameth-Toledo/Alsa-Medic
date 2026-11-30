@@ -1,9 +1,12 @@
-import { formatMoney, roundMoney } from "../../../core/lib/format-money";
+import { formatAmount } from "../../../core/lib/format-amount";
+import { roundMoney } from "../../../core/lib/round-money";
 import { normalizeText, parseAmount } from "../../../core/lib/text";
 import type { Purchase } from "./models/purchase";
-import type { PaymentForm, PurchaseForm } from "./models/purchase-form";
+import type { PaymentForm } from "./models/payment-form";
+import type { PurchaseForm } from "./models/purchase-form";
 import type { Supplier } from "./models/supplier";
-import type { SupplierForm, SupplierFormErrors } from "./models/supplier-form";
+import type { SupplierForm } from "./models/supplier-form";
+import type { SupplierFormErrors } from "./models/supplier-form-errors";
 import type { SupplierPayment } from "./models/supplier-payment";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -51,6 +54,11 @@ export function getSupplierBalance(
 	);
 
 	return { invested, paid, balance: roundMoney(invested - paid) };
+}
+
+/** Suma solo lo que se debe: un saldo a favor no resta deuda con otros proveedores. */
+export function getTotalPayable(balances: number[]) {
+	return roundMoney(balances.reduce((sum, balance) => sum + Math.max(0, balance), 0));
 }
 
 export function filterSuppliers(suppliers: Supplier[], query: string) {
@@ -128,7 +136,7 @@ export function validatePayment(form: PaymentForm, balance: number) {
 	if (!(amount > 0)) {
 		errors.amount = "El monto debe ser mayor a 0.";
 	} else if (roundMoney(amount) > balance) {
-		errors.amount = `No puede ser mayor al saldo (${formatMoney(balance)}).`;
+		errors.amount = `No puede ser mayor al saldo (${formatAmount(balance)}).`;
 	}
 	if (!form.date) errors.date = "Elige una fecha.";
 

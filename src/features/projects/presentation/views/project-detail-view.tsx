@@ -16,10 +16,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { formatDate } from "../../../../core/lib/format-date";
-import {
-	formatMoney,
-	formatSignedMoney,
-} from "../../../../core/lib/format-money";
+import { formatAmount } from "../../../../core/lib/format-amount";
+import { formatSignedAmount } from "../../../../core/lib/format-signed-amount";
 import Badge from "../../../../shared/components/kit/badge";
 import ConfirmDialog from "../../../../shared/components/kit/confirm-dialog";
 import {
@@ -42,9 +40,7 @@ import { SummaryGrid } from "../../../../shared/components/kit/summary-card";
 import ViewHeader from "../../../../shared/components/kit/view-header";
 import { useQueryParam } from "../../../../shared/hooks/use-query-param";
 import { useBreadcrumb } from "../../../../shared/navigation/presentation/breadcrumb-store";
-import NewSaleModal from "../../../sales/presentation/components/new-sale-modal";
-import type { TransactionType } from "../../../transactions/domain/models/transaction";
-import TransactionModal from "../../../transactions/presentation/components/transaction-modal";
+import type { ProjectDetailViewProps } from "../models/project-detail-view-props";
 import { formatProjectCode, getProjectOverview } from "../../domain/project-rules";
 import {
 	ProjectKindBadge,
@@ -54,31 +50,27 @@ import ProjectModal from "../components/project-modal";
 import ProjectSalesTable from "../components/project-sales-table";
 import ProjectTransactionsTable from "../components/project-transactions-table";
 import { useProjectDetail } from "../viewmodels/use-project-detail";
+import type { ProjectDetailModalState } from "../models/project-detail-modal-state";
 
-type ModalState =
-	| { kind: "edit" }
-	| { kind: "delete" }
-	| { kind: "sale" }
-	| { kind: "transaction"; type: TransactionType }
-	| null;
-
-export default function ProjectDetailView() {
+export default function ProjectDetailView({
+	renderSaleModal,
+	renderTransactionModal,
+}: ProjectDetailViewProps) {
 	const projectId = useQueryParam("id");
 	const {
 		data,
 		error,
 		isLoading,
 		reload,
+		retry,
 		saveProject,
 		deleteProject,
-		createSale,
-		saveTransaction,
 	} = useProjectDetail();
-	const [modal, setModal] = useState<ModalState>(null);
+	const [modal, setModal] = useState<ProjectDetailModalState>(null);
 	const project = data?.projects.find((item) => item.id === projectId);
 	useBreadcrumb("Proyectos", "/proyectos", project?.name ?? null);
 
-	if (error) return <ErrorState message={error} onRetry={reload} />;
+	if (error) return <ErrorState message={error} onRetry={retry} />;
 	if (isLoading || !data || projectId === undefined) {
 		return <LoadingState label="Cargando proyecto…" />;
 	}
@@ -164,11 +156,11 @@ export default function ProjectDetailView() {
 
 			<SummaryGrid
 				cards={[
-					{ label: "Facturado", value: formatMoney(overview.billed), detail: "Total de ventas", Icon: FileText },
-					{ label: "Cobrado", value: formatMoney(overview.collected), detail: "Dinero recibido", Icon: CircleCheck, tone: "positive" },
-					{ label: "Por cobrar", value: formatMoney(overview.due), detail: "Saldo de ventas", Icon: Wallet, tone: "negative" },
-					{ label: "Egresos", value: formatMoney(overview.expenses), detail: "Gastos del proyecto", Icon: ArrowDown, tone: "negative" },
-					{ label: "Utilidad (caja)", value: formatSignedMoney(overview.profit), detail: "Cobrado − Egresos", Icon: TrendingUp, tone: overview.profit < 0 ? "negative" : "positive" },
+					{ label: "Facturado", value: formatAmount(overview.billed), detail: "Total de ventas", Icon: FileText },
+					{ label: "Cobrado", value: formatAmount(overview.collected), detail: "Ventas e ingresos manuales", Icon: CircleCheck, tone: "positive" },
+					{ label: "Por cobrar", value: formatAmount(overview.due), detail: "Saldo de ventas", Icon: Wallet, tone: "negative" },
+					{ label: "Egresos", value: formatAmount(overview.expenses), detail: "Gastos del proyecto", Icon: ArrowDown, tone: "negative" },
+					{ label: "Utilidad (caja)", value: formatSignedAmount(overview.profit), detail: "Cobrado − Egresos", Icon: TrendingUp, tone: overview.profit < 0 ? "negative" : "positive" },
 				]}
 			/>
 
@@ -186,7 +178,7 @@ export default function ProjectDetailView() {
 							) : (
 								<>
 									<p className="text-xl font-semibold text-foreground">
-										{formatMoney(project.incomeGoal)}
+										{formatAmount(project.incomeGoal)}
 									</p>
 									<div
 										role="progressbar"
@@ -197,12 +189,12 @@ export default function ProjectDetailView() {
 										className="h-2 overflow-hidden rounded-full bg-muted"
 									>
 										<div
-											className="h-full bg-[#2A78D6]"
+											className="h-full bg-[#D5FF66]"
 											style={{ width: `${Math.min(100, progress)}%` }}
 										/>
 									</div>
 									<p className="text-xs text-muted-foreground">
-										{progressText} · {formatMoney(overview.collected)} cobrados
+										{progressText} · {formatAmount(overview.collected)} cobrados
 									</p>
 								</>
 							)}
@@ -212,10 +204,10 @@ export default function ProjectDetailView() {
 								items={[
 									{ label: "Clasificación", value: project.kind },
 									{ label: "Ventas registradas", value: String(overview.sales.length) },
-									{ label: "Total facturado", value: formatMoney(overview.billed) },
-									{ label: "Total cobrado", value: formatMoney(overview.collected) },
-									{ label: "Saldo por cobrar", value: formatMoney(overview.due) },
-									{ label: "Egresos del proyecto", value: formatMoney(overview.expenses) },
+									{ label: "Total facturado", value: formatAmount(overview.billed) },
+									{ label: "Total cobrado", value: formatAmount(overview.collected) },
+									{ label: "Saldo por cobrar", value: formatAmount(overview.due) },
+									{ label: "Egresos del proyecto", value: formatAmount(overview.expenses) },
 								]}
 							/>
 						</SidePanel>
@@ -252,18 +244,9 @@ export default function ProjectDetailView() {
 					onSave={saveProject}
 				/>
 			)}
-			{modal?.kind === "sale" && (
-				<NewSaleModal initialProjectId={project.id} onClose={close} onCreate={createSale} />
-			)}
-			{modal?.kind === "transaction" && (
-				<TransactionModal
-					initialType={modal.type}
-					initialProjectId={project.id}
-					projects={data.projects}
-					onClose={close}
-					onSave={saveTransaction}
-				/>
-			)}
+			{modal?.kind === "sale" && renderSaleModal(project, data.projects, close, reload)}
+			{modal?.kind === "transaction" &&
+				renderTransactionModal(modal.type, project, data.projects, close, reload)}
 			{modal?.kind === "delete" && (
 				<ConfirmDialog
 					title="Eliminar proyecto"

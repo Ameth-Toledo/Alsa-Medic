@@ -1,6 +1,7 @@
 import type { SaleRepository } from "../../../sales/domain/repositories/sale-repository";
 import type { TransactionRepository } from "../../../transactions/domain/repositories/transaction-repository";
 import type { Project } from "../models/project";
+import { isProjectSale } from "../project-rules";
 import type { ProjectRepository } from "../repositories/project-repository";
 
 export class DeleteProjectUseCase {
@@ -14,7 +15,7 @@ export class DeleteProjectUseCase {
 	execute(project: Project) {
 		this.sales
 			.getSales()
-			.filter((sale) => sale.project === project.name)
+			.filter((sale) => isProjectSale(project, sale))
 			.forEach((sale) => this.sales.saveSale({ ...sale, project: undefined }));
 
 		this.transactions

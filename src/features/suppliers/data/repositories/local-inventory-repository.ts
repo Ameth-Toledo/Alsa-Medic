@@ -1,8 +1,6 @@
 import { createLocalStorageCollection } from "../../../../core/lib/local-storage-collection";
-import type {
-	InventoryEntry,
-	InventoryProduct,
-} from "../../domain/models/inventory-product";
+import type { InventoryEntry } from "../../domain/models/inventory-entry";
+import type { InventoryProduct } from "../../domain/models/inventory-product";
 import type { InventoryRepository } from "../../domain/repositories/inventory-repository";
 
 /** Catálogo de ejemplo hasta que exista el módulo de Inventario. */
@@ -21,6 +19,9 @@ const entries = createLocalStorageCollection<InventoryEntry>(
 
 export const localInventoryRepository: InventoryRepository = {
 	getProducts: () => sampleProducts,
+	deleteEntriesByPurchase: (purchaseId) => {
+		entries.write(entries.read().filter((item) => item.purchaseId !== purchaseId));
+	},
 	saveEntry: (entry) => {
 		entries.write([...entries.read(), entry]);
 	},

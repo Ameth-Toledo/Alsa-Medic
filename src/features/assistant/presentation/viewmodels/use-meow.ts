@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { canMeow, type MeowTrigger } from "../meow-rules";
+import { canMeow } from "../meow-rules";
+import { MEOW_SOUND_URL } from "../meow-sound";
+import type { MeowTrigger } from "../models/meow-trigger";
 
-const SOUND_URL = "/assets/sounds/miau.mp3";
 const MUTED_KEY = "alsa-medic-meow-muted";
 const VOLUME = 0.35;
 
@@ -13,7 +14,9 @@ export function useMeow() {
 	const lastMeowAt = useRef<number | null>(null);
 
 	useEffect(() => {
-		const element = new Audio(SOUND_URL);
+		if (!MEOW_SOUND_URL) return;
+
+		const element = new Audio(MEOW_SOUND_URL);
 		element.preload = "auto";
 		element.volume = VOLUME;
 		audio.current = element;
@@ -65,5 +68,5 @@ export function useMeow() {
 		}
 	};
 
-	return { muted, meow, toggleMuted };
+	return { soundEnabled: MEOW_SOUND_URL !== null, muted, meow, toggleMuted };
 }

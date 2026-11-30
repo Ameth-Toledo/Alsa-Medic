@@ -2,9 +2,10 @@
 
 import { ArrowRight, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { ChatMessage } from "../../domain/models/assistant-answer";
-import Kalashnikov, { type KalashnikovMood } from "./kalashnikov";
+import type { KalashnikovMood } from "../models/kalashnikov-mood";
+import Kalashnikov from "./kalashnikov";
 import "../styles/assistant-chat.css";
+import type { ChatPanelProps } from "../models/chat-panel-props";
 
 const suggestions = [
 	"¿Cuánto me deben?",
@@ -39,22 +40,13 @@ function useReplyMood(isThinking: boolean): KalashnikovMood {
 const roundButton =
 	"grid size-9 shrink-0 place-items-center rounded-full border border-border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring";
 
-interface ChatPanelProps {
-	id: string;
-	messages: ChatMessage[];
-	isThinking: boolean;
-	onAsk: (question: string) => boolean;
-	onClose: () => void;
-	muted: boolean;
-	onToggleMuted: () => void;
-}
-
 export default function ChatPanel({
 	id,
 	messages,
 	isThinking,
 	onAsk,
 	onClose,
+	soundEnabled,
 	muted,
 	onToggleMuted,
 }: ChatPanelProps) {
@@ -91,20 +83,22 @@ export default function ChatPanel({
 						Asistente · respuestas simuladas
 					</p>
 				</div>
-				<button
-					type="button"
-					onClick={onToggleMuted}
-					aria-pressed={muted}
-					aria-label="Silenciar el maullido"
-					title={muted ? "Activar el maullido" : "Silenciar el maullido"}
-					className={`${roundButton} hover:bg-muted`}
-				>
-					{muted ? (
-						<VolumeX aria-hidden="true" className="size-4" />
-					) : (
-						<Volume2 aria-hidden="true" className="size-4" />
-					)}
-				</button>
+				{soundEnabled && (
+					<button
+						type="button"
+						onClick={onToggleMuted}
+						aria-pressed={muted}
+						aria-label="Silenciar el maullido"
+						title={muted ? "Activar el maullido" : "Silenciar el maullido"}
+						className={`${roundButton} hover:bg-muted`}
+					>
+						{muted ? (
+							<VolumeX aria-hidden="true" className="size-4" />
+						) : (
+							<Volume2 aria-hidden="true" className="size-4" />
+						)}
+					</button>
+				)}
 				<button type="button" onClick={onClose} aria-label="Cerrar el chat" className={`${roundButton} hover:bg-muted`}>
 					<X aria-hidden="true" className="size-4" />
 				</button>
@@ -159,7 +153,7 @@ export default function ChatPanel({
 					aria-label="Tu pregunta"
 					className="h-10 min-w-0 flex-1 rounded-full border border-border bg-transparent px-4 outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
 				/>
-				<button type="submit" aria-label="Enviar" className={`${roundButton} size-10 bg-[var(--ink)] text-[var(--on-ink)]`}>
+				<button type="submit" aria-label="Enviar" className={`${roundButton} size-10 bg-[#D5FF66] text-[#0a0a0a]`}>
 					<ArrowRight aria-hidden="true" className="size-4" />
 				</button>
 			</form>

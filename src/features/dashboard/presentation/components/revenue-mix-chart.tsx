@@ -13,7 +13,7 @@ import { getRevenueMix } from "../viewmodels/use-revenue-mix";
 
 const MIX_COLORS: Record<RevenueMixCategory, string> = {
 	Productos: "#2A78D6",
-	Servicios: "#93c5fd",
+	Servicios: "#D5FF66",
 };
 
 function MixTooltip({ active, payload }: TooltipContentProps) {

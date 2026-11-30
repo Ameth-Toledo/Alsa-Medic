@@ -1,3 +1,5 @@
+import { RegisterAutomaticExpenseUseCase } from "../domain/use-cases/register-automatic-expense";
+import { RemoveAutomaticTransactionUseCase } from "../domain/use-cases/remove-automatic-transaction";
 import { DeleteTransactionUseCase } from "../domain/use-cases/delete-transaction";
 import { GetTransactionsUseCase } from "../domain/use-cases/get-transactions";
 import { SaveTransactionUseCase } from "../domain/use-cases/save-transaction";
@@ -15,4 +17,10 @@ export const deleteTransactionUseCase = new DeleteTransactionUseCase(
 export const saveTransactionUseCase = new SaveTransactionUseCase(
 	transactionRepository,
 	creditRequestRepository,
+);
+export const registerAutomaticExpenseUseCase = new RegisterAutomaticExpenseUseCase(
+	transactionRepository,
+);
+export const removeAutomaticTransactionUseCase = new RemoveAutomaticTransactionUseCase(
+	transactionRepository,
 );

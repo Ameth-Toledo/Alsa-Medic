@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { toIsoDate } from "../../../../core/lib/format-date";
-import { formatMoney } from "../../../../core/lib/format-money";
+import { formatAmount } from "../../../../core/lib/format-amount";
 import {
 	SelectField,
 	TextField,
@@ -12,27 +12,14 @@ import {
 	buttonStyles,
 	linkStyles,
 } from "../../../../shared/components/kit/styles";
-import type { InventoryProduct } from "../../domain/models/inventory-product";
-import type {
-	PurchaseForm,
-	PurchaseItemForm,
-} from "../../domain/models/purchase-form";
-import type { Supplier } from "../../domain/models/supplier";
-import {
-	paymentMethods,
-	type PaymentMethod,
-} from "../../domain/models/supplier-payment";
+import type { PurchaseForm } from "../../domain/models/purchase-form";
+import type { PurchaseItemForm } from "../../domain/models/purchase-item-form";
+import { paymentMethods, type PaymentMethod } from "../../domain/models/payment-method";
 import {
 	getPurchaseFormTotals,
 	validatePurchase,
 } from "../../domain/supplier-rules";
-
-interface PurchaseModalProps {
-	supplier: Supplier;
-	products: InventoryProduct[];
-	onClose: () => void;
-	onSave: (form: PurchaseForm) => void;
-}
+import type { PurchaseModalProps } from "../models/purchase-modal-props";
 
 function emptyItem(key: number): PurchaseItemForm {
 	return { key, productId: "", concept: "", quantity: "1", unitCost: "" };
@@ -215,12 +202,12 @@ export default function PurchaseModal({
 			</SelectField>
 			<div className="rounded-lg bg-muted p-3 sm:col-span-2">
 				<p className="text-xs text-muted-foreground">
-					Subtotal {formatMoney(totals.subtotal)} · Envío{" "}
-					{formatMoney(totals.shipping)} · IVA {formatMoney(totals.tax)}
+					Subtotal {formatAmount(totals.subtotal)} · Envío{" "}
+					{formatAmount(totals.shipping)} · IVA {formatAmount(totals.tax)}
 				</p>
 				<p className="mt-1 flex justify-between text-sm font-semibold text-foreground">
 					<span>Total</span>
-					<span>{formatMoney(totals.total)}</span>
+					<span>{formatAmount(totals.total)}</span>
 				</p>
 			</div>
 			{errors.total && (

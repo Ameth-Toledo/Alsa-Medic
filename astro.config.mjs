@@ -10,21 +10,12 @@ import react from '@astrojs/react';
 export default defineConfig({
   fonts: [
     {
-      name: 'Inter',
-      cssVariable: '--font-inter',
+      name: 'Poppins',
+      cssVariable: '--font-poppins',
       provider: fontProviders.google(),
       weights: [400, 500, 600, 700],
       styles: ['normal'],
       subsets: ['latin'],
-    },
-    {
-      name: 'JetBrains Mono',
-      cssVariable: '--font-jetbrains',
-      provider: fontProviders.google(),
-      weights: [500],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['monospace'],
     },
   ],
 

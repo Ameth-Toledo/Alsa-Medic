@@ -179,12 +179,6 @@ body::before {
   background-color: var(--muted);
 }
 
-.aether-content :is(button, a).bg-\[\#2A78D6\] {
-  background-color: var(--ink);
-  border: 1px solid var(--ink-border);
-  color: var(--on-ink);
-}
-
 .aether-content div.p-1 > button[aria-pressed="true"] {
   background-color: var(--ink);
   color: var(--on-ink);
@@ -218,7 +212,6 @@ body::before {
 }
 
 .aether-content th {
-  font-family: var(--font-jetbrains), monospace;
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -242,7 +235,6 @@ body::before {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-family: var(--font-jetbrains), monospace;
 }
 
 .aether-eyebrow::before {

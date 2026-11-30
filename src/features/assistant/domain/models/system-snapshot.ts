@@ -1,16 +1,15 @@
-import type { Project } from "../../../projects/domain/models/project";
-import type { Sale } from "../../../sales/domain/models/sale";
-import type { Purchase } from "../../../suppliers/domain/models/purchase";
-import type { Supplier } from "../../../suppliers/domain/models/supplier";
-import type { SupplierPayment } from "../../../suppliers/domain/models/supplier-payment";
-import type { Transaction } from "../../../transactions/domain/models/transaction";
+import type { AssistantMovement } from "./assistant-movement";
+import type { AssistantProject } from "./assistant-project";
+import type { AssistantSale } from "./assistant-sale";
+import type { AssistantSupplier } from "./assistant-supplier";
 
+/** Lo que el asistente necesita leer; la app lo arma con los datos de cada módulo. */
 export interface SystemSnapshot {
-	sales: Sale[];
-	projects: Project[];
-	suppliers: Supplier[];
-	purchases: Purchase[];
-	payments: SupplierPayment[];
-	transactions: Transaction[];
+	sales: AssistantSale[];
+	projects: AssistantProject[];
+	suppliers: AssistantSupplier[];
+	movements: AssistantMovement[];
+	creditIncome: number;
+	creditPayments: number;
 	inventoryCost: number;
 }

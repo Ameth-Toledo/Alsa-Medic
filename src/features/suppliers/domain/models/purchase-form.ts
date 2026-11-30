@@ -1,12 +1,5 @@
-import type { PaymentMethod } from "./supplier-payment";
-
-export interface PurchaseItemForm {
-	key: number;
-	productId: string;
-	concept: string;
-	quantity: string;
-	unitCost: string;
-}
+import type { PaymentMethod } from "./payment-method";
+import type { PurchaseItemForm } from "./purchase-item-form";
 
 export interface PurchaseForm {
 	date: string;
@@ -14,13 +7,6 @@ export interface PurchaseForm {
 	shipping: string;
 	includesTax: boolean;
 	payNow: boolean;
-	method: PaymentMethod;
-	reference: string;
-}
-
-export interface PaymentForm {
-	date: string;
-	amount: string;
 	method: PaymentMethod;
 	reference: string;
 }

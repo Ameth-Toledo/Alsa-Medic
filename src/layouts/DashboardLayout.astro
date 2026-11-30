@@ -1,7 +1,7 @@
 ---
 import { Font } from 'astro:assets';
 
-import DashboardShell from '../shared/components/ui/dashboard-shell';
+import AppShell from '../app/app-shell';
 import RouterOutlet from '../shared/components/RouterOutlet.astro';
 import '../shared/styles/global.css';
 
@@ -32,15 +32,14 @@ const {
 				storedTheme !== "light",
 			);
 		</script>
-		<Font cssVariable="--font-inter" preload />
-		<Font cssVariable="--font-jetbrains" />
+		<Font cssVariable="--font-poppins" preload />
 		<title>{title}</title>
 	</head>
 	<body>
-		<DashboardShell client:load activeHref={activeHref} headerLabel={headerLabel}>
+		<AppShell client:load activeHref={activeHref} headerLabel={headerLabel}>
 			<RouterOutlet class="p-5 sm:p-7">
 				<slot />
 			</RouterOutlet>
-		</DashboardShell>
+		</AppShell>
 	</body>
 </html>

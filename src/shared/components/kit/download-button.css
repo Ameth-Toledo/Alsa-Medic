@@ -31,6 +31,7 @@
 
 .dl-label {
 	background-color: transparent;
+	font: inherit;
 	border: 2px solid var(--dl-blue);
 	display: flex;
 	align-items: center;
@@ -58,21 +59,12 @@
 	visibility: hidden;
 }
 
-/* Oculto a la vista, pero se puede enfocar y activar con el teclado. */
-.dl-input {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	opacity: 0;
-	pointer-events: none;
-}
-
-.dl-label:has(.dl-input:focus-visible) {
+.dl-label:focus-visible {
 	outline: 2px solid var(--ring);
 	outline-offset: 3px;
 }
 
-.dl-label:has(.dl-input:disabled) {
+.dl-label:disabled {
 	cursor: not-allowed;
 	opacity: 0.45;
 }
@@ -148,42 +140,42 @@
 	transition: all 0.4s ease;
 }
 
-.dl-label:has(.dl-input:checked) {
+.dl-label:not([data-state="idle"]) {
 	width: 36px;
 	animation: dl-installed 0.4s ease 3.5s forwards;
 }
 
-.dl-label:has(.dl-input:checked)::before {
+.dl-label:not([data-state="idle"])::before {
 	animation: dl-rotate 3s ease-in-out 0.4s forwards;
 }
 
-.dl-label .dl-input:checked + .dl-circle {
+.dl-label:not([data-state="idle"]) .dl-circle {
 	animation:
 		dl-pulse 1s forwards,
 		dl-circle-delete 0.2s ease 3.5s forwards;
 	rotate: 180deg;
 }
 
-.dl-label .dl-input:checked + .dl-circle::before {
+.dl-label:not([data-state="idle"]) .dl-circle::before {
 	animation: dl-installing 3s ease-in-out forwards;
 }
 
-.dl-label .dl-input:checked + .dl-circle .dl-icon {
+.dl-label:not([data-state="idle"]) .dl-circle .dl-icon {
 	opacity: 0;
 	visibility: hidden;
 }
 
-.dl-label .dl-input:checked ~ .dl-circle .dl-square {
+.dl-label:not([data-state="idle"]) .dl-circle .dl-square {
 	opacity: 1;
 	visibility: visible;
 }
 
-.dl-label .dl-input:checked ~ .dl-title {
+.dl-label:not([data-state="idle"]) .dl-title {
 	opacity: 0;
 	visibility: hidden;
 }
 
-.dl-label .dl-input:checked ~ .dl-title:last-child {
+.dl-label:not([data-state="idle"]) .dl-title:last-child {
 	animation: dl-show-message 0.4s ease 3.5s forwards;
 }
 

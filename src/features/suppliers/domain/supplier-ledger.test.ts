@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
-import type { Transaction } from "../../transactions/domain/models/transaction";
 import {
 	seedPurchases,
 	seedSupplierPayments,
 } from "../data/constants/seed-supplier-ledger";
 import { seedSuppliers } from "../data/constants/seed-suppliers";
+import type { InventoryEntry } from "./models/inventory-entry";
 import type { Purchase } from "./models/purchase";
 import type { PurchaseForm } from "./models/purchase-form";
 import type { SupplierPayment } from "./models/supplier-payment";
 import { getPurchaseFormTotals, validatePayment } from "./supplier-rules";
-import { canDeletePurchase } from "./use-cases/delete-supplier-records";
+import { canDeletePurchase } from "./can-delete-purchase";
+import { DeletePaymentUseCase } from "./use-cases/delete-payment";
+import { DeleteSupplierUseCase } from "./use-cases/delete-supplier";
 import { RegisterPaymentUseCase } from "./use-cases/register-payment";
 import { RegisterPurchaseUseCase } from "./use-cases/register-purchase";
 
@@ -23,30 +25,62 @@ const form: PurchaseForm = {
 	reference: "",
 };
 
-function setup() {
+function setup({ failPayment = false } = {}) {
 	const purchases: Purchase[] = [];
 	const payments: SupplierPayment[] = [];
-	const transactions: Transaction[] = [];
-	const entries: unknown[] = [];
+	const expenses = new Map<string, number>();
+	const entries: InventoryEntry[] = [];
+	const deletedSuppliers: string[] = [];
+	const remove = <T,>(items: T[], matches: (item: T) => boolean) => {
+		for (let index = items.length - 1; index >= 0; index -= 1) {
+			if (matches(items[index])) items.splice(index, 1);
+		}
+	};
 	const ledger = {
-		getPurchases: () => purchases,
-		getPayments: () => payments,
-		savePurchase: (item: Purchase) => purchases.push(item),
-		savePayment: (item: SupplierPayment) => payments.push(item),
-		deletePurchase: () => {},
-		deletePayment: () => {},
+		getPurchases: () => [...purchases],
+		getPayments: () => [...payments],
+		savePurchase: (item: Purchase) => {
+			purchases.push(item);
+		},
+		savePayment: (item: SupplierPayment) => {
+			if (failPayment) throw new Error("Sin espacio");
+			payments.push(item);
+		},
+		deletePurchase: (id: string) => remove(purchases, (item) => item.id === id),
+		deletePayment: (id: string) => remove(payments, (item) => item.id === id),
+	};
+	const gateway = {
+		registerExpense: ({ amount }: { amount: number }) => {
+			const id = `mov-${expenses.size + 1}`;
+			expenses.set(id, amount);
+			return id;
+		},
+		removeExpense: (id: string) => {
+			expenses.delete(id);
+		},
 	};
 	const purchase = new RegisterPurchaseUseCase(
 		ledger,
-		{ getProducts: () => [], saveEntry: (item) => entries.push(item) },
-		new RegisterPaymentUseCase(ledger, {
-			getTransactions: () => transactions,
-			saveTransaction: (item) => transactions.push(item),
-			deleteTransaction: () => {},
-		}),
+		{
+			getProducts: () => [],
+			saveEntry: (item) => {
+				entries.push(item);
+			},
+			deleteEntriesByPurchase: (id) => remove(entries, (item) => item.purchaseId === id),
+		},
+		new RegisterPaymentUseCase(ledger, gateway),
+	);
+	const deletePayment = new DeletePaymentUseCase(ledger, gateway);
+	const deleteSupplier = new DeleteSupplierUseCase(
+		{
+			getSuppliers: () => [],
+			saveSupplier: () => {},
+			deleteSupplier: (id) => deletedSuppliers.push(id),
+		},
+		ledger,
 	);
 
-	return { purchase, purchases, payments, transactions, entries };
+	return { purchase, deletePayment, deleteSupplier, purchases, payments, expenses, entries, deletedSuppliers };
 }
 
 describe("compras y pagos", () => {
@@ -57,14 +91,14 @@ describe("compras y pagos", () => {
 	it("una compra a crédito no genera egreso y sí entrada de inventario", () => {
 		const state = setup();
 		state.purchase.execute(seedSuppliers[0], form);
-		expect(state.transactions).toHaveLength(0);
+		expect(state.expenses.size).toBe(0);
 		expect(state.entries).toHaveLength(1);
 	});
 
 	it("una compra pagada genera un solo egreso", () => {
 		const state = setup();
 		state.purchase.execute(seedSuppliers[0], { ...form, payNow: true });
-		expect(state.transactions).toMatchObject([{ type: "Egreso", amount: 1210, automatic: true }]);
+		expect([...state.expenses.values()]).toEqual([1210]);
 		expect(state.payments).toHaveLength(1);
 	});
 
@@ -79,5 +113,38 @@ describe("compras y pagos", () => {
 	it("bloquea borrar una compra ya pagada", () => {
 		expect(canDeletePurchase(seedPurchases[1], seedPurchases, seedSupplierPayments)).toBe(false);
 		expect(canDeletePurchase(seedPurchases[4], [...seedPurchases], [])).toBe(true);
+	});
+
+	it("si falla el pago no queda compra, entrada ni egreso", () => {
+		const state = setup({ failPayment: true });
+
+		expect(() =>
+			state.purchase.execute(seedSuppliers[0], { ...form, payNow: true }),
+		).toThrow();
+		expect(state.purchases).toHaveLength(0);
+		expect(state.entries).toHaveLength(0);
+		expect(state.expenses.size).toBe(0);
+	});
+
+	it("al eliminar un pago también elimina su egreso", () => {
+		const state = setup();
+		state.purchase.execute(seedSuppliers[0], { ...form, payNow: true });
+
+		state.deletePayment.execute(state.payments[0]);
+
+		expect(state.payments).toHaveLength(0);
+		expect(state.expenses.size).toBe(0);
+	});
+
+	it("al eliminar al proveedor conserva los egresos ya pagados", () => {
+		const state = setup();
+		state.purchase.execute(seedSuppliers[0], { ...form, payNow: true });
+
+		state.deleteSupplier.execute(seedSuppliers[0].id);
+
+		expect(state.purchases).toHaveLength(0);
+		expect(state.payments).toHaveLength(0);
+		expect(state.expenses.size).toBe(1);
+		expect(state.deletedSuppliers).toEqual([seedSuppliers[0].id]);
 	});
 });

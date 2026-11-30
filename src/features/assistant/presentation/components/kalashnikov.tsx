@@ -4,12 +4,12 @@
  */
 import { useId } from "react";
 import "../styles/kalashnikov.css";
-
-export type KalashnikovMood = "idle" | "happy" | "thinking";
+import type { EyeProps } from "../models/eye-props";
+import type { KalashnikovProps } from "../models/kalashnikov-props";
 
 const LINE = "#8a3d0c";
 
-function Eye({ x, id }: { x: number; id: string }) {
+function Eye({ x, id }: EyeProps) {
 	return (
 		<g className="kal-eye">
 			<ellipse cx={x} cy={108} rx={17} ry={19.5} fill="#fffdf8" stroke={LINE} strokeWidth="2.6" />
@@ -27,10 +27,7 @@ function Eye({ x, id }: { x: number; id: string }) {
 export default function Kalashnikov({
 	mood = "idle",
 	className = "",
-}: {
-	mood?: KalashnikovMood;
-	className?: string;
-}) {
+}: KalashnikovProps) {
 	// Varios dibujos en la misma página no deben compartir degradados.
 	const id = `kal${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 	const url = (name: string) => `url(#${id}${name})`;

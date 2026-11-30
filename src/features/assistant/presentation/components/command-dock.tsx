@@ -44,7 +44,7 @@ export default function CommandDock() {
 			))}
 			<a
 				href="/ventas"
-				className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#2A78D6] px-4 text-xs font-medium text-white"
+				className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#D5FF66] px-4 text-xs font-medium text-[#0a0a0a]"
 			>
 				<Plus aria-hidden="true" className="size-4" />
 				Ir a Ventas

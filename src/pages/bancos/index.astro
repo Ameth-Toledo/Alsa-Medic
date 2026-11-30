@@ -1,5 +1,5 @@
 ---
-import BankView from '../../features/bank/presentation/views/bank-view';
+import BankScreen from '../../app/screens/bank-screen';
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 ---
 
@@ -8,5 +8,5 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro';
 	activeHref="/bancos"
 	headerLabel="Bancos"
 >
-	<BankView client:load />
+	<BankScreen client:load />
 </DashboardLayout>

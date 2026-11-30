@@ -6,21 +6,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./download-button.css";
+import type { DownloadStatus } from "./types/download-status";
+import type { DownloadButtonProps } from "./types/download-button-props";
 
 /** Duración de la animación del original (3.5 s de avance y 0.4 s de cierre). */
 const ANIMATION_MS = 3900;
 
-type Status = "idle" | "busy" | "done";
-
-interface DownloadButtonProps {
-	label?: string;
-	doneLabel?: string;
-	/** Nombre accesible, por ejemplo "Descargar movimientos en CSV". */
-	description: string;
-	disabled?: boolean;
-	/** Genera y entrega el archivo. */
-	onDownload: () => void;
-}
 
 export default function DownloadButton({
 	label = "Descargar",
@@ -29,7 +20,7 @@ export default function DownloadButton({
 	disabled = false,
 	onDownload,
 }: DownloadButtonProps) {
-	const [status, setStatus] = useState<Status>("idle");
+	const [status, setStatus] = useState<DownloadStatus>("idle");
 	const [error, setError] = useState("");
 	const timer = useRef<number | null>(null);
 
@@ -40,7 +31,7 @@ export default function DownloadButton({
 		[],
 	);
 
-	const handleChange = () => {
+	const handleClick = () => {
 		// Durante la animación se ignoran más clics para no descargar dos veces.
 		if (status === "busy") return;
 		if (status === "done") {
@@ -63,18 +54,16 @@ export default function DownloadButton({
 
 	return (
 		<div className="dl-container">
-			<label className="dl-label" title={description}>
-				<input
-					type="checkbox"
-					className="dl-input"
-					aria-label={description}
-					checked={status !== "idle"}
-					disabled={disabled}
-					onChange={handleChange}
-					onKeyDown={(event) => {
-						if (event.key === "Enter") event.currentTarget.click();
-					}}
-				/>
+			<button
+				type="button"
+				className="dl-label"
+				title={description}
+				aria-label={description}
+				aria-busy={status === "busy"}
+				data-state={status}
+				disabled={disabled}
+				onClick={handleClick}
+			>
 				<span className="dl-circle">
 					<svg
 						className="dl-icon"
@@ -99,9 +88,9 @@ export default function DownloadButton({
 				<span className="dl-title" aria-hidden="true">
 					{doneLabel}
 				</span>
-			</label>
+			</button>
 			<span role="status" className="sr-only">
-				{status === "done" ? "Descarga lista" : ""}
+				{status === "busy" ? "Descargando…" : status === "done" ? "Descarga lista" : ""}
 			</span>
 			{error && (
 				<span role="alert" className="ml-2 text-[11px] text-red-600 dark:text-red-400">

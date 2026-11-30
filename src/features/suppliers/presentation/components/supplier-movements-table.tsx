@@ -1,27 +1,19 @@
 import { Trash2 } from "lucide-react";
 import { formatDate } from "../../../../core/lib/format-date";
-import { formatMoney } from "../../../../core/lib/format-money";
+import { formatAmount } from "../../../../core/lib/format-amount";
 import Badge from "../../../../shared/components/kit/badge";
 import {
 	iconButtonStyles,
 	tableStyles,
 	toneStyles,
 } from "../../../../shared/components/kit/styles";
-import type { Purchase } from "../../domain/models/purchase";
-import type { SupplierPayment } from "../../domain/models/supplier-payment";
+import type { SupplierMovementsTableProps } from "../models/supplier-movements-table-props";
 import { getPurchaseTotal } from "../../domain/supplier-rules";
-
-export type SupplierMovement =
-	| { kind: "purchase"; record: Purchase }
-	| { kind: "payment"; record: SupplierPayment };
 
 export default function SupplierMovementsTable({
 	movements,
 	onDelete,
-}: {
-	movements: SupplierMovement[];
-	onDelete: (movement: SupplierMovement) => void;
-}) {
+}: SupplierMovementsTableProps) {
 	return (
 		<div className="overflow-x-auto">
 			<table className={`${tableStyles.table} min-w-[640px]`}>
@@ -39,7 +31,7 @@ export default function SupplierMovementsTable({
 						const isPurchase = movement.kind === "purchase";
 						const detail = isPurchase ? movement.record.concept : "Pago a proveedor";
 						const note = isPurchase
-							? `Subtotal ${formatMoney(movement.record.subtotal)} · Envío ${formatMoney(movement.record.shipping)} · IVA ${formatMoney(movement.record.tax)}`
+							? `Subtotal ${formatAmount(movement.record.subtotal)} · Envío ${formatAmount(movement.record.shipping)} · IVA ${formatAmount(movement.record.tax)}`
 							: `${movement.record.method} · ${movement.record.reference ?? "sin referencia"}`;
 
 						return (
@@ -48,7 +40,7 @@ export default function SupplierMovementsTable({
 									{formatDate(movement.record.date)}
 								</td>
 								<td className={tableStyles.td}>
-									<Badge tone={isPurchase ? "blue" : "green"}>
+									<Badge tone={isPurchase ? "blue" : "orange"}>
 										{isPurchase ? "Compra" : "Pago"}
 									</Badge>
 								</td>
@@ -59,11 +51,11 @@ export default function SupplierMovementsTable({
 									</span>
 								</td>
 								<td
-									className={`${tableStyles.td} ${tableStyles.amount} font-semibold ${isPurchase ? toneStyles.neutral : toneStyles.positive}`}
+									className={`${tableStyles.td} ${tableStyles.amount} font-semibold ${isPurchase ? toneStyles.neutral : toneStyles.expense}`}
 								>
 									{movement.kind === "purchase"
-										? `+${formatMoney(getPurchaseTotal(movement.record))}`
-										: formatMoney(-movement.record.amount)}
+										? `+${formatAmount(getPurchaseTotal(movement.record))}`
+										: formatAmount(-movement.record.amount)}
 								</td>
 								<td className={`${tableStyles.td} text-right`}>
 									<button

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { AssistantLauncherProps } from "../models/assistant-launcher-props";
 import { subscribeToOpenAssistant } from "../assistant-events";
 import { useAssistantChat } from "../viewmodels/use-assistant-chat";
 import { useMeow } from "../viewmodels/use-meow";
@@ -10,11 +11,11 @@ import MascotButton from "./mascot-button";
 const PANEL_ID = "assistant-chat";
 
 /** Botón flotante y chat, disponibles en todas las vistas. */
-export default function AssistantLauncher() {
+export default function AssistantLauncher({ askAssistant }: AssistantLauncherProps) {
 	const [isOpen, setIsOpen] = useState(false);
 	const buttonRef = useRef<HTMLButtonElement>(null);
-	const { messages, isThinking, ask } = useAssistantChat();
-	const { muted, meow, toggleMuted } = useMeow();
+	const { messages, isThinking, ask } = useAssistantChat(askAssistant);
+	const { soundEnabled, muted, meow, toggleMuted } = useMeow();
 
 	const close = useCallback(() => {
 		setIsOpen(false);
@@ -49,6 +50,7 @@ export default function AssistantLauncher() {
 					isThinking={isThinking}
 					onAsk={ask}
 					onClose={close}
+					soundEnabled={soundEnabled}
 					muted={muted}
 					onToggleMuted={toggleMuted}
 				/>

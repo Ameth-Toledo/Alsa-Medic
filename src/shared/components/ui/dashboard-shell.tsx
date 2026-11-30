@@ -1,10 +1,8 @@
 "use client";
 
 import { Bell, Moon, PanelLeft, Settings, Sun, X } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useCurrentBreadcrumb } from "@/shared/navigation/presentation/breadcrumb-store";
-import AssistantLauncher from "@/features/assistant/presentation/components/assistant-launcher";
-import { useNavigationBadges } from "@/shared/navigation/presentation/viewmodels/use-navigation-badges";
 import { getNavigationItemsForReact } from "@/shared/navigation/presentation/viewmodels/use-navigation-react";
 import NotificationsPanel from "@/shared/notifications/presentation/components/notifications-panel";
 import {
@@ -24,23 +22,19 @@ import {
 	AnimatedSidebarRail,
 	AnimatedSidebarTrigger,
 } from "./animated-sidebar";
+import type { DashboardShellProps } from "./dashboard-shell-props";
 
 const navigation = getNavigationItemsForReact();
-
-export interface DashboardShellProps {
-	activeHref?: string;
-	headerLabel?: string;
-	children?: ReactNode;
-}
 
 export default function DashboardShell({
 	activeHref = "/dashboard",
 	headerLabel,
+	badges = {},
+	assistant,
 	children,
 }: DashboardShellProps) {
 	const [theme, setTheme] = useState<"dark" | "light">("dark");
 	const [notificationsOpen, setNotificationsOpen] = useState(false);
-	const badges = useNavigationBadges();
 	const breadcrumb = useCurrentBreadcrumb();
 	const activeLabel =
 		headerLabel ??
@@ -218,7 +212,7 @@ export default function DashboardShell({
 				</div>
 			</AnimatedSidebarInset>
 
-			<AssistantLauncher />
+			{assistant}
 
 			<NotificationsPanel
 				open={notificationsOpen}
