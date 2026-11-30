@@ -2,27 +2,17 @@
 
 import { useRef, useState } from "react";
 import { toIsoDate } from "../../../../core/lib/format-date";
-import { formatMoney } from "../../../../core/lib/format-money";
+import { formatAmount } from "../../../../core/lib/format-amount";
 import {
 	SelectField,
 	TextField,
 } from "../../../../shared/components/kit/form-field";
 import Modal from "../../../../shared/components/kit/modal";
 import { buttonStyles } from "../../../../shared/components/kit/styles";
-import type { PaymentForm } from "../../domain/models/purchase-form";
-import type { Supplier } from "../../domain/models/supplier";
-import {
-	paymentMethods,
-	type PaymentMethod,
-} from "../../domain/models/supplier-payment";
+import type { PaymentForm } from "../../domain/models/payment-form";
+import { paymentMethods, type PaymentMethod } from "../../domain/models/payment-method";
 import { validatePayment } from "../../domain/supplier-rules";
-
-interface PaymentModalProps {
-	supplier: Supplier;
-	balance: number;
-	onClose: () => void;
-	onSave: (form: PaymentForm) => void;
-}
+import type { PaymentModalProps } from "../models/payment-modal-props";
 
 export default function PaymentModal({
 	supplier,
@@ -83,7 +73,7 @@ export default function PaymentModal({
 		>
 			<p className="flex justify-between rounded-lg bg-muted p-3 text-sm font-semibold text-foreground sm:col-span-2">
 				<span>Saldo actual</span>
-				<span>{formatMoney(balance)}</span>
+				<span>{formatAmount(balance)}</span>
 			</p>
 			<TextField
 				data-autofocus

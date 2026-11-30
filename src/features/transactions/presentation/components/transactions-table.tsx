@@ -1,22 +1,14 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { formatDate } from "../../../../core/lib/format-date";
-import { formatSignedMoney } from "../../../../core/lib/format-money";
+import { formatSignedAmount } from "../../../../core/lib/format-signed-amount";
 import Badge from "../../../../shared/components/kit/badge";
 import {
 	iconButtonStyles,
 	tableStyles,
 	toneStyles,
 } from "../../../../shared/components/kit/styles";
-import type { Project } from "../../../projects/domain/models/project";
-import type { Transaction } from "../../domain/models/transaction";
-import { formatTransactionCode } from "../../domain/transaction-rules";
-
-interface TransactionsTableProps {
-	transactions: Transaction[];
-	projects: Project[];
-	onEdit: (transaction: Transaction) => void;
-	onDelete: (transaction: Transaction) => void;
-}
+import { getTransactionCode } from "../../domain/transaction-rules";
+import type { TransactionsTableProps } from "../models/transactions-table-props";
 
 export default function TransactionsTable({
 	transactions,
@@ -42,7 +34,7 @@ export default function TransactionsTable({
 				<tbody>
 					{transactions.map((item) => {
 						const isIncome = item.type === "Ingreso";
-						const code = formatTransactionCode(item.number);
+						const code = getTransactionCode(item);
 
 						return (
 							<tr key={item.id} className={tableStyles.row}>
@@ -73,7 +65,7 @@ export default function TransactionsTable({
 								<td
 									className={`${tableStyles.td} ${tableStyles.amount} font-semibold ${isIncome ? toneStyles.positive : toneStyles.negative}`}
 								>
-									{formatSignedMoney(isIncome ? item.amount : -item.amount)}
+									{formatSignedAmount(isIncome ? item.amount : -item.amount)}
 								</td>
 								<td className={`${tableStyles.td} text-right`}>
 									{item.automatic ? (

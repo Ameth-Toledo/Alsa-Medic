@@ -1,19 +1,24 @@
-import { roundMoney } from "../../../core/lib/format-money";
+import { roundMoney } from "../../../core/lib/round-money";
 import { parseAmount } from "../../../core/lib/text";
+import type { MonthlyCashFlow } from "./models/monthly-cash-flow";
+import type { Transaction } from "./models/transaction";
 import {
 	creditIncomeCategory,
 	expenseCategories,
 	incomeCategories,
-	type Transaction,
-	type TransactionType,
-} from "./models/transaction";
-import type {
-	TransactionForm,
-	TransactionFormErrors,
-} from "./models/transaction-form";
+} from "./models/transaction-categories";
+import type { TransactionForm } from "./models/transaction-form";
+import type { TransactionFormErrors } from "./models/transaction-form-errors";
+import type { TransactionType } from "./models/transaction-type";
 
-export function formatTransactionCode(number: number) {
-	return `MOV-${String(number).padStart(4, "0")}`;
+export function getTransactionCode(transaction: Pick<Transaction, "number" | "code">) {
+	return transaction.code ?? `MOV-${String(transaction.number).padStart(4, "0")}`;
+}
+
+/** Consecutivo `MOV-`; los folios externos (abonos) llevan el suyo. */
+export function getNextTransactionNumber(transactions: Transaction[]) {
+	const numbers = transactions.filter((item) => !item.code).map((item) => item.number);
+	return Math.max(0, ...numbers) + 1;
 }
 
 export function getCategories(type: TransactionType): readonly string[] {
@@ -85,13 +90,6 @@ export function sumByCategory(transactions: Transaction[], category: string) {
 
 export function getCreditIncome(transactions: Transaction[]) {
 	return sumByCategory(transactions, creditIncomeCategory);
-}
-
-export interface MonthlyCashFlow {
-	/** AAAA-MM */
-	key: string;
-	income: number;
-	expense: number;
 }
 
 /** Últimos `months` meses, incluido el de `today`. */

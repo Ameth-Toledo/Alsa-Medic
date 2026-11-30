@@ -1,9 +1,12 @@
 "use client";
 
 import { formatAmount } from "@/core/lib/format-amount";
+import { isSameName } from "@/core/lib/text";
+import Drawer from "@/shared/components/ui/drawer";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { CreateSaleInput } from "../../domain/models/create-sale-input";
+import type { SaleProject } from "../../domain/models/sale-project";
 import type { SaleConceptType } from "../../domain/models/sale-concept-type";
 import { getSaleFormOptions } from "../viewmodels/use-sale-form-options";
 
@@ -30,7 +33,10 @@ interface FormErrors {
 }
 
 interface NewSaleModalProps {
+	open: boolean;
 	initialProjectId?: string;
+	/** Proyectos registrados; si no llegan, se usan las opciones de ejemplo. */
+	projects?: SaleProject[];
 	onClose: () => void;
 	onCreate: (input: CreateSaleInput) => void;
 }
@@ -40,20 +46,22 @@ const inputClass =
 const errorClass = "mt-1 text-[10px] text-red-600 dark:text-red-400";
 
 export default function NewSaleModal({
+	open,
 	initialProjectId,
+	projects,
 	onClose,
 	onCreate,
 }: NewSaleModalProps) {
 	const options = getSaleFormOptions();
-	const clientRef = useRef<HTMLSelectElement>(null);
+	const projectOptions = projects ?? options.projects;
 	const nextLineKey = useRef(2);
 
 	const [client, setClient] = useState("");
 	const [project, setProject] = useState(() => {
 		if (!initialProjectId) return "";
 		return (
-			options.projects.find(
-				(item) => item.id === initialProjectId || item.name === initialProjectId,
+			projectOptions.find(
+				(item) => item.id === initialProjectId || isSameName(item.name, initialProjectId),
 			)?.id ?? ""
 		);
 	});
@@ -79,17 +87,32 @@ export default function NewSaleModal({
 	);
 
 	useEffect(() => {
-		clientRef.current?.focus();
-	}, []);
+		if (!open) return;
 
-	useEffect(() => {
-		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.key === "Escape") onClose();
-		};
-
-		window.addEventListener("keydown", handleKeyDown);
-		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, [onClose]);
+		setClient("");
+		setProject(
+			initialProjectId
+				? projectOptions.find(
+						(item) =>
+							item.id === initialProjectId || isSameName(item.name, initialProjectId),
+					)?.id ?? ""
+				: "",
+		);
+		setDate(new Date().toISOString().slice(0, 10));
+		setNotes("");
+		setLines([
+			{
+				key: nextLineKey.current++,
+				catalogId: "manual",
+				description: "",
+				type: "Producto",
+				quantity: "1",
+				unitPrice: "0",
+			},
+		]);
+		setErrors({ lines: {} });
+		setIsSaving(false);
+	}, [open, initialProjectId, options]);
 
 	const updateLine = (key: number, patch: Partial<ConceptLine>) => {
 		setLines((current) =>
@@ -164,7 +187,7 @@ export default function NewSaleModal({
 			onCreate({
 				client: options.clients.find((item) => item.id === client)?.name ?? client,
 				project: project
-					? options.projects.find((item) => item.id === project)?.name
+					? projectOptions.find((item) => item.id === project)?.name
 					: undefined,
 				date,
 				notes: notes.trim() || undefined,
@@ -182,45 +205,39 @@ export default function NewSaleModal({
 	};
 
 	return (
-		<div
-			className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/50 p-4 sm:items-center"
-			onMouseDown={onClose}
-		>
-			<div
-				role="dialog"
-				aria-modal="true"
-				aria-labelledby="new-sale-title"
-				onMouseDown={(event) => event.stopPropagation()}
-				className="my-auto max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-border bg-background shadow-xl"
-			>
-				<div className="flex items-start justify-between gap-4 border-b border-border p-5">
-					<div>
-						<h2 id="new-sale-title" className="text-sm font-semibold text-foreground">
-							Nueva venta
-						</h2>
-						<p className="mt-1 text-xs text-muted-foreground">
-							Selecciona cliente y agrega productos o servicios
-						</p>
-					</div>
+		<Drawer
+			open={open}
+			id="new-sale-panel"
+			title="Nueva venta"
+			subtitle="Selecciona cliente y agrega productos o servicios"
+			onClose={onClose}
+			onSubmit={handleSubmit}
+			initialFocus="#sale-client"
+			footer={
+				<>
 					<button
 						type="button"
 						onClick={onClose}
-						aria-label="Cerrar"
-						className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						className="rounded-lg border border-border px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 					>
-						<X aria-hidden="true" className="size-4" />
+						Cancelar
 					</button>
-				</div>
-
-				<form onSubmit={handleSubmit}>
-					<div className="space-y-5 p-5">
-						<div className="grid gap-4 sm:grid-cols-2">
+					<button
+						type="submit"
+						disabled={isSaving}
+						className="rounded-lg bg-[#D5FF66] px-4 py-2 text-xs font-medium text-[#0a0a0a] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+					>
+						{isSaving ? "Guardando…" : "✓ Crear venta"}
+					</button>
+				</>
+			}
+		>
+						<div className="grid gap-4 @sm:grid-cols-2">
 							<div className="space-y-1">
 								<label htmlFor="sale-client" className="text-xs text-muted-foreground">
 									Cliente *
 								</label>
 								<select
-									ref={clientRef}
 									id="sale-client"
 									value={client}
 									onChange={(event) => setClient(event.target.value)}
@@ -248,7 +265,7 @@ export default function NewSaleModal({
 									className={inputClass}
 								>
 									<option value="">— Sin proyecto —</option>
-									{options.projects.map((item) => (
+									{projectOptions.map((item) => (
 										<option key={item.id} value={item.id}>
 											{item.name}
 										</option>
@@ -313,7 +330,7 @@ export default function NewSaleModal({
 
 							{lines.map((line, index) => (
 								<div key={line.key} className="rounded-lg border border-border p-3">
-									<div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+									<div className="grid gap-3 @2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
 										<div className="space-y-1">
 											<label
 												htmlFor={`concept-catalog-${line.key}`}
@@ -474,26 +491,6 @@ export default function NewSaleModal({
 								{formatAmount(total)}
 							</span>
 						</div>
-					</div>
-
-					<div className="flex flex-wrap justify-end gap-2 border-t border-border p-5">
-						<button
-							type="button"
-							onClick={onClose}
-							className="rounded-lg border border-border px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-						>
-							Cancelar
-						</button>
-						<button
-							type="submit"
-							disabled={isSaving}
-							className="rounded-lg bg-[#2A78D6] px-4 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-						>
-							{isSaving ? "Guardando…" : "✓ Crear venta"}
-						</button>
-					</div>
-				</form>
-			</div>
-		</div>
+		</Drawer>
 	);
 }

@@ -14,7 +14,7 @@ import {
 	Wallet,
 } from "lucide-react";
 import { useState } from "react";
-import { formatMoney } from "../../../../core/lib/format-money";
+import { formatAmount } from "../../../../core/lib/format-amount";
 import ConfirmDialog from "../../../../shared/components/kit/confirm-dialog";
 import {
 	EmptyState,
@@ -41,29 +41,25 @@ import {
 	formatSupplierCode,
 	getSupplierBalance,
 } from "../../domain/supplier-rules";
-import { canDeletePurchase } from "../../domain/use-cases/delete-supplier-records";
+import { canDeletePurchase } from "../../domain/can-delete-purchase";
 import PaymentModal from "../components/payment-modal";
 import PurchaseModal from "../components/purchase-modal";
 import SupplierModal from "../components/supplier-modal";
-import SupplierMovementsTable, {
-	type SupplierMovement,
-} from "../components/supplier-movements-table";
+import SupplierMovementsTable from "../components/supplier-movements-table";
+import type { SupplierDetailModalState } from "../models/supplier-detail-modal-state";
+import type { SupplierDetailViewProps } from "../models/supplier-detail-view-props";
+import type { SupplierMovement } from "../models/supplier-movement";
 import { useSupplierDetail } from "../viewmodels/use-supplier-detail";
 
-type ModalState =
-	| { kind: "edit" | "delete" | "purchase" | "payment" }
-	| { kind: "delete-movement"; movement: SupplierMovement }
-	| null;
-
-export default function SupplierDetailView() {
+export default function SupplierDetailView({ ledgerActions }: SupplierDetailViewProps) {
 	const supplierId = useQueryParam("id");
-	const detail = useSupplierDetail();
-	const { data, error, isLoading, reload } = detail;
-	const [modal, setModal] = useState<ModalState>(null);
+	const detail = useSupplierDetail(ledgerActions);
+	const { data, error, isLoading, retry } = detail;
+	const [modal, setModal] = useState<SupplierDetailModalState>(null);
 	const supplier = data?.suppliers.find((item) => item.id === supplierId);
 	useBreadcrumb("Proveedores", "/proveedores", supplier?.name ?? null);
 
-	if (error) return <ErrorState message={error} onRetry={reload} />;
+	if (error) return <ErrorState message={error} onRetry={retry} />;
 	if (isLoading || !data || supplierId === undefined) {
 		return <LoadingState label="Cargando proveedor…" />;
 	}
@@ -170,10 +166,11 @@ export default function SupplierDetailView() {
 			/>
 
 			<SummaryGrid
+				columns={3}
 				cards={[
-					{ label: "Invertido/Comprado", value: formatMoney(invested), detail: "Acumulado", Icon: ShoppingCart },
-					{ label: "Pagado", value: formatMoney(paid), detail: "Abonado al proveedor", Icon: CircleCheck, tone: "positive" },
-					{ label: "Saldo (debemos)", value: formatMoney(balance), detail: owes ? "Por pagar" : "Al corriente", Icon: Wallet, tone: owes ? "negative" : "neutral" },
+					{ label: "Invertido/Comprado", value: formatAmount(invested), detail: "Acumulado", Icon: ShoppingCart },
+					{ label: "Pagado", value: formatAmount(paid), detail: "Abonado al proveedor", Icon: CircleCheck, tone: "positive" },
+					{ label: "Saldo (debemos)", value: formatAmount(balance), detail: owes ? "Por pagar" : "Al corriente", Icon: Wallet, tone: owes ? "negative" : "neutral" },
 					{ label: "Movimientos", value: String(movements.length), detail: "Compras y pagos", Icon: ArrowLeftRight },
 				]}
 			/>
@@ -183,13 +180,13 @@ export default function SupplierDetailView() {
 					<>
 						<SidePanel title="Saldo por pagar">
 							<p className={`break-words text-3xl font-bold tabular-nums ${owes ? toneStyles.negative : toneStyles.positive}`}>
-								{formatMoney(balance)}
+								{formatAmount(balance)}
 							</p>
 							{owes ? (
 								<>
 									<p className={`flex gap-2 text-xs ${toneStyles.negative}`}>
 										<TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
-										Le debes {formatMoney(balance)} a este proveedor.
+										Le debes {formatAmount(balance)} a este proveedor.
 									</p>
 									<button type="button" onClick={() => setModal({ kind: "payment" })} className={buttonStyles.primary}>
 										$ Pagar ahora

@@ -26,7 +26,7 @@ describe("detalle de proyecto", () => {
 		const deleted: string[] = [];
 		new DeleteProjectUseCase(
 			{ getProjects: () => seedProjects, saveProject: () => {}, deleteProject: (id) => deleted.push(id) },
-			{ getSales: () => seedSales, saveSale: (sale) => sales.push(sale), getNextFolio: () => "" },
+			{ getSales: () => seedSales, saveSale: (sale) => sales.push(sale), getNextFolio: () => "", getSaleByFolio: () => undefined, deleteSale: () => {} },
 			{ getTransactions: () => seedTransactions, saveTransaction: (item) => transactions.push(item), deleteTransaction: () => {} },
 		).execute(seedProjects[0]);
 
@@ -35,5 +35,15 @@ describe("detalle de proyecto", () => {
 		expect(sales[0].project).toBeUndefined();
 		expect(transactions.every((item) => item.projectId === undefined)).toBe(true);
 		expect(transactions).toHaveLength(2);
+	});
+
+	it("suma los ingresos manuales a lo cobrado y no repite los automáticos", () => {
+		const movement = { number: 1, date: "2026-11-28", type: "Ingreso" as const, projectId: "pro-1" };
+		const overview = getProjectOverview(seedProjects[0], seedSales, [
+			{ ...movement, amount: 500, automatic: false },
+			{ ...movement, amount: 2400, automatic: true },
+		]);
+
+		expect(overview.collected).toBe(2900);
 	});
 });

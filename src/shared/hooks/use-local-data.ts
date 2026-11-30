@@ -11,10 +11,11 @@ export function useLocalData<T>(load: () => T, errorMessage: string) {
 	const [error, setError] = useState<string | null>(null);
 
 	const reload = useCallback(() => {
+		setError(null);
 		try {
 			setData(load());
-			setError(null);
 		} catch {
+			setData(null);
 			setError(errorMessage);
 		}
 	}, [load, errorMessage]);
@@ -23,5 +24,11 @@ export function useLocalData<T>(load: () => T, errorMessage: string) {
 		reload();
 	}, [reload]);
 
-	return { data, error, isLoading: data === null && error === null, reload };
+	/** Reintento tras un error: muestra la carga antes de volver a leer. */
+	const retry = useCallback(() => {
+		setError(null);
+		window.setTimeout(reload, 150);
+	}, [reload]);
+
+	return { data, error, isLoading: data === null && error === null, reload, retry };
 }

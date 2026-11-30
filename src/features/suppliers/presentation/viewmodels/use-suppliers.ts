@@ -2,8 +2,8 @@
 
 import { notifyDataChanged } from "../../../../shared/hooks/data-events";
 import { useLocalData } from "../../../../shared/hooks/use-local-data";
-import { supplierLedgerRepository } from "../../di/supplier-repository";
 import {
+	getSupplierLedgerUseCase,
 	getSuppliersUseCase,
 	saveSupplierUseCase,
 } from "../../di/supplier-use-cases";
@@ -11,15 +11,13 @@ import type { Supplier } from "../../domain/models/supplier";
 import type { SupplierForm } from "../../domain/models/supplier-form";
 
 function loadSuppliers() {
-	return {
-		suppliers: getSuppliersUseCase.execute(),
-		purchases: supplierLedgerRepository.getPurchases(),
-		payments: supplierLedgerRepository.getPayments(),
-	};
+	const { purchases, payments } = getSupplierLedgerUseCase.execute();
+
+	return { suppliers: getSuppliersUseCase.execute(), purchases, payments };
 }
 
 export function useSuppliers() {
-	const { data, error, isLoading, reload } = useLocalData(
+	const { data, error, isLoading, reload, retry } = useLocalData(
 		loadSuppliers,
 		"No se pudieron cargar los proveedores.",
 	);
@@ -30,5 +28,5 @@ export function useSuppliers() {
 		notifyDataChanged();
 	};
 
-	return { data, error, isLoading, reload, saveSupplier };
+	return { data, error, isLoading, retry, saveSupplier };
 }

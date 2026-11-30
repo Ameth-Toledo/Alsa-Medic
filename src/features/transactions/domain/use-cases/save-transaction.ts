@@ -1,10 +1,11 @@
-import { roundMoney } from "../../../../core/lib/format-money";
+import { roundMoney } from "../../../../core/lib/round-money";
 import { parseAmount } from "../../../../core/lib/text";
-import { creditIncomeCategory, type Transaction } from "../models/transaction";
+import type { Transaction } from "../models/transaction";
+import { creditIncomeCategory } from "../models/transaction-categories";
 import type { TransactionForm } from "../models/transaction-form";
 import type { CreditRequestRepository } from "../repositories/credit-request-repository";
 import type { TransactionRepository } from "../repositories/transaction-repository";
-import { isCreditIncome } from "../transaction-rules";
+import { getNextTransactionNumber, isCreditIncome } from "../transaction-rules";
 
 export class SaveTransactionUseCase {
 	constructor(
@@ -18,11 +19,7 @@ export class SaveTransactionUseCase {
 			throw new Error("Los movimientos automáticos no se editan.");
 		}
 
-		const nextNumber =
-			Math.max(
-				0,
-				...this.repository.getTransactions().map((item) => item.number),
-			) + 1;
+		const nextNumber = getNextTransactionNumber(this.repository.getTransactions());
 		const number = current?.number ?? nextNumber;
 		// Al editar no se puede convertir un movimiento en crédito.
 		const isCredit = !current && isCreditIncome(form);

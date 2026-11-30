@@ -8,5 +8,6 @@ export function downloadCsv(fileName: string, content: string) {
 	document.body.append(link);
 	link.click();
 	link.remove();
-	URL.revokeObjectURL(url);
+	// Se libera en el siguiente ciclo: hacerlo de inmediato cancela la descarga en algunos navegadores.
+	window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }

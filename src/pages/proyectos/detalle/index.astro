@@ -1,5 +1,5 @@
 ---
-import ProjectDetailView from '../../../features/projects/presentation/views/project-detail-view';
+import ProjectDetailScreen from '../../../app/screens/project-detail-screen';
 import DashboardLayout from '../../../layouts/DashboardLayout.astro';
 ---
 
@@ -8,5 +8,5 @@ import DashboardLayout from '../../../layouts/DashboardLayout.astro';
 	activeHref="/proyectos"
 	headerLabel="Proyectos"
 >
-	<ProjectDetailView client:load />
+	<ProjectDetailScreen client:load />
 </DashboardLayout>

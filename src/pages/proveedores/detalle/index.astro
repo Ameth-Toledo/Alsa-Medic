@@ -1,5 +1,5 @@
 ---
-import SupplierDetailView from '../../../features/suppliers/presentation/views/supplier-detail-view';
+import SupplierDetailScreen from '../../../app/screens/supplier-detail-screen';
 import DashboardLayout from '../../../layouts/DashboardLayout.astro';
 ---
 
@@ -8,5 +8,5 @@ import DashboardLayout from '../../../layouts/DashboardLayout.astro';
 	activeHref="/proveedores"
 	headerLabel="Proveedores"
 >
-	<SupplierDetailView client:load />
+	<SupplierDetailScreen client:load />
 </DashboardLayout>

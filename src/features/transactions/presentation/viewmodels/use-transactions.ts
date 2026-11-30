@@ -9,16 +9,19 @@ import {
 } from "../../di/transaction-use-cases";
 import type { Transaction } from "../../domain/models/transaction";
 import type { TransactionForm } from "../../domain/models/transaction-form";
+import { linkProjectsByName } from "../../domain/link-projects-by-name";
 
 function loadTransactions() {
+	const projects = getProjectsUseCase.execute();
+
 	return {
-		transactions: getTransactionsUseCase.execute(),
-		projects: getProjectsUseCase.execute(),
+		transactions: linkProjectsByName(getTransactionsUseCase.execute(), projects),
+		projects,
 	};
 }
 
 export function useTransactions() {
-	const { data, error, isLoading, reload } = useLocalData(
+	const { data, error, isLoading, reload, retry } = useLocalData(
 		loadTransactions,
 		"No se pudieron cargar los movimientos.",
 	);
@@ -33,5 +36,5 @@ export function useTransactions() {
 		reload();
 	};
 
-	return { data, error, isLoading, reload, saveTransaction, deleteTransaction };
+	return { data, error, isLoading, reload, retry, saveTransaction, deleteTransaction };
 }

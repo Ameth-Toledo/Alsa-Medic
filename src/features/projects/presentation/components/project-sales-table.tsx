@@ -1,11 +1,11 @@
 import { formatDate } from "../../../../core/lib/format-date";
-import { formatMoney } from "../../../../core/lib/format-money";
+import { formatAmount } from "../../../../core/lib/format-amount";
 import Badge from "../../../../shared/components/kit/badge";
 import { tableStyles, toneStyles } from "../../../../shared/components/kit/styles";
-import type { Sale } from "../../../sales/domain/models/sale";
+import type { ProjectSalesTableProps } from "../models/project-sales-table-props";
 import { getSaleBalance } from "../../../sales/domain/sale-status-rules";
 
-export default function ProjectSalesTable({ sales }: { sales: Sale[] }) {
+export default function ProjectSalesTable({ sales }: ProjectSalesTableProps) {
 	return (
 		<div className="overflow-x-auto">
 			<table className={`${tableStyles.table} min-w-[640px]`}>
@@ -33,12 +33,12 @@ export default function ProjectSalesTable({ sales }: { sales: Sale[] }) {
 								</td>
 								<td className={`${tableStyles.td} text-foreground`}>{sale.client}</td>
 								<td className={`${tableStyles.td} ${tableStyles.amount} text-foreground`}>
-									{formatMoney(sale.total)}
+									{formatAmount(sale.total)}
 								</td>
 								<td
 									className={`${tableStyles.td} ${tableStyles.amount} ${balance > 0 ? `font-semibold ${toneStyles.negative}` : toneStyles.muted}`}
 								>
-									{formatMoney(balance)}
+									{formatAmount(balance)}
 								</td>
 								<td className={tableStyles.td}>
 									<Badge tone={balance > 0 ? "amber" : "green"}>

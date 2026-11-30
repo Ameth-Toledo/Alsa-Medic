@@ -2,16 +2,16 @@
 export function createLocalStorageCollection<T>(key: string, seed: T[]) {
 	return {
 		read(): T[] {
-			if (typeof window === "undefined") return seed;
+			if (typeof window === "undefined") return [...seed];
 
 			const stored = window.localStorage.getItem(key);
-			if (!stored) return seed;
+			if (!stored) return [...seed];
 
 			try {
 				const parsed: unknown = JSON.parse(stored);
-				return Array.isArray(parsed) ? (parsed as T[]) : seed;
+				return Array.isArray(parsed) ? (parsed as T[]) : [...seed];
 			} catch {
-				return seed;
+				return [...seed];
 			}
 		},
 

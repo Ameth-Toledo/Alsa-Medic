@@ -1,20 +1,11 @@
-import type { Project } from "../../projects/domain/models/project";
+import type { Transaction } from "./models/transaction";
 import {
 	creditIncomeCategory,
 	creditPaymentCategory,
-	type Transaction,
-	type TransactionType,
-} from "./models/transaction";
-import { formatTransactionCode, getCategories } from "./transaction-rules";
-
-export type PeriodFilter = "all" | "month" | "year";
-
-export interface TransactionFilters {
-	type: TransactionType | "Todos";
-	period: PeriodFilter;
-	category: string;
-	projectId: string;
-}
+} from "./models/transaction-categories";
+import type { TransactionType } from "./models/transaction-type";
+import { getCategories } from "./transaction-rules";
+import type { TransactionFilters } from "./models/transaction-filters";
 
 export const emptyTransactionFilters: TransactionFilters = {
 	type: "Todos",
@@ -64,33 +55,4 @@ export function getFilterCategories(
 			]),
 		),
 	];
-}
-
-function escapeCsvText(value: string) {
-	// Evita que una hoja de cálculo ejecute el texto como fórmula.
-	const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-	return `"${safe.replace(/"/g, '""')}"`;
-}
-
-/** CSV en UTF-8 con BOM para que Excel respete acentos y la ñ. */
-export function buildTransactionsCsv(
-	transactions: Transaction[],
-	projects: Project[],
-) {
-	const header = "fecha,folio,tipo,concepto,categoría,proyecto,monto";
-	const rows = transactions.map((item) =>
-		[
-			item.date,
-			formatTransactionCode(item.number),
-			item.type,
-			escapeCsvText(item.concept),
-			escapeCsvText(item.category),
-			escapeCsvText(
-				projects.find((project) => project.id === item.projectId)?.name ?? "",
-			),
-			(item.type === "Ingreso" ? item.amount : -item.amount).toFixed(2),
-		].join(","),
-	);
-
-	return `\uFEFF${[header, ...rows].join("\r\n")}\r\n`;
 }

@@ -1,4 +1,5 @@
-import type { Transaction, TransactionType } from "../../domain/models/transaction";
+import type { Transaction } from "../../domain/models/transaction";
+import type { TransactionType } from "../../domain/models/transaction-type";
 
 function movement(
 	number: number,

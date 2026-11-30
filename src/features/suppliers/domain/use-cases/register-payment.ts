@@ -1,18 +1,18 @@
-import { roundMoney } from "../../../../core/lib/format-money";
+import { roundMoney } from "../../../../core/lib/round-money";
 import { parseAmount } from "../../../../core/lib/text";
-import type { TransactionRepository } from "../../../transactions/domain/repositories/transaction-repository";
-import type { PaymentForm } from "../models/purchase-form";
+import type { PaymentForm } from "../models/payment-form";
 import type { Supplier } from "../models/supplier";
+import type { SupplierExpenseGateway } from "../repositories/supplier-expense-gateway";
 import type { SupplierLedgerRepository } from "../repositories/supplier-ledger-repository";
 import { getSupplierBalance, validatePayment } from "../supplier-rules";
 
 export class RegisterPaymentUseCase {
 	constructor(
 		private readonly ledger: SupplierLedgerRepository,
-		private readonly transactions: TransactionRepository,
+		private readonly expenses: SupplierExpenseGateway,
 	) {}
 
-	/** El pago baja el saldo y genera su egreso. */
+	/** El pago baja el saldo y genera su egreso; si algo falla no queda ninguno. */
 	execute(supplier: Supplier, form: PaymentForm) {
 		const { balance } = getSupplierBalance(
 			supplier.id,
@@ -23,32 +23,26 @@ export class RegisterPaymentUseCase {
 			throw new Error("El pago no es válido.");
 		}
 
-		const number =
-			Math.max(
-				0,
-				...this.transactions.getTransactions().map((item) => item.number),
-			) + 1;
 		const amount = roundMoney(parseAmount(form.amount));
-		const transactionId = `mov-${number}`;
-
-		this.transactions.saveTransaction({
-			id: transactionId,
-			number,
+		const transactionId = this.expenses.registerExpense({
 			date: form.date,
-			type: "Egreso",
 			amount,
-			category: "Pago a proveedor",
 			concept: `Pago a ${supplier.name}`,
-			automatic: true,
 		});
-		this.ledger.savePayment({
-			id: `pag-${transactionId}`,
-			supplierId: supplier.id,
-			date: form.date,
-			amount,
-			method: form.method,
-			reference: form.reference.trim() || undefined,
-			transactionId,
-		});
+
+		try {
+			this.ledger.savePayment({
+				id: `pag-${transactionId}`,
+				supplierId: supplier.id,
+				date: form.date,
+				amount,
+				method: form.method,
+				reference: form.reference.trim() || undefined,
+				transactionId,
+			});
+		} catch (error) {
+			this.expenses.removeExpense(transactionId);
+			throw error;
+		}
 	}
 }

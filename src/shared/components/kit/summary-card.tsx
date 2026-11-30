@@ -1,13 +1,6 @@
-import type { LucideIcon } from "lucide-react";
-import { toneStyles, type Tone } from "./styles";
-
-export interface SummaryCardProps {
-	label: string;
-	value: string;
-	detail?: string;
-	Icon: LucideIcon;
-	tone?: Tone;
-}
+import { toneStyles } from "./styles";
+import type { SummaryGridProps } from "./types/summary-grid-props";
+import type { SummaryCardProps } from "./types/summary-card-props";
 
 export function SummaryCard({
 	label,
@@ -32,9 +25,16 @@ export function SummaryCard({
 	);
 }
 
-export function SummaryGrid({ cards }: { cards: SummaryCardProps[] }) {
+/** Con `columns={3}` van tres por fila y la última fila ocupa todo el ancho. */
+export function SummaryGrid({ cards, columns }: SummaryGridProps) {
 	return (
-		<div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))]">
+		<div
+			className={
+				columns === 3
+					? "flex flex-wrap gap-4 *:grow *:basis-full sm:*:basis-[calc(33.333%-0.667rem)]"
+					: "grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))]"
+			}
+		>
 			{cards.map((card) => (
 				<SummaryCard key={card.label} {...card} />
 			))}
