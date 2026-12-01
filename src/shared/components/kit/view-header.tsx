@@ -1,11 +1,4 @@
-import type { ReactNode } from "react";
-
-interface ViewHeaderProps {
-	title: string;
-	subtitle: string;
-	actions?: ReactNode;
-	children?: ReactNode;
-}
+import type { ViewHeaderProps } from "./types/view-header-props";
 
 export default function ViewHeader({
 	title,

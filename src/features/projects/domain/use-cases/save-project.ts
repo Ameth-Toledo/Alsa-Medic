@@ -1,15 +1,15 @@
 import { toIsoDate } from "../../../../core/lib/format-date";
-import { isSameName, parseAmount } from "../../../../core/lib/text";
-import type { SaleRepository } from "../../../sales/domain/repositories/sale-repository";
+import { parseAmount } from "../../../../core/lib/text";
 import type { Project } from "../models/project";
 import type { ProjectKind } from "../models/project-kind";
 import type { ProjectForm } from "../models/project-form";
 import type { ProjectRepository } from "../repositories/project-repository";
+import type { ProjectSalesPort } from "../repositories/project-sales-port";
 
 export class SaveProjectUseCase {
 	constructor(
 		private readonly repository: ProjectRepository,
-		private readonly sales: SaleRepository,
+		private readonly sales: ProjectSalesPort,
 	) {}
 
 	/** Recibe un formulario ya validado; crea o actualiza el proyecto. */
@@ -35,12 +35,7 @@ export class SaveProjectUseCase {
 		this.repository.saveProject(project);
 
 		if (current && current.name !== project.name) {
-			this.sales
-				.getSales()
-				.filter((sale) => isSameName(sale.project, current.name))
-				.forEach((sale) =>
-					this.sales.saveSale({ ...sale, project: project.name }),
-				);
+			this.sales.renameProjectSales(current.name, project.name);
 		}
 
 		return project;

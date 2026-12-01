@@ -1,13 +1,6 @@
-import type { LucideIcon } from "lucide-react";
-import { toneStyles, type Tone } from "./styles";
-
-export interface SummaryCardProps {
-	label: string;
-	value: string;
-	detail?: string;
-	Icon: LucideIcon;
-	tone?: Tone;
-}
+import { toneStyles } from "./styles";
+import type { SummaryGridProps } from "./types/summary-grid-props";
+import type { SummaryCardProps } from "./types/summary-card-props";
 
 export function SummaryCard({
 	label,
@@ -32,7 +25,7 @@ export function SummaryCard({
 	);
 }
 
-export function SummaryGrid({ cards }: { cards: SummaryCardProps[] }) {
+export function SummaryGrid({ cards }: SummaryGridProps) {
 	return (
 		<div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))]">
 			{cards.map((card) => (
