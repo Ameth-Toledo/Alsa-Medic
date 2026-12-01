@@ -1,7 +1,7 @@
 "use client";
 
 import { Bell, Moon, PanelLeft, Settings, Sun, X } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { getNavigationItemsForReact } from "@/shared/navigation/presentation/viewmodels/use-navigation-react";
 import NotificationsPanel from "@/shared/notifications/presentation/components/notifications-panel";
 import {
@@ -21,16 +21,9 @@ import {
 	AnimatedSidebarRail,
 	AnimatedSidebarTrigger,
 } from "./animated-sidebar";
+import type { DashboardShellProps } from "./dashboard-shell-props";
 
 const navigation = getNavigationItemsForReact();
-
-export interface DashboardShellProps {
-	activeHref?: string;
-	headerLabel?: string;
-	/** Contadores del menú lateral, por ruta. */
-	badges?: Record<string, number | undefined>;
-	children?: ReactNode;
-}
 
 export default function DashboardShell({
 	activeHref = "/dashboard",
