@@ -1,8 +1,6 @@
 "use client";
 
 import { Info } from "lucide-react";
-import { useRef, useState } from "react";
-import { toIsoDate } from "../../../../core/lib/format-date";
 import {
 	SelectField,
 	TextField,
@@ -12,71 +10,25 @@ import SegmentedControl from "../../../../shared/components/kit/segmented-contro
 import { buttonStyles } from "../../../../shared/components/kit/styles";
 import { creditCalculations } from "../../domain/models/credit-calculations";
 import type { IncomeOrigin } from "../../domain/models/income-origin";
-import { creditIncomeCategory } from "../../domain/models/transaction-categories";
-import type { TransactionForm } from "../../domain/models/transaction-form";
-import type { TransactionFormErrors } from "../../domain/models/transaction-form-errors";
-import type { TransactionType } from "../../domain/models/transaction-type";
-import {
-	getCategories,
-	isCreditIncome,
-	validateTransaction,
-} from "../../domain/transaction-rules";
 import type { TransactionModalProps } from "../models/transaction-modal-props";
+import { transactionTypeOptions } from "../models/transaction-type-option";
+import { useTransactionForm } from "../viewmodels/use-transaction-form";
 
-const typeOptions: { value: TransactionType; label: string }[] = [
-	{ value: "Ingreso", label: "↑ Ingreso" },
-	{ value: "Egreso", label: "↓ Egreso" },
-];
-
-export default function TransactionModal({
-	initialType,
-	initialProjectId = "",
-	projects,
-	onClose,
-	onSave,
-}: TransactionModalProps) {
-	const [form, setForm] = useState<TransactionForm>(() => ({
-		type: initialType,
-		amount: "",
-		date: toIsoDate(new Date()),
-		category: getCategories(initialType)[0],
-		projectId: initialProjectId,
-		concept: "",
-		origin: "normal",
-		lender: "",
-		calculation: creditCalculations[0],
-		annualRate: "0",
-		termMonths: "12",
-	}));
-	const [errors, setErrors] = useState<TransactionFormErrors>({});
-	const [saveError, setSaveError] = useState("");
-	const [isSaving, setIsSaving] = useState(false);
-	const savingRef = useRef(false);
-	const isCredit = isCreditIncome(form);
-	const noun = form.type === "Ingreso" ? "ingreso" : "egreso";
-
-	const update = (patch: Partial<TransactionForm>) => {
-		setForm((current) => ({ ...current, ...patch }));
-	};
-
-	const handleSubmit = () => {
-		if (savingRef.current) return;
-
-		const nextErrors = validateTransaction(form);
-		setErrors(nextErrors);
-		if (Object.keys(nextErrors).length > 0) return;
-
-		savingRef.current = true;
-		setIsSaving(true);
-		try {
-			onSave(form);
-			onClose();
-		} catch {
-			setSaveError("No se pudo guardar el movimiento. Inténtalo de nuevo.");
-			savingRef.current = false;
-			setIsSaving(false);
-		}
-	};
+export default function TransactionModal(props: TransactionModalProps) {
+	const { projects, onClose } = props;
+	const {
+		form,
+		errors,
+		saveError,
+		isSaving,
+		isCredit,
+		noun,
+		category,
+		categories,
+		update,
+		changeType,
+		submit,
+	} = useTransactionForm(props);
 
 	return (
 		<Modal
@@ -87,7 +39,7 @@ export default function TransactionModal({
 					: "Registra una salida de dinero"
 			}
 			onClose={onClose}
-			onSubmit={handleSubmit}
+			onSubmit={submit}
 			footer={
 				<>
 					<button type="button" onClick={onClose} className={buttonStyles.secondary}>
@@ -103,12 +55,9 @@ export default function TransactionModal({
 				<SegmentedControl
 					fullWidth
 					label="Tipo de movimiento"
-					options={typeOptions}
+					options={transactionTypeOptions}
 					value={form.type}
-					onChange={(type) => {
-						update({ type, category: getCategories(type)[0], origin: "normal" });
-						setErrors({});
-					}}
+					onChange={changeType}
 				/>
 			</div>
 
@@ -131,15 +80,13 @@ export default function TransactionModal({
 			<SelectField
 				label="Categoría *"
 				disabled={isCredit}
-				value={isCredit ? creditIncomeCategory : form.category}
+				value={category}
 				error={errors.category}
 				onChange={(event) => update({ category: event.target.value })}
 			>
-				{(isCredit ? [creditIncomeCategory] : getCategories(form.type)).map(
-					(category) => (
-						<option key={category}>{category}</option>
-					),
-				)}
+				{categories.map((option) => (
+					<option key={option}>{option}</option>
+				))}
 			</SelectField>
 			<SelectField
 				label="Proyecto"
