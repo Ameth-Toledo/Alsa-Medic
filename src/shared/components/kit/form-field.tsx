@@ -1,9 +1,7 @@
-import type {
-	InputHTMLAttributes,
-	ReactNode,
-	SelectHTMLAttributes,
-	TextareaHTMLAttributes,
-} from "react";
+import type { FieldWrapperProps } from "./types/field-wrapper-props";
+import type { SelectFieldProps } from "./types/select-field-props";
+import type { TextAreaFieldProps } from "./types/text-area-field-props";
+import type { TextFieldProps } from "./types/text-field-props";
 
 const controlStyles =
 	"w-full rounded-lg border bg-background px-3 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:bg-muted";
@@ -12,18 +10,12 @@ function borderFor(error?: string) {
 	return error ? "border-red-500" : "border-border";
 }
 
-interface FieldProps {
-	label: string;
-	error?: string;
-	wide?: boolean;
-}
-
 function Field({
 	label,
 	error,
 	wide,
 	children,
-}: FieldProps & { children: ReactNode }) {
+}: FieldWrapperProps) {
 	return (
 		<div className={`min-w-0 space-y-1 ${wide ? "sm:col-span-2" : ""}`}>
 			<label className="block space-y-1">
@@ -44,7 +36,7 @@ export function TextField({
 	error,
 	wide,
 	...props
-}: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
+}: TextFieldProps) {
 	return (
 		<Field label={label} error={error} wide={wide}>
 			<input
@@ -62,7 +54,7 @@ export function SelectField({
 	wide,
 	children,
 	...props
-}: FieldProps & SelectHTMLAttributes<HTMLSelectElement>) {
+}: SelectFieldProps) {
 	return (
 		<Field label={label} error={error} wide={wide}>
 			<select
@@ -81,7 +73,7 @@ export function TextAreaField({
 	error,
 	wide,
 	...props
-}: FieldProps & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+}: TextAreaFieldProps) {
 	return (
 		<Field label={label} error={error} wide={wide}>
 			<textarea

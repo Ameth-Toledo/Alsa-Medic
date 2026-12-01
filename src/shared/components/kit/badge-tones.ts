@@ -1,0 +1,8 @@
+export const badgeTones = {
+	gray: "bg-muted text-muted-foreground",
+	blue: "bg-[#2A78D6]/10 text-[#1f63b5] dark:text-[#6aa6ea]",
+	green: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+	red: "bg-red-500/10 text-red-700 dark:text-red-400",
+	amber: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
+	violet: "bg-violet-500/10 text-foreground",
+};

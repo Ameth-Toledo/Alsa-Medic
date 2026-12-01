@@ -17,8 +17,6 @@ export const toneStyles = {
 	negative: "text-red-600 dark:text-red-400",
 };
 
-export type Tone = keyof typeof toneStyles;
-
 export const tableStyles = {
 	table: "w-full text-left text-xs",
 	head: "text-muted-foreground",
