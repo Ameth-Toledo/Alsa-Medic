@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { getInitials } from "../../../../core/lib/text";
 import { filterSuppliers } from "../../domain/filter-suppliers";
 import type { Supplier } from "../../domain/models/supplier";
@@ -14,13 +14,20 @@ export function useSuppliersView() {
 	const [query, setQuery] = useState("");
 	const [modal, setModal] = useState<SupplierModalState>(null);
 
-	const rows: SupplierRow[] = data
-		? filterSuppliers(data.suppliers, query).map((supplier) => ({
-				...data.balances[supplier.id],
-				supplier,
-				initials: getInitials(supplier.name),
-			}))
-		: [];
+	// Ordenar por nombre es parte de cómo se muestra la lista.
+	const rows = useMemo<SupplierRow[]>(
+		() =>
+			data
+				? filterSuppliers(data.suppliers, query)
+						.sort((a, b) => a.name.localeCompare(b.name, "es"))
+						.map((supplier) => ({
+							...data.balances[supplier.id],
+							supplier,
+							initials: getInitials(supplier.name),
+						}))
+				: [],
+		[data, query],
+	);
 
 	return {
 		summary: data?.summary,

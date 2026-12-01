@@ -1,8 +1,3 @@
-import type { Supplier } from "../../domain/models/supplier";
-import type { SupplierForm } from "../../domain/models/supplier-form";
+import type { SupplierFormOptions } from "./supplier-form-options";
 
-export interface SupplierModalProps {
-	supplier?: Supplier;
-	onClose: () => void;
-	onSave: (form: SupplierForm, current?: Supplier) => void;
-}
+export type SupplierModalProps = SupplierFormOptions;

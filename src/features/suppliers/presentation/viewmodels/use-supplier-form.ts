@@ -5,7 +5,7 @@ import type { Supplier } from "../../domain/models/supplier";
 import type { SupplierForm } from "../../domain/models/supplier-form";
 import type { SupplierFormErrors } from "../../domain/models/supplier-form-errors";
 import { validateSupplier } from "../../domain/validate-supplier";
-import type { SupplierModalProps } from "../models/supplier-modal-props";
+import type { SupplierFormOptions } from "../models/supplier-form-options";
 
 function initialForm(supplier?: Supplier): SupplierForm {
 	return {
@@ -20,7 +20,7 @@ function initialForm(supplier?: Supplier): SupplierForm {
 }
 
 /** Estado del formulario: validación, guardado y errores. */
-export function useSupplierForm({ supplier, onClose, onSave }: SupplierModalProps) {
+export function useSupplierForm({ supplier, onClose, onSave }: SupplierFormOptions) {
 	const [form, setForm] = useState(() => initialForm(supplier));
 	const [errors, setErrors] = useState<SupplierFormErrors>({});
 	const [saveError, setSaveError] = useState("");

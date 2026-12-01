@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GetSuppliersOverviewUseCase } from "./get-suppliers-overview";
 
 describe("resumen de proveedores", () => {
-	it("ordena por nombre y reutiliza cada saldo en el resumen", () => {
+	it("calcula cada saldo y lo reutiliza en el resumen", () => {
 		const base = { date: "2026-11-28", concept: "Compra", shipping: 0, tax: 0 };
 		const overview = new GetSuppliersOverviewUseCase(
 			{
@@ -23,7 +23,6 @@ describe("resumen de proveedores", () => {
 			},
 		).execute();
 
-		expect(overview.suppliers.map((item) => item.name)).toEqual(["Alfa", "Zeta"]);
 		expect(overview.balances["prv-2"]).toEqual({ invested: 50, paid: 80, balance: -30 });
 		expect(overview.summary).toEqual({ count: 2, invested: 150, payable: 100 });
 	});

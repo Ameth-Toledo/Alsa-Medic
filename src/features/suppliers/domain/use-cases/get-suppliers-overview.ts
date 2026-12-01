@@ -13,9 +13,7 @@ export class GetSuppliersOverviewUseCase {
 
 	/** Calcula cada saldo una vez; el resumen y las filas lo reutilizan. */
 	execute(): SuppliersOverview {
-		const suppliers = [...this.repository.getSuppliers()].sort((a, b) =>
-			a.name.localeCompare(b.name, "es"),
-		);
+		const suppliers = this.repository.getSuppliers();
 		const purchases = this.ledger.getPurchases();
 		const payments = this.ledger.getPayments();
 		const balances = Object.fromEntries(
