@@ -1,8 +1,10 @@
-import { TriangleAlert, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { TriangleAlert } from "lucide-react";
 import { buttonStyles } from "./styles";
+import type { EmptyStateProps } from "./types/empty-state-props";
+import type { ErrorStateProps } from "./types/error-state-props";
+import type { LoadingStateProps } from "./types/loading-state-props";
 
-export function LoadingState({ label = "Cargando…" }: { label?: string }) {
+export function LoadingState({ label = "Cargando…" }: LoadingStateProps) {
 	return (
 		<div role="status" className="space-y-6">
 			<div className="grid gap-4 sm:grid-cols-3">
@@ -20,13 +22,7 @@ export function LoadingState({ label = "Cargando…" }: { label?: string }) {
 	);
 }
 
-export function ErrorState({
-	message,
-	onRetry,
-}: {
-	message: string;
-	onRetry: () => void;
-}) {
+export function ErrorState({ message, onRetry }: ErrorStateProps) {
 	return (
 		<div
 			role="alert"
@@ -44,15 +40,7 @@ export function ErrorState({
 	);
 }
 
-export function EmptyState({
-	Icon,
-	message,
-	actions,
-}: {
-	Icon: LucideIcon;
-	message: string;
-	actions?: ReactNode;
-}) {
+export function EmptyState({ Icon, message, actions }: EmptyStateProps) {
 	return (
 		<div className="flex flex-col items-center gap-3 px-4 py-12 text-center">
 			<Icon aria-hidden="true" className="size-7 text-muted-foreground" />

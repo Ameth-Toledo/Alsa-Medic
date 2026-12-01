@@ -1,27 +1,12 @@
 "use client";
 
 import { X } from "lucide-react";
-import {
-	useEffect,
-	useId,
-	useRef,
-	type FormEvent,
-	type ReactNode,
-} from "react";
+import { useEffect, useId, useRef, type FormEvent } from "react";
 import { iconButtonStyles } from "./styles";
+import type { ModalProps } from "./types/modal-props";
 
 const focusableSelector =
 	'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])';
-
-interface ModalProps {
-	title: string;
-	subtitle?: string;
-	size?: "sm" | "md";
-	footer: ReactNode;
-	children: ReactNode;
-	onClose: () => void;
-	onSubmit: () => void;
-}
 
 export default function Modal({
 	title,

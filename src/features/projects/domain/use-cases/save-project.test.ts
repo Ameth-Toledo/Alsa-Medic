@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { Sale } from "../../../sales/domain/models/sale";
-import type { SaleRepository } from "../../../sales/domain/repositories/sale-repository";
 import type { Project } from "../models/project";
 import type { ProjectForm } from "../models/project-form";
 import type { ProjectRepository } from "../repositories/project-repository";
@@ -27,38 +25,26 @@ const form: ProjectForm = {
 	notes: "",
 };
 
-const sale = (folio: string, project?: string): Sale => ({
-	folio,
-	date: "2026-11-28",
-	client: "Cliente",
-	project,
-	concepts: [],
-	total: 100,
-	paid: 0,
-});
-
 describe("guardar proyecto", () => {
-	it("propaga el cambio de nombre solo a las ventas del proyecto", () => {
-		const saved: Sale[] = [];
+	const run = (name: string) => {
+		const renames: string[][] = [];
 		const projects: ProjectRepository = {
 			getProjects: () => [current],
 			saveProject: () => {},
 		};
-		const sales = {
-			getSales: () => [
-				sale("VTA-1", "Campaña Norte"),
-				sale("VTA-2", "  campana   NORTE "),
-				sale("VTA-3", "Otro proyecto"),
-				sale("VTA-4"),
-			],
-			saveSale: (item: Sale) => saved.push(item),
-		} as unknown as SaleRepository;
+		new SaveProjectUseCase(projects, {
+			getSales: () => [],
+			renameProjectSales: (from, to) => renames.push([from, to]),
+		}).execute({ ...form, name }, current);
 
-		new SaveProjectUseCase(projects, sales).execute(form, current);
+		return renames;
+	};
 
-		expect(saved.map((item) => [item.folio, item.project])).toEqual([
-			["VTA-1", "Campaña Sur"],
-			["VTA-2", "Campaña Sur"],
-		]);
+	it("pide renombrar las ventas cuando cambia el nombre", () => {
+		expect(run("Campaña Sur")).toEqual([["Campaña Norte", "Campaña Sur"]]);
+	});
+
+	it("no toca las ventas si el nombre no cambia", () => {
+		expect(run("Campaña Norte")).toEqual([]);
 	});
 });

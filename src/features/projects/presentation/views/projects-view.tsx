@@ -1,7 +1,6 @@
 "use client";
 
 import { Folder, Package, Plus, SearchX, Users } from "lucide-react";
-import { useState } from "react";
 import { formatAmount } from "../../../../core/lib/format-amount";
 import {
 	EmptyState,
@@ -13,38 +12,32 @@ import SegmentedControl from "../../../../shared/components/kit/segmented-contro
 import { buttonStyles } from "../../../../shared/components/kit/styles";
 import { SummaryGrid } from "../../../../shared/components/kit/summary-card";
 import ViewHeader from "../../../../shared/components/kit/view-header";
-import type { Project } from "../../domain/models/project";
 import type { ProjectFilters } from "../../domain/models/project-filters";
-import type { ProjectKind } from "../../domain/models/project-kind";
 import { projectStatuses } from "../../domain/models/project-status";
-import {
-	filterProjects,
-	getProjectSales,
-	getSalesTotals,
-} from "../../domain/project-rules";
 import ProjectModal from "../components/project-modal";
 import ProjectsTable from "../components/projects-table";
-import { useProjects } from "../viewmodels/use-projects";
-
-const emptyFilters: ProjectFilters = { query: "", kind: "Todos", status: "" };
-
-const kindOptions: { value: ProjectFilters["kind"]; label: string }[] = [
-	{ value: "Todos", label: "Todos" },
-	{ value: "Productos", label: "Productos" },
-	{ value: "Servicios", label: "Servicios" },
-];
+import { projectKindOptions } from "../models/project-kind-option";
+import { useProjectsView } from "../viewmodels/use-projects-view";
 
 export default function ProjectsView() {
-	const { data, error, isLoading, retry, saveProject } = useProjects();
-	const [filters, setFilters] = useState(emptyFilters);
-	const [modal, setModal] = useState<{ project?: Project } | null>(null);
-
-	const updateFilters = (patch: Partial<ProjectFilters>) => {
-		setFilters((current) => ({ ...current, ...patch }));
-	};
+	const {
+		data,
+		error,
+		isLoading,
+		retry,
+		saveProject,
+		filters,
+		rows,
+		modal,
+		updateFilters,
+		clearFilters,
+		openCreate,
+		openEdit,
+		closeModal,
+	} = useProjectsView();
 
 	const newButton = (label: string) => (
-		<button type="button" onClick={() => setModal({})} className={buttonStyles.primary}>
+		<button type="button" onClick={openCreate} className={buttonStyles.primary}>
 			<Plus aria-hidden="true" className="size-4" />
 			{label}
 		</button>
@@ -56,18 +49,8 @@ export default function ProjectsView() {
 			return <ErrorState message={error ?? ""} onRetry={retry} />;
 		}
 
-		const { projects, sales } = data;
-		const filtered = filterProjects(projects, filters);
-		const billedBy = (kind: ProjectKind) =>
-			projects
-				.filter((project) => project.kind === kind)
-				.reduce(
-					(sum, project) =>
-						sum + getSalesTotals(getProjectSales(project, sales)).billed,
-					0,
-				);
-		const countBy = (kind: ProjectKind) =>
-			String(projects.filter((project) => project.kind === kind).length);
+		const { summary } = data;
+		const { Productos: products, Servicios: services } = summary.byKind;
 
 		return (
 			<>
@@ -75,27 +58,27 @@ export default function ProjectsView() {
 					cards={[
 						{
 							label: "Total proyectos",
-							value: String(projects.length),
-							detail: `${projects.filter((project) => project.status === "Activo").length} activos`,
+							value: String(summary.total),
+							detail: `${summary.active} activos`,
 							Icon: Folder,
 						},
 						{
 							label: "Proyectos de Productos",
-							value: countBy("Productos"),
-							detail: `Facturado: ${formatAmount(billedBy("Productos"))}`,
+							value: String(products.count),
+							detail: `Facturado: ${formatAmount(products.billed)}`,
 							Icon: Package,
 						},
 						{
 							label: "Proyectos de Servicios",
-							value: countBy("Servicios"),
-							detail: `Facturado: ${formatAmount(billedBy("Servicios"))}`,
+							value: String(services.count),
+							detail: `Facturado: ${formatAmount(services.billed)}`,
 							Icon: Users,
 						},
 					]}
 				/>
 
 				<div className="overflow-hidden rounded-xl border border-border bg-background">
-					{projects.length === 0 ? (
+					{summary.total === 0 ? (
 						<EmptyState
 							Icon={Folder}
 							message="Aún no hay proyectos"
@@ -111,7 +94,7 @@ export default function ProjectsView() {
 								/>
 								<SegmentedControl
 									label="Filtrar por tipo"
-									options={kindOptions}
+									options={projectKindOptions}
 									value={filters.kind}
 									onChange={(kind) => updateFilters({ kind })}
 								/>
@@ -132,14 +115,14 @@ export default function ProjectsView() {
 								</select>
 							</div>
 
-							{filtered.length === 0 ? (
+							{rows.length === 0 ? (
 								<EmptyState
 									Icon={SearchX}
 									message="No hay resultados con esta búsqueda o filtros"
 									actions={
 										<button
 											type="button"
-											onClick={() => setFilters(emptyFilters)}
+											onClick={clearFilters}
 											className={buttonStyles.secondary}
 										>
 											Limpiar filtros
@@ -147,11 +130,7 @@ export default function ProjectsView() {
 									}
 								/>
 							) : (
-								<ProjectsTable
-									projects={filtered}
-									sales={sales}
-									onEdit={(project) => setModal({ project })}
-								/>
+								<ProjectsTable rows={rows} onEdit={openEdit} />
 							)}
 						</>
 					)}
@@ -173,7 +152,7 @@ export default function ProjectsView() {
 					project={modal.project}
 					projects={data.projects}
 					clients={data.clients}
-					onClose={() => setModal(null)}
+					onClose={closeModal}
 					onSave={saveProject}
 				/>
 			)}

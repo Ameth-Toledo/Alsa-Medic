@@ -1,10 +1,5 @@
 import { Search } from "lucide-react";
-
-interface SearchFieldProps {
-	value: string;
-	onChange: (value: string) => void;
-	placeholder: string;
-}
+import type { SearchFieldProps } from "./types/search-field-props";
 
 export default function SearchField({
 	value,
