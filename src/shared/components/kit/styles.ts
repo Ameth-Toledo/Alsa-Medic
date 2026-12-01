@@ -1,0 +1,28 @@
+const buttonBase =
+	"inline-flex min-h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+
+export const buttonStyles = {
+	primary: `${buttonBase} bg-[#D5FF66] text-[#0a0a0a] hover:opacity-90`,
+	secondary: `${buttonBase} border border-border text-foreground hover:bg-muted`,
+	danger: `${buttonBase} bg-red-700 text-white hover:bg-red-800`,
+};
+
+export const iconButtonStyles =
+	"relative z-10 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
+
+export const toneStyles = {
+	neutral: "text-foreground",
+	muted: "text-muted-foreground",
+	positive: "text-emerald-600 dark:text-emerald-400",
+	negative: "text-red-600 dark:text-red-400",
+};
+
+export const tableStyles = {
+	table: "w-full text-left text-xs",
+	head: "text-muted-foreground",
+	headRow: "border-b border-border",
+	th: "whitespace-nowrap px-3 py-2.5 font-medium",
+	row: "border-b border-border last:border-0",
+	td: "whitespace-nowrap px-3 py-2.5 align-middle",
+	amount: "text-right tabular-nums",
+};

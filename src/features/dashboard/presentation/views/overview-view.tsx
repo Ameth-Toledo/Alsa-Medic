@@ -10,7 +10,7 @@ import {
 	Users,
 	Wallet,
 } from "lucide-react";
-import { formatCurrency } from "@/core/lib/format-currency";
+import { formatAmount } from "@/core/lib/format-amount";
 import AccountsReceivablePanel from "../components/accounts-receivable-panel";
 import FinancialCard from "../components/financial-card";
 import LowStockPanel from "../components/low-stock-panel";
@@ -51,7 +51,7 @@ function SectionHeading({
 
 export default function OverviewView() {
 	const overview = getFinancialOverview();
-	const money = (value: number) => formatCurrency(value);
+	const money = (value: number) => formatAmount(value);
 
 	return (
 		<section className="space-y-8">
