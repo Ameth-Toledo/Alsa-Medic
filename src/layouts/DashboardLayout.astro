@@ -22,6 +22,20 @@ const {
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
 		<script is:inline>
+			// Sin sesión vigente no se muestra nada: se va directo al login.
+			// La clave es la misma que SESSION_KEY en features/auth/data/constants/storage-keys.ts.
+			(function () {
+				try {
+					const session = JSON.parse(localStorage.getItem("alsa-medic-session") || "null");
+					if (session && typeof session.expiresAt === "number" && session.expiresAt > Date.now()) return;
+				} catch {
+					// Si la sesión guardada está dañada, se pide entrar de nuevo.
+				}
+				const next = location.pathname + location.search;
+				location.replace("/login?next=" + encodeURIComponent(next));
+			})();
+		</script>
+		<script is:inline>
 			const storedTheme = localStorage.getItem("theme");
 			document.documentElement.classList.toggle(
 				"dark",
