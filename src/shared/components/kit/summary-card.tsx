@@ -1,4 +1,5 @@
 import { toneStyles } from "./styles";
+import type { SummaryGridProps } from "./types/summary-grid-props";
 import type { SummaryCardProps } from "./types/summary-card-props";
 
 export function SummaryCard({
@@ -7,12 +8,24 @@ export function SummaryCard({
 	detail,
 	Icon,
 	tone = "neutral",
+	emphasis = false,
 }: SummaryCardProps) {
 	return (
-		<article className="min-w-0 rounded-xl border border-border bg-background p-5">
+		<article
+			className={`min-w-0 rounded-xl border p-5 ${
+				emphasis
+					? "border-red-500/30 bg-red-500/5"
+					: "border-border bg-background"
+			}`}
+		>
 			<div className="flex items-center justify-between gap-2">
 				<p className="text-xs text-muted-foreground">{label}</p>
-				<Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+				<Icon
+					aria-hidden="true"
+					className={`size-4 shrink-0 ${
+						emphasis ? toneStyles[tone] : "text-muted-foreground"
+					}`}
+				/>
 			</div>
 			<p
 				className={`mt-3 break-words text-xl font-semibold tabular-nums ${toneStyles[tone]}`}
@@ -24,7 +37,7 @@ export function SummaryCard({
 	);
 }
 
-export function SummaryGrid({ cards }: { cards: SummaryCardProps[] }) {
+export function SummaryGrid({ cards }: SummaryGridProps) {
 	return (
 		<div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))]">
 			{cards.map((card) => (

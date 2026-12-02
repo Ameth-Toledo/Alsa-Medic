@@ -1,17 +1,28 @@
-import { saleRepository } from "../../sales/di/sale-repository";
-import { transactionRepository } from "../../transactions/di/transaction-repository";
 import { DeleteProjectUseCase } from "../domain/use-cases/delete-project";
-import { GetProjectsUseCase } from "../domain/use-cases/get-projects";
+import { GetProjectDetailUseCase } from "../domain/use-cases/get-project-detail";
+import { GetProjectOptionsUseCase } from "../domain/use-cases/get-project-options";
+import { GetProjectsOverviewUseCase } from "../domain/use-cases/get-projects-overview";
 import { SaveProjectUseCase } from "../domain/use-cases/save-project";
+import { projectLedgerPort } from "./project-ledger-port";
 import { projectRepository } from "./project-repository";
+import { projectSalesPort } from "./project-sales-port";
 
-export const getProjectsUseCase = new GetProjectsUseCase(projectRepository);
+export const getProjectsOverviewUseCase = new GetProjectsOverviewUseCase(
+	projectRepository,
+	projectSalesPort,
+);
+export const getProjectDetailUseCase = new GetProjectDetailUseCase(
+	projectRepository,
+	projectSalesPort,
+	projectLedgerPort,
+);
 export const deleteProjectUseCase = new DeleteProjectUseCase(
 	projectRepository,
-	saleRepository,
-	transactionRepository,
+	projectSalesPort,
+	projectLedgerPort,
 );
 export const saveProjectUseCase = new SaveProjectUseCase(
 	projectRepository,
-	saleRepository,
+	projectSalesPort,
 );
+export const getProjectOptionsUseCase = new GetProjectOptionsUseCase(projectRepository);

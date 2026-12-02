@@ -1,5 +1,5 @@
-import type { Transaction } from "../../../transactions/domain/models/transaction";
+import type { ProjectMovement } from "../../domain/models/project-movement";
 
 export interface ProjectTransactionsTableProps {
-	transactions: Transaction[];
+	transactions: ProjectMovement[];
 }

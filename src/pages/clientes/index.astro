@@ -1,0 +1,12 @@
+---
+import ClientsView from '../../features/clients/presentation/views/clients-view';
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout
+	title="Clientes · Alsa Medic"
+	activeHref="/clientes"
+	headerLabel="Clientes"
+>
+	<ClientsView client:load />
+</DashboardLayout>

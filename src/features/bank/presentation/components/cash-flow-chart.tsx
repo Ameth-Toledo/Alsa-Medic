@@ -11,8 +11,8 @@ import {
 	YAxis,
 } from "recharts";
 import { formatAmount } from "../../../../core/lib/format-amount";
-import type { MonthlyCashFlow } from "../../../transactions/domain/models/monthly-cash-flow";
-import { formatThousandsTick, getAxisTicks, getMonthLabel } from "../../../../core/lib/chart-axis";
+import { formatThousandsTick } from "../../../../core/lib/chart-axis";
+import type { CashFlowChartProps } from "../models/cash-flow-chart-props";
 
 const INCOME_COLOR = "#2A78D6";
 const EXPENSE_COLOR = "#EB6834";
@@ -35,11 +35,7 @@ function FlowTooltip({ active, payload, label }: TooltipContentProps) {
 	);
 }
 
-export default function CashFlowChart({ flow }: { flow: MonthlyCashFlow[] }) {
-	const data = flow.map((item) => ({ ...item, month: getMonthLabel(item.key) }));
-	const ticks = getAxisTicks(
-		Math.max(...flow.flatMap((item) => [item.income, item.expense])),
-	);
+export default function CashFlowChart({ points, ticks }: CashFlowChartProps) {
 	const legend = [
 		{ label: "Entradas", color: INCOME_COLOR },
 		{ label: "Salidas", color: EXPENSE_COLOR },
@@ -69,7 +65,7 @@ export default function CashFlowChart({ flow }: { flow: MonthlyCashFlow[] }) {
 
 			<div className="mt-6 h-60 w-full">
 				<ResponsiveContainer width="100%" height="100%">
-					<BarChart data={data} barGap={4} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+					<BarChart data={points} barGap={4} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
 						<CartesianGrid vertical={false} stroke="var(--border)" />
 						<XAxis
 							dataKey="month"

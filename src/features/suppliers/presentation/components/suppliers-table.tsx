@@ -1,12 +1,10 @@
 import { Pencil } from "lucide-react";
 import { formatAmount } from "../../../../core/lib/format-amount";
-import { getInitials } from "../../../../core/lib/text";
 import {
 	iconButtonStyles,
 	tableStyles,
 	toneStyles,
 } from "../../../../shared/components/kit/styles";
-import { getSupplierBalance } from "../../domain/supplier-rules";
 import type { SuppliersTableProps } from "../models/suppliers-table-props";
 
 const avatarColors = [
@@ -18,12 +16,7 @@ const avatarColors = [
 	"8,145,178",
 ];
 
-export default function SuppliersTable({
-	suppliers,
-	purchases,
-	payments,
-	onEdit,
-}: SuppliersTableProps) {
+export default function SuppliersTable({ rows, onEdit }: SuppliersTableProps) {
 	return (
 		<div className="overflow-x-auto">
 			<table className={`${tableStyles.table} min-w-[900px]`}>
@@ -38,8 +31,8 @@ export default function SuppliersTable({
 					</tr>
 				</thead>
 				<tbody>
-					{suppliers.map((supplier) => {
-						const totals = getSupplierBalance(supplier.id, purchases, payments);
+					{rows.map((row) => {
+						const { supplier } = row;
 						const color = avatarColors[(supplier.number - 1) % avatarColors.length];
 
 						return (
@@ -54,7 +47,7 @@ export default function SuppliersTable({
 												borderColor: `rgba(${color}, 0.55)`,
 											}}
 										>
-											{getInitials(supplier.name)}
+											{row.initials}
 										</span>
 										<span>
 											<span className="block font-semibold text-foreground">
@@ -77,19 +70,19 @@ export default function SuppliersTable({
 									</span>
 								</td>
 								<td className={`${tableStyles.td} ${tableStyles.amount} text-foreground`}>
-									{formatAmount(totals.invested)}
+									{formatAmount(row.invested)}
 								</td>
 								<td
-									className={`${tableStyles.td} ${tableStyles.amount} ${totals.paid > 0 ? toneStyles.positive : toneStyles.muted}`}
+									className={`${tableStyles.td} ${tableStyles.amount} ${row.paid > 0 ? toneStyles.positive : toneStyles.muted}`}
 								>
-									{formatAmount(totals.paid)}
+									{formatAmount(row.paid)}
 								</td>
 								<td
-									className={`${tableStyles.td} ${tableStyles.amount} ${totals.balance > 0 ? `font-semibold ${toneStyles.negative}` : toneStyles.muted}`}
+									className={`${tableStyles.td} ${tableStyles.amount} ${row.balance > 0 ? `font-semibold ${toneStyles.negative}` : toneStyles.muted}`}
 								>
-									{totals.balance < 0
-										? `A favor ${formatAmount(-totals.balance)}`
-										: formatAmount(totals.balance)}
+									{row.balance < 0
+										? `A favor ${formatAmount(-row.balance)}`
+										: formatAmount(row.balance)}
 								</td>
 								<td className={`${tableStyles.td} text-right`}>
 									<button

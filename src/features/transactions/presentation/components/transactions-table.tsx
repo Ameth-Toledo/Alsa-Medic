@@ -7,12 +7,10 @@ import {
 	tableStyles,
 	toneStyles,
 } from "../../../../shared/components/kit/styles";
-import { getTransactionCode } from "../../domain/transaction-rules";
 import type { TransactionsTableProps } from "../models/transactions-table-props";
 
 export default function TransactionsTable({
-	transactions,
-	projects,
+	rows,
 	onEdit,
 	onDelete,
 }: TransactionsTableProps) {
@@ -32,9 +30,8 @@ export default function TransactionsTable({
 					</tr>
 				</thead>
 				<tbody>
-					{transactions.map((item) => {
+					{rows.map(({ transaction: item, code, projectName }) => {
 						const isIncome = item.type === "Ingreso";
-						const code = getTransactionCode(item);
 
 						return (
 							<tr key={item.id} className={tableStyles.row}>
@@ -59,8 +56,7 @@ export default function TransactionsTable({
 									<Badge>{item.category}</Badge>
 								</td>
 								<td className={`${tableStyles.td} text-foreground`}>
-									{projects.find((project) => project.id === item.projectId)?.name ??
-										"—"}
+									{projectName}
 								</td>
 								<td
 									className={`${tableStyles.td} ${tableStyles.amount} font-semibold ${isIncome ? toneStyles.positive : toneStyles.negative}`}

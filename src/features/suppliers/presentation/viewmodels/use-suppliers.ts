@@ -2,22 +2,18 @@
 
 import { notifyDataChanged } from "../../../../shared/hooks/data-events";
 import { useLocalData } from "../../../../shared/hooks/use-local-data";
-import { supplierLedgerRepository } from "../../di/supplier-repository";
 import {
-	getSuppliersUseCase,
+	getSuppliersOverviewUseCase,
 	saveSupplierUseCase,
 } from "../../di/supplier-use-cases";
 import type { Supplier } from "../../domain/models/supplier";
 import type { SupplierForm } from "../../domain/models/supplier-form";
 
 function loadSuppliers() {
-	return {
-		suppliers: getSuppliersUseCase.execute(),
-		purchases: supplierLedgerRepository.getPurchases(),
-		payments: supplierLedgerRepository.getPayments(),
-	};
+	return getSuppliersOverviewUseCase.execute();
 }
 
+/** Datos de Proveedores: carga y guardado. */
 export function useSuppliers() {
 	const { data, error, isLoading, reload, retry } = useLocalData(
 		loadSuppliers,

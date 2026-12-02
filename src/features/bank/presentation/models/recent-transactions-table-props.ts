@@ -1,5 +1,5 @@
-import type { Transaction } from "../../../transactions/domain/models/transaction";
+import type { BankMovement } from "../../domain/models/bank-movement";
 
 export interface RecentTransactionsTableProps {
-	transactions: Transaction[];
+	movements: BankMovement[];
 }

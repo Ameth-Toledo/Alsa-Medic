@@ -1,25 +1,15 @@
 import { Pencil } from "lucide-react";
 import { formatAmount } from "../../../../core/lib/format-amount";
-import { getInitials } from "../../../../core/lib/text";
 import {
 	iconButtonStyles,
 	tableStyles,
 	toneStyles,
 } from "../../../../shared/components/kit/styles";
-import {
-	formatProjectCode,
-	getProjectSales,
-	getSalesTotals,
-} from "../../domain/project-rules";
+import type { ProjectsTableProps } from "../models/projects-table-props";
 import { getProjectHref } from "../project-links";
 import { ProjectKindBadge, ProjectStatusBadge } from "./project-badges";
-import type { ProjectsTableProps } from "../models/projects-table-props";
 
-export default function ProjectsTable({
-	projects,
-	sales,
-	onEdit,
-}: ProjectsTableProps) {
+export default function ProjectsTable({ rows, onEdit }: ProjectsTableProps) {
 	return (
 		<div className="overflow-x-auto">
 			<table className={`${tableStyles.table} min-w-[940px]`}>
@@ -35,9 +25,8 @@ export default function ProjectsTable({
 					</tr>
 				</thead>
 				<tbody>
-					{projects.map((project) => {
-						const projectSales = getProjectSales(project, sales);
-						const totals = getSalesTotals(projectSales);
+					{rows.map((row) => {
+						const { project } = row;
 
 						return (
 							<tr key={project.id} className={tableStyles.clickableRow}>
@@ -47,7 +36,7 @@ export default function ProjectsTable({
 											aria-hidden="true"
 											className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-muted text-[11px] font-semibold text-foreground"
 										>
-											{getInitials(project.name)}
+											{row.initials}
 										</span>
 										<span>
 											<a
@@ -57,8 +46,7 @@ export default function ProjectsTable({
 												{project.name}
 											</a>
 											<span className="block text-[11px] text-muted-foreground">
-												{formatProjectCode(project.number)} ·{" "}
-												{projectSales.length} venta(s)
+												{row.code} · {row.saleCount} venta(s)
 											</span>
 										</span>
 									</div>
@@ -73,12 +61,12 @@ export default function ProjectsTable({
 									<ProjectStatusBadge status={project.status} />
 								</td>
 								<td className={`${tableStyles.td} ${tableStyles.amount} text-foreground`}>
-									{formatAmount(totals.billed)}
+									{formatAmount(row.billed)}
 								</td>
 								<td
-									className={`${tableStyles.td} ${tableStyles.amount} ${totals.due > 0 ? `font-semibold ${toneStyles.negative}` : toneStyles.muted}`}
+									className={`${tableStyles.td} ${tableStyles.amount} ${row.due > 0 ? `font-semibold ${toneStyles.negative}` : toneStyles.muted}`}
 								>
-									{formatAmount(totals.due)}
+									{formatAmount(row.due)}
 								</td>
 								<td className={`${tableStyles.td} text-right`}>
 									<button

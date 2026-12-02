@@ -1,0 +1,12 @@
+---
+import CreditsView from '../../features/credits/presentation/views/credits-view';
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout
+	title="Créditos · Alsa Medic"
+	activeHref="/creditos"
+	headerLabel="Créditos"
+>
+	<CreditsView client:load />
+</DashboardLayout>
