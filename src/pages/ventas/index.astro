@@ -1,5 +1,5 @@
 ---
-import SalesView from '../../features/sales/presentation/views/sales-view';
+import SalesScreen from '../../app/screens/sales-screen';
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 ---
 
@@ -8,5 +8,5 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro';
 	activeHref="/ventas"
 	headerLabel="Ventas"
 >
-	<SalesView client:load />
+	<SalesScreen client:load />
 </DashboardLayout>

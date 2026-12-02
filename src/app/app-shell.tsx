@@ -1,10 +1,12 @@
 "use client";
 
+import AssistantLauncher from "../features/assistant/presentation/components/assistant-launcher";
 import { useClientCount } from "../features/clients/presentation/viewmodels/use-client-count";
 import { useInventoryCount } from "../features/inventory/presentation/viewmodels/use-inventory-count";
 import { useSupplierCount } from "../features/suppliers/presentation/viewmodels/use-supplier-count";
 import DashboardShell from "../shared/components/ui/dashboard-shell";
 import type { AppShellProps } from "./app-shell-props";
+import { askAssistantUseCase } from "./di/assistant-use-cases";
 
 /** Composición de la app: aquí se conectan las features con la estructura común. */
 export default function AppShell(props: AppShellProps) {
@@ -30,6 +32,13 @@ export default function AppShell(props: AppShellProps) {
 				"/proveedores": suppliers ?? undefined,
 				"/inventario": inventoryBadge,
 			}}
+			assistant={
+				<AssistantLauncher
+					askAssistant={(question, today) =>
+						askAssistantUseCase.execute(question, today)
+					}
+				/>
+			}
 		/>
 	);
 }

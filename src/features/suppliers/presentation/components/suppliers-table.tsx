@@ -6,6 +6,7 @@ import {
 	tableStyles,
 	toneStyles,
 } from "../../../../shared/components/kit/styles";
+import { getSupplierHref } from "../supplier-links";
 import type { SuppliersTableProps } from "../models/suppliers-table-props";
 
 export default function SuppliersTable({ rows, onEdit }: SuppliersTableProps) {
@@ -27,14 +28,17 @@ export default function SuppliersTable({ rows, onEdit }: SuppliersTableProps) {
 						const { supplier } = row;
 
 						return (
-							<tr key={supplier.id} className={tableStyles.row}>
+							<tr key={supplier.id} className={tableStyles.clickableRow}>
 								<td className={tableStyles.td}>
 									<div className="flex items-center gap-3">
 										<BlobatarAvatar name={supplier.name} size={32} />
 										<span>
-											<span className="block font-semibold text-foreground">
+											<a
+												href={getSupplierHref(supplier.id)}
+												className={`block ${tableStyles.stretchedLink}`}
+											>
 												{supplier.name}
-											</span>
+											</a>
 											{supplier.email && (
 												<span className="block text-[11px] text-muted-foreground">
 													{supplier.email}

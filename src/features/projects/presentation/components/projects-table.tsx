@@ -7,6 +7,7 @@ import {
 	toneStyles,
 } from "../../../../shared/components/kit/styles";
 import type { ProjectsTableProps } from "../models/projects-table-props";
+import { getProjectHref } from "../project-links";
 import { ProjectKindBadge, ProjectStatusBadge } from "./project-badges";
 
 export default function ProjectsTable({ rows, onEdit }: ProjectsTableProps) {
@@ -29,14 +30,17 @@ export default function ProjectsTable({ rows, onEdit }: ProjectsTableProps) {
 						const { project } = row;
 
 						return (
-							<tr key={project.id} className={tableStyles.row}>
+							<tr key={project.id} className={tableStyles.clickableRow}>
 								<td className={tableStyles.td}>
 									<div className="flex items-center gap-3">
 										<BlobatarAvatar name={project.name} size={32} />
 										<span>
-											<span className="block font-semibold text-foreground">
+											<a
+												href={getProjectHref(project.id)}
+												className={`block ${tableStyles.stretchedLink}`}
+											>
 												{project.name}
-											</span>
+											</a>
 											<span className="block text-[11px] text-muted-foreground">
 												{row.code} · {row.saleCount} venta(s)
 											</span>

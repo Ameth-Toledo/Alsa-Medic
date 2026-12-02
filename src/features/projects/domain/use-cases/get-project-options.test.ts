@@ -17,6 +17,7 @@ describe("opciones de proyecto", () => {
 		const useCase = new GetProjectOptionsUseCase({
 			getProjects: () => [project("b", 2), project("a", 1)],
 			saveProject: () => {},
+			deleteProject: () => {},
 		});
 
 		expect(useCase.execute()).toEqual([

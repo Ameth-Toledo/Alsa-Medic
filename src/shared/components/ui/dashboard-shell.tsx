@@ -2,6 +2,8 @@
 
 import { Bell, Moon, PanelLeft, Settings, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTodayLabel } from "@/shared/hooks/use-today-label";
+import { useCurrentBreadcrumb } from "@/shared/navigation/presentation/breadcrumb-store";
 import { navigationSections } from "@/shared/navigation/domain/models/navigation-section";
 import BlobatarAvatar from "@/shared/components/kit/blobatar-avatar";
 import { getNavigationItemsForReact } from "@/shared/navigation/presentation/viewmodels/use-navigation-react";
@@ -37,10 +39,13 @@ export default function DashboardShell({
 	activeHref = "/dashboard",
 	headerLabel,
 	badges = {},
+	assistant,
 	children,
 }: DashboardShellProps) {
 	const [theme, setTheme] = useState<"dark" | "light">("dark");
 	const [notificationsOpen, setNotificationsOpen] = useState(false);
+	const breadcrumb = useCurrentBreadcrumb();
+	const todayLabel = useTodayLabel();
 	const activeLabel =
 		headerLabel ??
 		navigation.find((item) => item.href === activeHref)?.label ??
@@ -71,12 +76,13 @@ export default function DashboardShell({
 	};
 
 	return (
-		<AnimatedSidebarProvider className="min-h-svh bg-background">
+		<AnimatedSidebarProvider className="min-h-svh">
 			<AnimatedSidebar
 				ariaLabel="Navegación principal"
 				collapsible="icon"
+				hoverExpand
 				className="min-h-0"
-				panelClassName="h-svh border-foreground/[0.08]"
+				panelClassName="aether-sidebar h-svh"
 			>
 				<AnimatedSidebarHeader className="p-3 pb-2">
 					<div className="flex min-h-11 items-center gap-3 overflow-hidden px-2">
@@ -139,12 +145,35 @@ export default function DashboardShell({
 			</AnimatedSidebar>
 
 			<AnimatedSidebarInset>
-				<header className="flex h-16 shrink-0 items-center gap-3 border-border border-b px-4">
+				<header aria-label={activeLabel} className="aether-header flex h-14 shrink-0 items-center gap-3 px-4">
 					<AnimatedSidebarTrigger className="text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
 						<PanelLeft aria-hidden="true" className="size-4" />
 					</AnimatedSidebarTrigger>
 					<div className="h-5 w-px bg-border" />
-					<p className="text-sm font-medium text-foreground">{activeLabel}</p>
+					{breadcrumb ? (
+						<nav
+							aria-label="Ruta"
+							className="flex min-w-0 items-center gap-2 text-sm font-medium"
+						>
+							<a
+								href={breadcrumb.parentHref}
+								className="shrink-0 text-muted-foreground hover:text-foreground"
+							>
+								{breadcrumb.parentLabel}
+							</a>
+							<span aria-hidden="true" className="text-muted-foreground">
+								/
+							</span>
+							<span aria-current="page" className="truncate text-foreground">
+								{breadcrumb.current}
+							</span>
+						</nav>
+					) : (
+						// El título de la página ya va en la vista; aquí solo la fecha.
+						<p className="min-h-5 text-sm font-medium text-muted-foreground">
+							{todayLabel}
+						</p>
+					)}
 					<div className="ml-auto flex items-center gap-1">
 						<button
 							type="button"
@@ -189,8 +218,12 @@ export default function DashboardShell({
 					</div>
 				</header>
 
-				<div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+				<div className="aether-content min-h-0 flex-1 overflow-y-auto pb-28">
+					{children}
+				</div>
 			</AnimatedSidebarInset>
+
+			{assistant}
 
 			<NotificationsPanel
 				open={notificationsOpen}

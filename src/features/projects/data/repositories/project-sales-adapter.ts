@@ -12,8 +12,12 @@ export class ProjectSalesAdapter<T extends SaleRecord> implements ProjectSalesPo
 
 	getSales(): ProjectSale[] {
 		return this.source.getSales().map((sale) => ({
+			folio: sale.folio,
+			date: sale.date,
+			client: sale.client,
 			projectName: sale.project,
 			total: sale.total,
+			paid: sale.paid,
 			balance: this.getBalance(sale),
 		}));
 	}
@@ -23,5 +27,12 @@ export class ProjectSalesAdapter<T extends SaleRecord> implements ProjectSalesPo
 			.getSales()
 			.filter((sale) => isProjectSale(currentName, sale.project))
 			.forEach((sale) => this.source.saveSale({ ...sale, project: nextName }));
+	}
+
+	clearProjectSales(projectName: string) {
+		this.source
+			.getSales()
+			.filter((sale) => isProjectSale(projectName, sale.project))
+			.forEach((sale) => this.source.saveSale({ ...sale, project: undefined }));
 	}
 }

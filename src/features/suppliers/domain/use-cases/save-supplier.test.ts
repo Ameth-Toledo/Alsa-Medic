@@ -24,6 +24,7 @@ const form: SupplierForm = {
 const repository: SupplierRepository = {
 	getSuppliers: () => [current],
 	saveSupplier: () => {},
+	deleteSupplier: () => {},
 };
 
 describe("guardar proveedor", () => {
