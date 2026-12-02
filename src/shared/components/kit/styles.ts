@@ -10,6 +10,9 @@ export const buttonStyles = {
 export const iconButtonStyles =
 	"relative z-10 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
+export const linkStyles =
+	"rounded text-xs font-medium text-[#1f63b5] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring dark:text-[#6aa6ea]";
+
 export const toneStyles = {
 	neutral: "text-foreground",
 	muted: "text-muted-foreground",
