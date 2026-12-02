@@ -8,6 +8,7 @@ import {
 	getInventoryCostUseCase,
 } from "../../di/bank-use-cases";
 import type { CashFlowPoint } from "../models/cash-flow-point";
+import { getSparklineBars } from "../sparkline-bars";
 
 function loadBank() {
 	return {
@@ -35,6 +36,14 @@ export function useBankView() {
 		return { points, ticks: getAxisTicks(max) };
 	}, [data]);
 
+	const trend = useMemo(
+		() => ({
+			bars: getSparklineBars(data?.trend.series ?? []),
+			monthLabel: getMonthLabel(data?.cashFlow[data.cashFlow.length - 1]?.key ?? ""),
+		}),
+		[data],
+	);
+
 	return {
 		data,
 		error,
@@ -42,6 +51,7 @@ export function useBankView() {
 		retry,
 		reload,
 		chart,
+		trend,
 		modalType,
 		openModal: setModalType,
 		closeModal: () => setModalType(null),
