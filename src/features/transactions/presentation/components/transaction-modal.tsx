@@ -22,6 +22,7 @@ export default function TransactionModal(props: TransactionModalProps) {
 		saveError,
 		isSaving,
 		isCredit,
+		isEditing,
 		noun,
 		category,
 		categories,
@@ -32,7 +33,7 @@ export default function TransactionModal(props: TransactionModalProps) {
 
 	return (
 		<Modal
-			title={`Nuevo ${noun}`}
+			title={`${isEditing ? "Editar" : "Nuevo"} ${noun}`}
 			subtitle={
 				form.type === "Ingreso"
 					? "Registra una entrada de dinero"
@@ -108,7 +109,7 @@ export default function TransactionModal(props: TransactionModalProps) {
 				onChange={(event) => update({ concept: event.target.value })}
 			/>
 
-			{form.type === "Ingreso" && (
+			{form.type === "Ingreso" && !isEditing && (
 				<SelectField
 					wide
 					label="Origen del ingreso"

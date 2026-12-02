@@ -1,4 +1,5 @@
 ---
+import TransactionsView from '../../features/transactions/presentation/views/transactions-view';
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 ---
 
@@ -7,9 +8,5 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro';
 	activeHref="/ingresos-egresos"
 	headerLabel="Ingresos y Egresos"
 >
-	<div class="space-y-3">
-		<h1 class="text-lg font-semibold text-foreground">Ingresos y Egresos</h1>
-		<p class="text-xs text-muted-foreground">El libro completo estará disponible en el siguiente issue.</p>
-		<a href="/bancos" class="text-xs font-medium text-foreground underline">← Volver a Bancos</a>
-	</div>
+	<TransactionsView client:load />
 </DashboardLayout>

@@ -13,9 +13,13 @@ export class SaveTransactionUseCase {
 		private readonly credits: CreditRequestRepository,
 	) {}
 
-	/** Recibe un formulario ya validado. */
-	execute(form: TransactionForm): Transaction {
-		const number =
+	/** Recibe un formulario ya validado; crea o edita un movimiento manual. */
+	execute(form: TransactionForm, current?: Transaction): Transaction {
+		if (current?.automatic) {
+			throw new Error("Los movimientos automáticos no se editan.");
+		}
+
+		const nextNumber =
 			Math.max(
 				0,
 				// Los folios externos (abonos) llevan su propio consecutivo.
@@ -24,11 +28,13 @@ export class SaveTransactionUseCase {
 					.filter((item) => !item.code)
 					.map((item) => item.number),
 			) + 1;
-		const isCredit = isCreditIncome(form);
+		const number = current?.number ?? nextNumber;
+		// Al editar no se puede convertir un movimiento en crédito.
+		const isCredit = !current && isCreditIncome(form);
 		const category = isCredit ? creditIncomeCategory : form.category;
 
 		const transaction: Transaction = {
-			id: `mov-${number}`,
+			id: current?.id ?? `mov-${number}`,
 			number,
 			date: form.date,
 			type: form.type,

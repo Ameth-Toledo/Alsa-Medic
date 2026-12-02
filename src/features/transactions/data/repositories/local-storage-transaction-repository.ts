@@ -12,6 +12,10 @@ const collection = createLocalStorageCollection<Transaction>(
 export const localStorageTransactionRepository: TransactionRepository = {
 	getTransactions: () => [...collection.read(), ...readSaleIncomeTransactions()],
 
+	deleteTransaction: (id) => {
+		collection.write(collection.read().filter((item) => item.id !== id));
+	},
+
 	saveTransaction: (transaction) => {
 		const items = collection.read();
 		const exists = items.some((item) => item.id === transaction.id);

@@ -15,17 +15,18 @@ import type { TransactionFormOptions } from "../models/transaction-form-options"
 /** Estado del formulario: categorías, validación, guardado y errores. */
 export function useTransactionForm({
 	initialType,
+	transaction,
 	initialProjectId = "",
 	onClose,
 	onSave,
 }: TransactionFormOptions) {
 	const [form, setForm] = useState<TransactionForm>(() => ({
-		type: initialType,
-		amount: "",
-		date: toIsoDate(new Date()),
-		category: getCategories(initialType)[0],
-		projectId: initialProjectId,
-		concept: "",
+		type: transaction?.type ?? initialType,
+		amount: transaction ? String(transaction.amount) : "",
+		date: transaction?.date ?? toIsoDate(new Date()),
+		category: transaction?.category ?? getCategories(initialType)[0],
+		projectId: transaction?.projectId ?? initialProjectId,
+		concept: transaction?.concept ?? "",
 		origin: "normal",
 		lender: "",
 		calculation: creditCalculations[0],
@@ -72,6 +73,7 @@ export function useTransactionForm({
 		saveError,
 		isSaving,
 		isCredit,
+		isEditing: Boolean(transaction),
 		noun: form.type === "Ingreso" ? "ingreso" : "egreso",
 		category: isCredit ? creditIncomeCategory : form.category,
 		categories: isCredit ? [creditIncomeCategory] : getCategories(form.type),
