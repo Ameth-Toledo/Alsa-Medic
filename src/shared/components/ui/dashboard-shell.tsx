@@ -79,6 +79,7 @@ export default function DashboardShell({
 			<AnimatedSidebar
 				ariaLabel="Navegación principal"
 				collapsible="icon"
+				hoverExpand
 				className="min-h-0"
 				panelClassName="aether-sidebar h-svh"
 			>
