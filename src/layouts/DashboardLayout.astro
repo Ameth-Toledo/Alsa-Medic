@@ -1,15 +1,11 @@
 ---
 import { Font } from 'astro:assets';
 
-import DashboardShell from '../shared/components/ui/dashboard-shell';
+import AppShell from '../app/app-shell';
 import RouterOutlet from '../shared/components/RouterOutlet.astro';
 import '../shared/styles/global.css';
-
-interface Props {
-	title?: string;
-	activeHref?: string;
-	headerLabel?: string;
-}
+// Astro tipa `Astro.props` con el nombre `Props`.
+import type { DashboardLayoutProps as Props } from './dashboard-layout-props';
 
 const {
 	title = 'Alsa Medic',
@@ -36,10 +32,10 @@ const {
 		<title>{title}</title>
 	</head>
 	<body>
-		<DashboardShell client:load activeHref={activeHref} headerLabel={headerLabel}>
+		<AppShell client:load activeHref={activeHref} headerLabel={headerLabel}>
 			<RouterOutlet class="p-5 sm:p-7">
 				<slot />
 			</RouterOutlet>
-		</DashboardShell>
+		</AppShell>
 	</body>
 </html>

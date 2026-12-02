@@ -1,0 +1,12 @@
+---
+import TaxesView from '../../features/taxes/presentation/views/taxes-view';
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout
+	title="Impuestos · Alsa Medic"
+	activeHref="/impuestos"
+	headerLabel="Impuestos"
+>
+	<TaxesView client:load />
+</DashboardLayout>

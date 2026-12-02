@@ -35,3 +35,64 @@
 body {
   font-family: var(--font-poppins), sans-serif;
 }
+
+@media print {
+  :root,
+  .dark {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #0a0a0a;
+    --muted: #f4f4f5;
+    --muted-foreground: #52525b;
+    --border: #d4d4d8;
+    --ring: #a1a1aa;
+  }
+
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0a0a0a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  [data-slot="sidebar"],
+  [data-slot="sidebar-trigger"],
+  [data-slot="sidebar-inset"] > header {
+    display: none !important;
+  }
+
+  [data-slot="sidebar-wrapper"] {
+    display: block !important;
+    min-height: 0 !important;
+    background: #ffffff !important;
+  }
+
+  [data-slot="sidebar-inset"] {
+    width: 100% !important;
+    min-height: 0 !important;
+  }
+
+  [data-slot="sidebar-inset"] > div {
+    overflow: visible !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  .report-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: auto !important;
+  }
+
+  .report-table th,
+  .report-table td {
+    white-space: normal !important;
+    word-break: break-word;
+  }
+}

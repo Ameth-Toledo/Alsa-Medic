@@ -1,0 +1,12 @@
+---
+import ReportsView from '../../features/reports/presentation/views/reports-view';
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout
+	title="Reportes · Alsa Medic"
+	activeHref="/reportes"
+	headerLabel="Reportes"
+>
+	<ReportsView client:load />
+</DashboardLayout>
