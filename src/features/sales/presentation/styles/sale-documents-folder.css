@@ -1,0 +1,390 @@
+/*
+ * From Uiverse.io by byllzz - https://uiverse.io/byllzz/great-wombat-13
+ * MIT License, Copyright (c) byllzz (Bilal Malik)
+ *
+ * Adaptada a Alsa Medic: clases con prefijo `docf-`, colores del logo,
+ * estado abierto con `data-open` (sin checkbox), archivos que son botones
+ * reales y menos movimiento si el sistema lo pide.
+ */
+.docf {
+	--docf-blue: #1768b5;
+	--docf-teal: #12a79d;
+	--docf-ink: #17202f;
+	--docf-lime: #d5ff66;
+	position: relative;
+	width: 200px;
+	height: 150px;
+	margin: 140px auto 6px;
+	perspective: 1200px;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.docf-hint {
+	position: absolute;
+	top: -46px;
+	right: -22px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	pointer-events: none;
+	z-index: 100;
+	color: var(--docf-teal);
+	transition:
+		opacity 0.3s ease,
+		transform 0.3s ease;
+	animation: docf-float 2.5s ease-in-out infinite;
+}
+
+.docf-hint-text {
+	position: relative;
+	right: -22px;
+	top: 10px;
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+	text-decoration: underline;
+	transform: rotate(28deg);
+}
+
+.docf-hint svg {
+	width: 34px;
+	height: 34px;
+}
+
+@keyframes docf-float {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(6px);
+	}
+}
+
+.docf[data-open="true"] .docf-hint {
+	opacity: 0;
+	transform: translateY(-10px);
+	animation: none;
+}
+
+.docf-body {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	transform-style: preserve-3d;
+	transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+	will-change: transform;
+}
+
+.docf[data-open="true"] .docf-body {
+	transform: rotateX(10deg) rotateY(-5deg);
+}
+
+.docf-back {
+	position: absolute;
+	bottom: 0;
+	width: 100%;
+	filter: drop-shadow(0 10px 20px rgb(0 0 0 / 0.35));
+}
+
+.docf-files {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.docf-file {
+	position: absolute;
+	bottom: 6px;
+	left: 9%;
+	width: 82%;
+	height: 88px;
+	/* Un botón centra su contenido; aquí el nombre va arriba, en la franja visible. */
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	align-items: stretch;
+	overflow: hidden;
+	border: 0;
+	border-radius: 8px;
+	padding: 0;
+	text-align: left;
+	color: #fff;
+	cursor: pointer;
+	box-shadow:
+		inset 0 1px 1px rgb(255 255 255 / 0.3),
+		0 4px 12px rgb(0 0 0 / 0.3);
+	transition:
+		transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55),
+		filter 0.2s ease;
+	outline: none;
+}
+
+.docf-file:focus-visible {
+	box-shadow:
+		0 0 0 3px var(--docf-lime),
+		0 4px 12px rgb(0 0 0 / 0.3);
+}
+
+.docf-file[data-kind="statement"] {
+	background: linear-gradient(135deg, var(--docf-blue), #1384ad);
+}
+.docf-file[data-kind="ticket"] {
+	background: linear-gradient(135deg, var(--docf-ink), #3a4558);
+}
+.docf-file[data-kind="quotation"] {
+	background: linear-gradient(135deg, var(--docf-teal), #0c837b);
+}
+
+/* El archivo más alto va atrás: así se lee el nombre de cada uno. */
+.docf-file[data-index="0"] {
+	z-index: 21;
+	transition-delay: 0.12s;
+}
+.docf-file[data-index="1"] {
+	z-index: 22;
+	transition-delay: 0.06s;
+}
+.docf-file[data-index="2"] {
+	z-index: 23;
+	transition-delay: 0s;
+}
+
+.docf-shine {
+	position: absolute;
+	top: 0;
+	left: -100%;
+	width: 50%;
+	height: 100%;
+	background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.4), transparent);
+	transform: skewX(-20deg);
+	pointer-events: none;
+}
+
+.docf[data-open="true"] .docf-shine {
+	left: 150%;
+	transition: left 0.8s ease-in-out 0.3s;
+}
+
+.docf-file-icon {
+	position: absolute;
+	top: 10px;
+	left: 10px;
+	width: 15px;
+	height: 15px;
+	color: rgb(255 255 255 / 0.55);
+	transition: color 0.3s ease;
+}
+
+.docf-file-name {
+	display: block;
+	padding: 11px 10px 0 30px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 10.5px;
+	font-weight: 800;
+	line-height: 1.25;
+	text-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+	opacity: 0;
+	transform: translateY(5px);
+	transition:
+		opacity 0.3s ease 0.4s,
+		transform 0.3s ease 0.4s;
+}
+
+.docf-file-tag {
+	position: absolute;
+	bottom: 9px;
+	right: 9px;
+	padding: 3px 6px;
+	border-radius: 4px;
+	background: rgb(0 0 0 / 0.45);
+	backdrop-filter: blur(4px);
+	-webkit-backdrop-filter: blur(4px);
+	font-size: 8px;
+	font-weight: 700;
+	color: rgb(255 255 255 / 0.92);
+	opacity: 0;
+	transform: translateX(10px);
+	transition:
+		opacity 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+		transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+	pointer-events: none;
+}
+
+.docf[data-open="true"] .docf-file-name {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+.docf[data-open="true"] .docf-file-tag {
+	opacity: 1;
+	transform: translateX(0);
+}
+
+.docf[data-open="true"] .docf-file[data-index="0"] {
+	transform: translateY(-108px) rotate(-2.5deg) translateX(-8px);
+}
+.docf[data-open="true"] .docf-file[data-index="1"] {
+	transform: translateY(-72px) rotate(2deg) translateX(8px);
+}
+.docf[data-open="true"] .docf-file[data-index="2"] {
+	transform: translateY(-36px) rotate(-1deg);
+}
+
+.docf[data-open="true"] .docf-file:hover,
+.docf[data-open="true"] .docf-file:focus-visible {
+	filter: brightness(1.12);
+}
+.docf[data-open="true"] .docf-file:hover .docf-file-icon,
+.docf[data-open="true"] .docf-file:focus-visible .docf-file-icon {
+	color: #fff;
+}
+.docf[data-open="true"] .docf-file[data-index="0"]:is(:hover, :focus-visible) {
+	transform: translateY(-116px) rotate(-2.5deg) translateX(-8px);
+}
+.docf[data-open="true"] .docf-file[data-index="1"]:is(:hover, :focus-visible) {
+	transform: translateY(-80px) rotate(2deg) translateX(8px);
+}
+.docf[data-open="true"] .docf-file[data-index="2"]:is(:hover, :focus-visible) {
+	transform: translateY(-44px) rotate(-1deg);
+}
+
+.docf-front {
+	position: absolute;
+	bottom: -7px;
+	left: 0;
+	width: 100%;
+	z-index: 90;
+	border: 0;
+	padding: 0;
+	background: none;
+	cursor: pointer;
+	transform-origin: bottom;
+	transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+	border-radius: 12px;
+	outline: none;
+}
+
+.docf-front:focus-visible {
+	box-shadow: 0 0 0 3px var(--docf-lime);
+}
+
+.docf-front svg {
+	display: block;
+	width: 100%;
+	filter: drop-shadow(0 -2px 8px rgb(0 0 0 / 0.15));
+}
+
+.docf[data-open="true"] .docf-front {
+	transform: rotateX(-58deg);
+}
+
+.docf-front-label {
+	position: absolute;
+	left: 12px;
+	bottom: 12px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+	pointer-events: none;
+}
+
+.docf-front-label i {
+	display: block;
+	width: 30px;
+	height: 4px;
+	border-radius: 10px;
+	background: rgb(255 255 255 / 0.55);
+}
+
+.docf-front-label b {
+	font-size: 11px;
+	font-weight: 800;
+	color: #fff;
+	letter-spacing: 0.02em;
+	text-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+
+.docf-counter {
+	position: absolute;
+	top: -136px;
+	right: -24px;
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 4px 9px;
+	border-radius: 50px;
+	background: var(--docf-lime);
+	color: var(--docf-ink);
+	box-shadow:
+		0 10px 20px rgb(0 0 0 / 0.25),
+		inset 0 1px 1px rgb(255 255 255 / 0.4);
+	opacity: 0;
+	transform: scale(0) translateY(20px);
+	transition:
+		opacity 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+		transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+	pointer-events: none;
+}
+
+.docf[data-open="true"] .docf-counter {
+	opacity: 1;
+	transform: scale(1) translateY(0);
+	transition-delay: 0.2s;
+}
+
+.docf-dot {
+	position: relative;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--docf-teal);
+	box-shadow: 0 0 8px var(--docf-teal);
+}
+
+.docf-dot::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	background: var(--docf-teal);
+	animation: docf-pulse 2s infinite;
+}
+
+@keyframes docf-pulse {
+	0% {
+		transform: scale(1);
+		opacity: 1;
+	}
+	100% {
+		transform: scale(3);
+		opacity: 0;
+	}
+}
+
+.docf-counter span {
+	font-size: 9px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.docf-counter b {
+	font-size: 12px;
+	font-weight: 900;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.docf *,
+	.docf *::after {
+		animation: none !important;
+		transition-duration: 1ms !important;
+		transition-delay: 0s !important;
+	}
+}
