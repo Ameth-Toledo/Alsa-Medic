@@ -1,4 +1,5 @@
 import { DeleteTransactionUseCase } from "../domain/use-cases/delete-transaction";
+import { GetLedgerTransactionsUseCase } from "../domain/use-cases/get-ledger-transactions";
 import { GetTransactionsUseCase } from "../domain/use-cases/get-transactions";
 import { SaveTransactionUseCase } from "../domain/use-cases/save-transaction";
 import {
@@ -15,4 +16,7 @@ export const deleteTransactionUseCase = new DeleteTransactionUseCase(
 export const saveTransactionUseCase = new SaveTransactionUseCase(
 	transactionRepository,
 	creditRequestRepository,
+);
+export const getLedgerTransactionsUseCase = new GetLedgerTransactionsUseCase(
+	transactionRepository,
 );
