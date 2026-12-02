@@ -61,3 +61,21 @@ describe("editar movimientos", () => {
 		expect(saved).toHaveLength(0);
 	});
 });
+
+describe("guardar movimientos", () => {
+	it("crea el pasivo junto con el ingreso por crédito", () => {
+		const saved: Transaction[] = [];
+		const credits: CreditRequest[] = [];
+		new SaveTransactionUseCase(
+			{
+				getTransactions: () => saved,
+				saveTransaction: (item) => saved.push(item),
+				deleteTransaction: () => {},
+			},
+			{ saveCreditRequest: (item) => credits.push(item) },
+		).execute({ ...form, origin: "credit", lender: "Financiera Ejemplo" });
+
+		expect(saved[0]).toMatchObject({ category: "Crédito recibido", automatic: true });
+		expect(credits[0]).toMatchObject({ amount: 250, termMonths: 12, transactionId: saved[0].id });
+	});
+});

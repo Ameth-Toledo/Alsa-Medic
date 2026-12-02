@@ -5,7 +5,7 @@ import { tableStyles, toneStyles } from "../../../../shared/components/kit/style
 import type { RecentTransactionsTableProps } from "../models/recent-transactions-table-props";
 
 export default function RecentTransactionsTable({
-	transactions,
+	movements,
 }: RecentTransactionsTableProps) {
 	return (
 		<div className="overflow-x-auto">
@@ -20,7 +20,7 @@ export default function RecentTransactionsTable({
 					</tr>
 				</thead>
 				<tbody>
-					{transactions.map((item) => {
+					{movements.map((item) => {
 						const isIncome = item.type === "Ingreso";
 
 						return (
@@ -32,6 +32,11 @@ export default function RecentTransactionsTable({
 									<span className="block max-w-64 truncate" title={item.concept}>
 										{item.concept}
 									</span>
+									{item.code && (
+										<span className="block text-[11px] text-muted-foreground">
+											{item.code}
+										</span>
+									)}
 								</td>
 								<td className={tableStyles.td}>
 									<Badge>{item.category}</Badge>

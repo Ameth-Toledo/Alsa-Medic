@@ -1,10 +1,6 @@
-import type { InventoryProduct } from "../../domain/models/inventory-product";
-import type { PurchaseForm } from "../../domain/models/purchase-form";
 import type { Supplier } from "../../domain/models/supplier";
+import type { PurchaseFormOptions } from "./purchase-form-options";
 
-export interface PurchaseModalProps {
+export interface PurchaseModalProps extends PurchaseFormOptions {
 	supplier: Supplier;
-	products: InventoryProduct[];
-	onClose: () => void;
-	onSave: (form: PurchaseForm) => void;
 }

@@ -5,11 +5,9 @@ import type { PurchaseForm } from "../models/purchase-form";
 import type { Supplier } from "../models/supplier";
 import type { InventoryRepository } from "../repositories/inventory-repository";
 import type { SupplierLedgerRepository } from "../repositories/supplier-ledger-repository";
-import {
-	getPurchaseFormTotals,
-	getSupplierBalance,
-	validatePayment,
-} from "../supplier-rules";
+import { getPurchaseFormTotals } from "../get-purchase-form-totals";
+import { getSupplierBalance } from "../get-supplier-balance";
+import { validatePayment } from "../validate-payment";
 import type { RegisterPaymentUseCase } from "./register-payment";
 
 export class RegisterPurchaseUseCase {

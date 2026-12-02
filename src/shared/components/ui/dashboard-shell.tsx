@@ -3,6 +3,7 @@
 import { Bell, Moon, PanelLeft, Settings, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useCurrentBreadcrumb } from "@/shared/navigation/presentation/breadcrumb-store";
+import { navigationSections } from "@/shared/navigation/domain/models/navigation-section";
 import { getNavigationItemsForReact } from "@/shared/navigation/presentation/viewmodels/use-navigation-react";
 import NotificationsPanel from "@/shared/notifications/presentation/components/notifications-panel";
 import {
@@ -25,6 +26,12 @@ import {
 import type { DashboardShellProps } from "./dashboard-shell-props";
 
 const navigation = getNavigationItemsForReact();
+const groupedNavigation = navigationSections
+	.map((section) => ({
+		section,
+		items: navigation.filter((item) => item.section === section),
+	}))
+	.filter((group) => group.items.length > 0);
 
 export default function DashboardShell({
 	activeHref = "/dashboard",
@@ -90,25 +97,27 @@ export default function DashboardShell({
 				</AnimatedSidebarHeader>
 
 				<AnimatedSidebarContent className="px-2 pt-1">
-					<AnimatedSidebarGroup>
-						<AnimatedSidebarGroupLabel>Menú</AnimatedSidebarGroupLabel>
-						<AnimatedSidebarGroupContent>
-							<AnimatedSidebarMenu>
-								{navigation.map(({ href, label, Icon }) => (
-									<AnimatedSidebarMenuItem key={label}>
-										<AnimatedSidebarMenuButton
-											href={href}
-											isActive={activeHref === href}
-											icon={<Icon className="size-4" />}
-											badge={badges[href]}
-										>
-											{label}
-										</AnimatedSidebarMenuButton>
-									</AnimatedSidebarMenuItem>
-								))}
-							</AnimatedSidebarMenu>
-						</AnimatedSidebarGroupContent>
-					</AnimatedSidebarGroup>
+					{groupedNavigation.map(({ section, items }) => (
+						<AnimatedSidebarGroup key={section}>
+							<AnimatedSidebarGroupLabel>{section}</AnimatedSidebarGroupLabel>
+							<AnimatedSidebarGroupContent>
+								<AnimatedSidebarMenu>
+									{items.map(({ href, label, Icon }) => (
+										<AnimatedSidebarMenuItem key={label}>
+											<AnimatedSidebarMenuButton
+												href={href}
+												isActive={activeHref === href}
+												icon={<Icon className="size-4" />}
+												badge={badges[href]}
+											>
+												{label}
+											</AnimatedSidebarMenuButton>
+										</AnimatedSidebarMenuItem>
+									))}
+								</AnimatedSidebarMenu>
+							</AnimatedSidebarGroupContent>
+						</AnimatedSidebarGroup>
+					))}
 				</AnimatedSidebarContent>
 
 				<AnimatedSidebarFooter className="gap-3 border-none p-3">

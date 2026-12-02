@@ -41,11 +41,19 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
 	);
 }
 
-export function EmptyState({ Icon, message, actions }: EmptyStateProps) {
+export function EmptyState({
+	Icon,
+	message,
+	description,
+	actions,
+}: EmptyStateProps) {
 	return (
 		<div className="flex flex-col items-center gap-3 px-4 py-12 text-center">
 			<Icon aria-hidden="true" className="size-7 text-muted-foreground" />
 			<p className="text-sm font-medium text-foreground">{message}</p>
+			{description && (
+				<p className="max-w-md text-xs text-muted-foreground">{description}</p>
+			)}
 			{actions && (
 				<div className="flex flex-wrap justify-center gap-2">{actions}</div>
 			)}

@@ -1,17 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Project } from "../../../projects/domain/models/project";
 import type { Transaction } from "../../domain/models/transaction";
 import { buildTransactionsCsv } from "./transactions-csv";
 
-const project: Project = {
-	id: "pro-1",
-	number: 1,
-	name: "Proyecto Alpha",
-	kind: "Productos",
-	status: "Activo",
-	incomeGoal: 0,
-	createdAt: "2026-11-28",
-};
+const project = { id: "pro-1", name: "Proyecto Alpha" };
 
 const movement: Transaction = {
 	id: "mov-7",

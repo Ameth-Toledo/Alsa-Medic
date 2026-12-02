@@ -9,7 +9,7 @@ const ask = (question: string) =>
 describe("asistente de demostración", () => {
 	it("separa lo que me deben de lo que debo", () => {
 		expect(ask("¿Cuánto me deben?").text).toContain("$2,700.00 por cobrar en 2");
-		expect(ask("¿Cuánto debo a proveedores?").text).toContain("Debes $26,814.00");
+		expect(ask("¿Cuánto debo a proveedores?").text).toContain("Debes $20,712.67");
 	});
 
 	it("responde por folio, proyecto y proveedor con su enlace", () => {

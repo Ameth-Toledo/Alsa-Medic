@@ -5,7 +5,8 @@ import { creditIncomeCategory } from "../models/transaction-categories";
 import type { TransactionForm } from "../models/transaction-form";
 import type { CreditRequestRepository } from "../repositories/credit-request-repository";
 import type { TransactionRepository } from "../repositories/transaction-repository";
-import { getNextTransactionNumber, isCreditIncome } from "../transaction-rules";
+import { getNextTransactionNumber } from "../get-next-transaction-number";
+import { isCreditIncome } from "../is-credit-income";
 
 export class SaveTransactionUseCase {
 	constructor(

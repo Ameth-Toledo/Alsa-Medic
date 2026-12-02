@@ -1,5 +1,5 @@
-import type { Sale } from "../../../sales/domain/models/sale";
+import type { ProjectSale } from "../../domain/models/project-sale";
 
 export interface ProjectSalesTableProps {
-	sales: Sale[];
+	sales: ProjectSale[];
 }

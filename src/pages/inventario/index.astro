@@ -1,0 +1,12 @@
+---
+import InventoryView from '../../features/inventory/presentation/views/inventory-view';
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout
+	title="Inventario · Alsa Medic"
+	activeHref="/inventario"
+	headerLabel="Inventario"
+>
+	<InventoryView client:load />
+</DashboardLayout>

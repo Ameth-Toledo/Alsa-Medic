@@ -1,30 +1,31 @@
 "use client";
 
+import { useCallback } from "react";
 import { notifyDataChanged } from "../../../../shared/hooks/data-events";
 import { useLocalData } from "../../../../shared/hooks/use-local-data";
-import {
-	getSupplierLedgerUseCase,
-	getSuppliersUseCase,
-	saveSupplierUseCase,
-} from "../../di/supplier-use-cases";
+import { getSupplierDetailUseCase, saveSupplierUseCase } from "../../di/supplier-use-cases";
 import type { PaymentForm } from "../../domain/models/payment-form";
 import type { Purchase } from "../../domain/models/purchase";
 import type { PurchaseForm } from "../../domain/models/purchase-form";
 import type { Supplier } from "../../domain/models/supplier";
 import type { SupplierForm } from "../../domain/models/supplier-form";
 import type { SupplierPayment } from "../../domain/models/supplier-payment";
+import type { SupplierDetailData } from "../models/supplier-detail-data";
 import type { SupplierLedgerActions } from "../models/supplier-ledger-actions";
 
-function loadSupplierDetail() {
-	return {
-		suppliers: getSuppliersUseCase.execute(),
-		...getSupplierLedgerUseCase.execute(),
-	};
-}
-
-export function useSupplierDetail(actions: SupplierLedgerActions) {
+/** Datos del detalle de un proveedor: carga, compras, pagos y eliminación. */
+export function useSupplierDetail(
+	supplierId: string | null | undefined,
+	actions: SupplierLedgerActions,
+) {
+	const load = useCallback(
+		(): SupplierDetailData => ({
+			detail: supplierId ? getSupplierDetailUseCase.execute(supplierId) : undefined,
+		}),
+		[supplierId],
+	);
 	const { data, error, isLoading, reload, retry } = useLocalData(
-		loadSupplierDetail,
+		load,
 		"No se pudo cargar el proveedor.",
 	);
 

@@ -1,73 +1,18 @@
 "use client";
 
 import { ArrowRight, Volume2, VolumeX, X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { KalashnikovMood } from "../models/kalashnikov-mood";
 import Kalashnikov from "./kalashnikov";
 import "../styles/assistant-chat.css";
 import type { ChatPanelProps } from "../models/chat-panel-props";
-
-const suggestions = [
-	"¿Cuánto me deben?",
-	"¿Cuánto debo a proveedores?",
-	"¿Cuánto tengo en bancos?",
-	"Ingresos y egresos",
-	"Resumen de ventas",
-];
-
-/** Piensa mientras consulta y se alegra un momento al responder. */
-function useReplyMood(isThinking: boolean): KalashnikovMood {
-	const [isHappy, setIsHappy] = useState(false);
-	const wasThinking = useRef(false);
-
-	useEffect(() => {
-		const justAnswered = wasThinking.current && !isThinking;
-		wasThinking.current = isThinking;
-		if (!justAnswered) return;
-
-		setIsHappy(true);
-		const timer = window.setTimeout(() => setIsHappy(false), 1500);
-		return () => {
-			window.clearTimeout(timer);
-			setIsHappy(false);
-		};
-	}, [isThinking]);
-
-	if (isThinking) return "thinking";
-	return isHappy ? "happy" : "idle";
-}
+import { chatSuggestions } from "../models/chat-suggestions";
+import { useChatPanel } from "../viewmodels/use-chat-panel";
 
 const roundButton =
 	"grid size-9 shrink-0 place-items-center rounded-full border border-border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring";
 
-export default function ChatPanel({
-	id,
-	messages,
-	isThinking,
-	onAsk,
-	onClose,
-	soundEnabled,
-	muted,
-	onToggleMuted,
-}: ChatPanelProps) {
-	const [draft, setDraft] = useState("");
-	const inputRef = useRef<HTMLInputElement>(null);
-	const logRef = useRef<HTMLDivElement>(null);
-	const avatarMood = useReplyMood(isThinking);
-
-	useEffect(() => {
-		inputRef.current?.focus();
-	}, []);
-
-	useEffect(() => {
-		const log = logRef.current;
-		if (log) log.scrollTop = log.scrollHeight;
-	}, [messages, isThinking]);
-
-	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-		event.preventDefault();
-		if (onAsk(draft)) setDraft("");
-	};
+export default function ChatPanel(props: ChatPanelProps) {
+	const { id, messages, isThinking, onAsk, onClose, soundEnabled, muted, onToggleMuted } = props;
+	const { draft, setDraft, inputRef, logRef, avatarMood, submit } = useChatPanel(props);
 
 	return (
 		<section id={id} role="dialog" aria-labelledby={`${id}-title`} className="ai-chat">
@@ -130,7 +75,7 @@ export default function ChatPanel({
 			</div>
 
 			<div className="flex shrink-0 gap-2 overflow-x-auto px-4 pt-1 pb-2.5">
-				{suggestions.map((suggestion) => (
+				{chatSuggestions.map((suggestion) => (
 					<button
 						key={suggestion}
 						type="button"
@@ -142,7 +87,7 @@ export default function ChatPanel({
 				))}
 			</div>
 
-			<form onSubmit={handleSubmit} className="flex gap-2 border-border border-t p-3">
+			<form onSubmit={submit} className="flex gap-2 border-border border-t p-3">
 				<input
 					ref={inputRef}
 					value={draft}

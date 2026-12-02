@@ -3,7 +3,6 @@ import { formatAmount } from "../../../../core/lib/format-amount";
 import Badge from "../../../../shared/components/kit/badge";
 import { tableStyles, toneStyles } from "../../../../shared/components/kit/styles";
 import type { ProjectSalesTableProps } from "../models/project-sales-table-props";
-import { getSaleBalance } from "../../../sales/domain/sale-status-rules";
 
 export default function ProjectSalesTable({ sales }: ProjectSalesTableProps) {
 	return (
@@ -21,7 +20,7 @@ export default function ProjectSalesTable({ sales }: ProjectSalesTableProps) {
 				</thead>
 				<tbody>
 					{sales.map((sale) => {
-						const balance = getSaleBalance(sale);
+						const balance = sale.balance;
 
 						return (
 							<tr key={sale.folio} className={tableStyles.row}>

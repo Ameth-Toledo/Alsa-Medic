@@ -1,7 +1,6 @@
 "use client";
 
 import { Plus, SearchX, ShoppingCart, Truck, Wallet } from "lucide-react";
-import { useState } from "react";
 import { formatAmount } from "../../../../core/lib/format-amount";
 import {
 	EmptyState,
@@ -12,23 +11,29 @@ import SearchField from "../../../../shared/components/kit/search-field";
 import { buttonStyles } from "../../../../shared/components/kit/styles";
 import { SummaryGrid } from "../../../../shared/components/kit/summary-card";
 import ViewHeader from "../../../../shared/components/kit/view-header";
-import type { Supplier } from "../../domain/models/supplier";
-import {
-	filterSuppliers,
-	getSupplierBalance,
-	getTotalPayable,
-} from "../../domain/supplier-rules";
 import SupplierModal from "../components/supplier-modal";
 import SuppliersTable from "../components/suppliers-table";
-import { useSuppliers } from "../viewmodels/use-suppliers";
+import { useSuppliersView } from "../viewmodels/use-suppliers-view";
 
 export default function SuppliersView() {
-	const { data, error, isLoading, retry, saveSupplier } = useSuppliers();
-	const [query, setQuery] = useState("");
-	const [modal, setModal] = useState<{ supplier?: Supplier } | null>(null);
+	const {
+		summary,
+		error,
+		isLoading,
+		retry,
+		saveSupplier,
+		query,
+		rows,
+		modal,
+		search,
+		clearSearch,
+		openCreate,
+		openEdit,
+		closeModal,
+	} = useSuppliersView();
 
 	const newButton = (label: string) => (
-		<button type="button" onClick={() => setModal({})} className={buttonStyles.primary}>
+		<button type="button" onClick={openCreate} className={buttonStyles.primary}>
 			<Plus aria-hidden="true" className="size-4" />
 			{label}
 		</button>
@@ -36,19 +41,9 @@ export default function SuppliersView() {
 
 	const renderContent = () => {
 		if (isLoading) return <LoadingState label="Cargando proveedores…" />;
-		if (error || !data) {
+		if (error || !summary) {
 			return <ErrorState message={error ?? ""} onRetry={retry} />;
 		}
-
-		const { suppliers, purchases, payments } = data;
-		const filtered = filterSuppliers(suppliers, query);
-		const balances = suppliers.map((supplier) =>
-			getSupplierBalance(supplier.id, purchases, payments),
-		);
-		const totals = {
-			invested: balances.reduce((sum, item) => sum + item.invested, 0),
-			payable: getTotalPayable(balances.map((item) => item.balance)),
-		};
 
 		return (
 			<>
@@ -56,27 +51,27 @@ export default function SuppliersView() {
 					cards={[
 						{
 							label: "Proveedores",
-							value: String(suppliers.length),
+							value: String(summary.count),
 							Icon: Truck,
 						},
 						{
 							label: "Total invertido/comprado",
-							value: formatAmount(totals.invested),
+							value: formatAmount(summary.invested),
 							detail: "Acumulado",
 							Icon: ShoppingCart,
 						},
 						{
 							label: "Total por pagar",
-							value: formatAmount(totals.payable),
+							value: formatAmount(summary.payable),
 							detail: "Les debemos",
 							Icon: Wallet,
-							tone: totals.payable > 0 ? "negative" : "neutral",
+							tone: summary.payable > 0 ? "negative" : "neutral",
 						},
 					]}
 				/>
 
 				<div className="overflow-hidden rounded-xl border border-border bg-background">
-					{suppliers.length === 0 ? (
+					{summary.count === 0 ? (
 						<EmptyState
 							Icon={Truck}
 							message="Aún no hay proveedores"
@@ -87,18 +82,18 @@ export default function SuppliersView() {
 							<div className="border-b border-border p-4">
 								<SearchField
 									value={query}
-									onChange={setQuery}
+									onChange={search}
 									placeholder="Buscar proveedor…"
 								/>
 							</div>
-							{filtered.length === 0 ? (
+							{rows.length === 0 ? (
 								<EmptyState
 									Icon={SearchX}
 									message="No hay resultados con esta búsqueda"
 									actions={
 										<button
 											type="button"
-											onClick={() => setQuery("")}
+											onClick={clearSearch}
 											className={buttonStyles.secondary}
 										>
 											Limpiar búsqueda
@@ -106,12 +101,7 @@ export default function SuppliersView() {
 									}
 								/>
 							) : (
-								<SuppliersTable
-									suppliers={filtered}
-									purchases={purchases}
-									payments={payments}
-									onEdit={(supplier) => setModal({ supplier })}
-								/>
+								<SuppliersTable rows={rows} onEdit={openEdit} />
 							)}
 						</>
 					)}
@@ -131,7 +121,7 @@ export default function SuppliersView() {
 			{modal && (
 				<SupplierModal
 					supplier={modal.supplier}
-					onClose={() => setModal(null)}
+					onClose={closeModal}
 					onSave={saveSupplier}
 				/>
 			)}

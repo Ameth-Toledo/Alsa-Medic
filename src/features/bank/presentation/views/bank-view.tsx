@@ -10,7 +10,6 @@ import {
 	TriangleAlert,
 	Wallet,
 } from "lucide-react";
-import { useState } from "react";
 import { formatAmount } from "../../../../core/lib/format-amount";
 import {
 	EmptyState,
@@ -24,37 +23,31 @@ import {
 } from "../../../../shared/components/kit/styles";
 import { SummaryGrid } from "../../../../shared/components/kit/summary-card";
 import ViewHeader from "../../../../shared/components/kit/view-header";
-import { creditPaymentCategory } from "../../../transactions/domain/models/transaction-categories";
-import type { TransactionType } from "../../../transactions/domain/models/transaction-type";
-import {
-	getCreditIncome,
-	getMonthlyCashFlow,
-	getTotals,
-	sumByCategory,
-} from "../../../transactions/domain/transaction-rules";
 import CashFlowChart from "../components/cash-flow-chart";
 import RecentTransactionsTable from "../components/recent-transactions-table";
 import type { BankViewProps } from "../models/bank-view-props";
-import { getInventoryCost } from "../viewmodels/use-inventory-cost";
+import { useBankView } from "../viewmodels/use-bank-view";
 
-const RECENT_LIMIT = 10;
-
-export default function BankView({
-	transactions,
-	error,
-	isLoading,
-	onRetry,
-	renderTransactionModal,
-}: BankViewProps) {
-	const [modalType, setModalType] = useState<TransactionType | null>(null);
+export default function BankView({ renderTransactionModal }: BankViewProps) {
+	const {
+		data,
+		error,
+		isLoading,
+		retry,
+		reload,
+		chart,
+		modalType,
+		openModal,
+		closeModal,
+	} = useBankView();
 
 	const actions = (
 		<>
-			<button type="button" onClick={() => setModalType("Ingreso")} className={buttonStyles.primary}>
+			<button type="button" onClick={() => openModal("Ingreso")} className={buttonStyles.primary}>
 				<ArrowUp aria-hidden="true" className="size-4" />
 				Ingreso
 			</button>
-			<button type="button" onClick={() => setModalType("Egreso")} className={buttonStyles.secondary}>
+			<button type="button" onClick={() => openModal("Egreso")} className={buttonStyles.secondary}>
 				<ArrowDown aria-hidden="true" className="size-4" />
 				Egreso
 			</button>
@@ -63,11 +56,11 @@ export default function BankView({
 
 	const renderContent = () => {
 		if (isLoading) return <LoadingState label="Cargando Bancos…" />;
-		if (error || !transactions) {
-			return <ErrorState message={error ?? ""} onRetry={onRetry} />;
+		if (error || !data) {
+			return <ErrorState message={error ?? ""} onRetry={retry} />;
 		}
 
-		const { income, expense, balance } = getTotals(transactions);
+		const { income, expense, balance } = data.totals;
 
 		return (
 			<>
@@ -99,7 +92,7 @@ export default function BankView({
 					<p>
 						Esto es <strong>solo tu efectivo</strong>. El dinero que usaste para
 						comprar inventario ya no está aquí: se convirtió en mercancía (
-						<strong>inventario a costo: {formatAmount(getInventoryCost())}</strong>),
+						<strong>inventario a costo: {formatAmount(data.inventoryCost)}</strong>),
 						que vuelve a ser dinero al vender. Por eso Bancos puede ser bajo o $0
 						aunque el negocio tenga valor. Para ver lo que realmente vale tu
 						negocio (efectivo + por cobrar + inventario − deudas) revisa{" "}
@@ -111,12 +104,12 @@ export default function BankView({
 					cards={[
 						{ label: "Ingresos totales", value: formatAmount(income), detail: "Todo lo que entró", Icon: ArrowUp, tone: "positive" },
 						{ label: "Egresos totales", value: formatAmount(expense), detail: "Todo lo que salió", Icon: ArrowDown, tone: "negative" },
-						{ label: "Ingresos por crédito", value: formatAmount(getCreditIncome(transactions)), detail: "Financiamiento recibido", Icon: Landmark },
-						{ label: "Pagos de crédito", value: formatAmount(sumByCategory(transactions, creditPaymentCategory)), detail: "Salidas por préstamos", Icon: CreditCard },
+						{ label: "Ingresos por crédito", value: formatAmount(data.creditIncome), detail: "Financiamiento recibido", Icon: Landmark },
+						{ label: "Pagos de crédito", value: formatAmount(data.creditPayments), detail: "Salidas por préstamos", Icon: CreditCard },
 					]}
 				/>
 
-				<CashFlowChart flow={getMonthlyCashFlow(transactions, new Date())} />
+				<CashFlowChart points={chart.points} ticks={chart.ticks} />
 
 				<section className="overflow-hidden rounded-xl border border-border bg-background">
 					<div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
@@ -127,16 +120,14 @@ export default function BankView({
 							Ver todo
 						</a>
 					</div>
-					{transactions.length === 0 ? (
+					{data.recent.length === 0 ? (
 						<EmptyState
 							Icon={ArrowLeftRight}
 							message="Aún no hay movimientos"
 							actions={actions}
 						/>
 					) : (
-						<RecentTransactionsTable
-							transactions={transactions.slice(0, RECENT_LIMIT)}
-						/>
+						<RecentTransactionsTable movements={data.recent} />
 					)}
 				</section>
 			</>
@@ -151,7 +142,7 @@ export default function BankView({
 				actions={actions}
 			/>
 			{renderContent()}
-			{modalType && transactions && renderTransactionModal(modalType, () => setModalType(null))}
+			{modalType && renderTransactionModal(modalType, closeModal, reload)}
 		</div>
 	);
 }

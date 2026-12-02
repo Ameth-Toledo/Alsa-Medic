@@ -1,4 +1,4 @@
-import type { SupplierMovement } from "./supplier-movement";
+import type { SupplierMovement } from "../../domain/models/supplier-movement";
 
 export interface SupplierMovementsTableProps {
 	movements: SupplierMovement[];
