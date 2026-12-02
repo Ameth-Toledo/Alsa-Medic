@@ -22,8 +22,8 @@ export default function SalesFilters({
 	onStatusChange,
 }: SalesFiltersProps) {
 	return (
-		<div className="flex items-center gap-3 overflow-x-auto">
-			<div className="flex h-9 w-64 shrink-0 items-center gap-2 rounded-lg border border-border bg-background px-3 focus-within:ring-2 focus-within:ring-ring">
+		<div className="flex flex-wrap items-center gap-3">
+			<div className="flex h-9 w-full items-center gap-2 sm:w-64 sm:shrink-0 rounded-lg border border-border bg-background px-3 focus-within:ring-2 focus-within:ring-ring">
 				<Search
 					aria-hidden="true"
 					className="size-4 shrink-0 text-muted-foreground"
@@ -39,7 +39,7 @@ export default function SalesFilters({
 				/>
 			</div>
 
-			<div className="flex shrink-0 gap-1 rounded-lg border border-border p-1">
+			<div className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-border p-1">
 				{filters.map((item) => (
 					<button
 						key={item}

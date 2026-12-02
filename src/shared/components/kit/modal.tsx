@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type FormEvent } from "react";
+import { hasFinePointer } from "../../../core/lib/has-fine-pointer";
 import { iconButtonStyles } from "./styles";
 import type { ModalProps } from "./types/modal-props";
 
@@ -32,7 +33,8 @@ export default function Modal({
 			dialog?.querySelector<HTMLElement>("[data-autofocus]") ??
 			dialog?.querySelector<HTMLElement>("form input, form select") ??
 			dialog?.querySelector<HTMLElement>(focusableSelector);
-		firstField?.focus();
+		// En pantallas táctiles, enfocar abriría el teclado antes de que la persona toque un campo.
+		if (hasFinePointer()) firstField?.focus();
 
 		const handleKeyDown = (event: KeyboardEvent) => {
 			if (event.key === "Escape") {
@@ -70,13 +72,13 @@ export default function Modal({
 	};
 
 	return (
-		<div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-2 sm:p-4">
+		<div className="fixed inset-x-0 top-[var(--vv-top,0px)] z-[70] flex h-[var(--vv-height,100dvh)] items-center justify-center bg-black/50 p-2 sm:p-4">
 			<div
 				ref={dialogRef}
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby={titleId}
-				className={`flex max-h-[90svh] w-full flex-col overflow-hidden rounded-xl border border-border bg-background shadow-xl ${size === "sm" ? "max-w-md" : "max-w-xl"}`}
+				className={`flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-background shadow-xl ${size === "sm" ? "max-w-md" : "max-w-xl"}`}
 			>
 				<div className="flex items-start justify-between gap-4 border-b border-border p-5">
 					<div className="min-w-0">
