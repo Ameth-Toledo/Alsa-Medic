@@ -66,8 +66,8 @@ export default function BankView({ renderTransactionModal }: BankViewProps) {
 
 		return (
 			<>
-				<section className="flex flex-col gap-6 rounded-xl border border-border bg-background p-6 md:flex-row md:items-stretch md:justify-between">
-					<div className="min-w-0 flex-1">
+				<section className="flex flex-col gap-6 rounded-xl border border-border bg-background p-6 lg:flex-row lg:items-stretch lg:justify-between">
+					<div className="min-w-0 lg:w-72 lg:shrink-0">
 					<div className="flex items-center justify-between gap-2">
 						<h2 className="text-xs text-muted-foreground">
 							Disponible en efectivo / banco
