@@ -21,11 +21,8 @@ import SaleNotesPanel from "../components/sale-notes-panel";
 import SalePaymentHistory from "../components/sale-payment-history";
 import SaleStatusBadge from "../components/sale-status-badge";
 import { formatSaleLongDate } from "../format-sale-date";
-import {
-	printAccountStatement,
-	printQuotation,
-	printSaleTicket,
-} from "../lib/sale-documents";
+import { printAccountStatement, printQuotation } from "../lib/sale-documents";
+import { printSaleTicket } from "../lib/sale-ticket";
 import { useSaleDetail } from "../viewmodels/use-sale-detail";
 
 const primaryButton =
