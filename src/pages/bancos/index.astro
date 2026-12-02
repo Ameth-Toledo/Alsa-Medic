@@ -1,0 +1,12 @@
+---
+import BankScreen from '../../app/screens/bank-screen';
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout
+	title="Bancos · Alsa Medic"
+	activeHref="/bancos"
+	headerLabel="Bancos"
+>
+	<BankScreen client:load />
+</DashboardLayout>
