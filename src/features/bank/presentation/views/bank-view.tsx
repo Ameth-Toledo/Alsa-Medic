@@ -23,6 +23,7 @@ import {
 } from "../../../../shared/components/kit/styles";
 import { SummaryGrid } from "../../../../shared/components/kit/summary-card";
 import ViewHeader from "../../../../shared/components/kit/view-header";
+import BalanceTrend from "../components/balance-trend";
 import CashFlowChart from "../components/cash-flow-chart";
 import RecentTransactionsTable from "../components/recent-transactions-table";
 import type { BankViewProps } from "../models/bank-view-props";
@@ -36,6 +37,7 @@ export default function BankView({ renderTransactionModal }: BankViewProps) {
 		retry,
 		reload,
 		chart,
+		trend,
 		modalType,
 		openModal,
 		closeModal,
@@ -64,7 +66,8 @@ export default function BankView({ renderTransactionModal }: BankViewProps) {
 
 		return (
 			<>
-				<section className="rounded-xl border border-border bg-background p-6">
+				<section className="flex flex-col gap-6 rounded-xl border border-border bg-background p-6 md:flex-row md:items-stretch md:justify-between">
+					<div className="min-w-0 flex-1">
 					<div className="flex items-center justify-between gap-2">
 						<h2 className="text-xs text-muted-foreground">
 							Disponible en efectivo / banco
@@ -85,6 +88,8 @@ export default function BankView({ renderTransactionModal }: BankViewProps) {
 							Saldo negativo: los egresos superan a los ingresos.
 						</p>
 					)}
+					</div>
+					<BalanceTrend trend={data.trend} bars={trend.bars} monthLabel={trend.monthLabel} />
 				</section>
 
 				<div role="note" className="flex gap-3 rounded-xl border border-border bg-muted p-4 text-xs leading-5 text-foreground">
