@@ -2,6 +2,7 @@
 
 import { Bell, Moon, PanelLeft, Settings, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useCurrentBreadcrumb } from "@/shared/navigation/presentation/breadcrumb-store";
 import { navigationSections } from "@/shared/navigation/domain/models/navigation-section";
 import { getNavigationItemsForReact } from "@/shared/navigation/presentation/viewmodels/use-navigation-react";
 import NotificationsPanel from "@/shared/notifications/presentation/components/notifications-panel";
@@ -40,6 +41,7 @@ export default function DashboardShell({
 }: DashboardShellProps) {
 	const [theme, setTheme] = useState<"dark" | "light">("dark");
 	const [notificationsOpen, setNotificationsOpen] = useState(false);
+	const breadcrumb = useCurrentBreadcrumb();
 	const activeLabel =
 		headerLabel ??
 		navigation.find((item) => item.href === activeHref)?.label ??
@@ -148,7 +150,27 @@ export default function DashboardShell({
 						<PanelLeft aria-hidden="true" className="size-4" />
 					</AnimatedSidebarTrigger>
 					<div className="h-5 w-px bg-border" />
-					<p className="text-sm font-medium text-foreground">{activeLabel}</p>
+					{breadcrumb ? (
+						<nav
+							aria-label="Ruta"
+							className="flex min-w-0 items-center gap-2 text-sm font-medium"
+						>
+							<a
+								href={breadcrumb.parentHref}
+								className="shrink-0 text-muted-foreground hover:text-foreground"
+							>
+								{breadcrumb.parentLabel}
+							</a>
+							<span aria-hidden="true" className="text-muted-foreground">
+								/
+							</span>
+							<span aria-current="page" className="truncate text-foreground">
+								{breadcrumb.current}
+							</span>
+						</nav>
+					) : (
+						<p className="text-sm font-medium text-foreground">{activeLabel}</p>
+					)}
 					<div className="ml-auto flex items-center gap-1">
 						<button
 							type="button"

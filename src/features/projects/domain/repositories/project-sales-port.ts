@@ -4,4 +4,6 @@ import type { ProjectSale } from "../models/project-sale";
 export interface ProjectSalesPort {
 	getSales(): ProjectSale[];
 	renameProjectSales(currentName: string, nextName: string): void;
+	/** Las ventas se conservan, ya sin proyecto. */
+	clearProjectSales(projectName: string): void;
 }

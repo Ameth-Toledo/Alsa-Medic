@@ -31,10 +31,12 @@ describe("guardar proyecto", () => {
 		const projects: ProjectRepository = {
 			getProjects: () => [current],
 			saveProject: () => {},
+			deleteProject: () => {},
 		};
 		new SaveProjectUseCase(projects, {
 			getSales: () => [],
 			renameProjectSales: (from, to) => renames.push([from, to]),
+			clearProjectSales: () => {},
 		}).execute({ ...form, name }, current);
 
 		return renames;

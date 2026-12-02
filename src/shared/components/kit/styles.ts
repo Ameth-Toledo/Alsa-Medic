@@ -26,6 +26,11 @@ export const tableStyles = {
 	headRow: "border-b border-border",
 	th: "whitespace-nowrap px-3 py-2.5 font-medium",
 	row: "border-b border-border last:border-0",
+	/** Fila completa navegable: el enlace principal se estira sobre ella. */
+	clickableRow:
+		"relative transform-gpu border-b border-border transition-colors last:border-0 hover:bg-muted",
+	stretchedLink:
+		"rounded font-semibold text-foreground outline-none after:absolute after:inset-0 focus-visible:ring-2 focus-visible:ring-ring",
 	td: "whitespace-nowrap px-3 py-2.5 align-middle",
 	amount: "text-right tabular-nums",
 };
