@@ -5,5 +5,4 @@ import type { ProjectFigures } from "../../domain/models/project-figures";
 export interface ProjectRow extends ProjectFigures {
 	project: Project;
 	code: string;
-	initials: string;
 }

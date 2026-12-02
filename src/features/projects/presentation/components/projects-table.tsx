@@ -1,5 +1,6 @@
 import { Pencil } from "lucide-react";
 import { formatAmount } from "../../../../core/lib/format-amount";
+import BlobatarAvatar from "../../../../shared/components/kit/blobatar-avatar";
 import {
 	iconButtonStyles,
 	tableStyles,
@@ -32,12 +33,7 @@ export default function ProjectsTable({ rows, onEdit }: ProjectsTableProps) {
 							<tr key={project.id} className={tableStyles.clickableRow}>
 								<td className={tableStyles.td}>
 									<div className="flex items-center gap-3">
-										<span
-											aria-hidden="true"
-											className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-muted text-[11px] font-semibold text-foreground"
-										>
-											{row.initials}
-										</span>
+										<BlobatarAvatar name={project.name} size={32} />
 										<span>
 											<a
 												href={getProjectHref(project.id)}

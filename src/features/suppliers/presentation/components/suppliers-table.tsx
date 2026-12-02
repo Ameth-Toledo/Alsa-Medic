@@ -1,5 +1,6 @@
 import { Pencil } from "lucide-react";
 import { formatAmount } from "../../../../core/lib/format-amount";
+import BlobatarAvatar from "../../../../shared/components/kit/blobatar-avatar";
 import {
 	iconButtonStyles,
 	tableStyles,
@@ -7,15 +8,6 @@ import {
 } from "../../../../shared/components/kit/styles";
 import { getSupplierHref } from "../supplier-links";
 import type { SuppliersTableProps } from "../models/suppliers-table-props";
-
-const avatarColors = [
-	"42,120,214",
-	"5,150,105",
-	"14,116,144",
-	"217,119,6",
-	"100,116,139",
-	"8,145,178",
-];
 
 export default function SuppliersTable({ rows, onEdit }: SuppliersTableProps) {
 	return (
@@ -34,22 +26,12 @@ export default function SuppliersTable({ rows, onEdit }: SuppliersTableProps) {
 				<tbody>
 					{rows.map((row) => {
 						const { supplier } = row;
-						const color = avatarColors[(supplier.number - 1) % avatarColors.length];
 
 						return (
 							<tr key={supplier.id} className={tableStyles.clickableRow}>
 								<td className={tableStyles.td}>
 									<div className="flex items-center gap-3">
-										<span
-											aria-hidden="true"
-											className="grid size-8 shrink-0 place-items-center rounded-full border text-[11px] font-semibold text-foreground"
-											style={{
-												backgroundColor: `rgba(${color}, 0.18)`,
-												borderColor: `rgba(${color}, 0.55)`,
-											}}
-										>
-											{row.initials}
-										</span>
+										<BlobatarAvatar name={supplier.name} size={32} />
 										<span>
 											<a
 												href={getSupplierHref(supplier.id)}
