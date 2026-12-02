@@ -1,19 +1,22 @@
 import { formatAmount } from "@/core/lib/format-amount";
 import { Eye } from "lucide-react";
-import type { Sale } from "../../domain/models/sale";
 import { getSaleBalance, getSaleStatus } from "../../domain/sale-status-rules";
 import { formatSaleDate } from "../format-sale-date";
 import { tableStyles } from "@/shared/components/kit/styles";
+import type { SalesTableProps } from "../models/sales-table-props";
 import SaleStatusBadge from "./sale-status-badge";
 
 function getSaleHref(folio: string) {
 	return `/ventas/detalle?folio=${encodeURIComponent(folio)}`;
 }
 
-export default function SalesTable({ sales }: { sales: Sale[] }) {
+const actionButton =
+	"relative z-10 inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+export default function SalesTable({ sales }: SalesTableProps) {
 	return (
 		<div className="overflow-x-auto">
-			<table className="w-full min-w-[1100px] text-left text-xs">
+			<table className="w-full min-w-[960px] text-left text-xs">
 				<thead className="text-muted-foreground">
 					<tr className="border-b border-border">
 						<th className="py-2 pr-4 font-medium">Folio</th>
@@ -85,7 +88,7 @@ export default function SalesTable({ sales }: { sales: Sale[] }) {
 										href={getSaleHref(sale.folio)}
 										aria-label={`Ver detalle de ${sale.folio}`}
 										title="Ver detalle"
-										className="relative z-10 inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+										className={actionButton}
 									>
 										<Eye aria-hidden="true" className="size-4" />
 									</a>
