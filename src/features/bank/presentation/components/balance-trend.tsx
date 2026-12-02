@@ -10,7 +10,7 @@ export default function BalanceTrend({ trend, bars, monthLabel }: BalanceTrendPr
 	const improved = netChange !== null && netChange >= 0;
 
 	return (
-		<div className="flex min-w-0 flex-col gap-3 border-border md:w-96 md:shrink-0 md:border-l md:pl-6">
+		<div className="flex min-w-0 flex-col gap-3 border-border lg:flex-1 lg:border-l lg:pl-8">
 			<div className="flex items-center justify-between gap-2">
 				<h3 className="text-xs text-muted-foreground">
 					Este mes ({monthLabel})
@@ -37,7 +37,7 @@ export default function BalanceTrend({ trend, bars, monthLabel }: BalanceTrendPr
 			<div
 				role="img"
 				aria-label="Flujo neto de los últimos meses"
-				className="flex h-20 flex-1 items-end gap-2 md:h-auto md:min-h-20"
+				className="flex h-24 items-end gap-3 lg:h-auto lg:min-h-28 lg:flex-1"
 			>
 				{bars.map((bar, index) => (
 					<span
