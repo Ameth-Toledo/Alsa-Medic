@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Loader2, LockKeyhole, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Loader2, LockKeyhole, LogIn, ShieldCheck } from "lucide-react";
 import PasswordField from "../components/password-field";
 import {
 	authErrorClass,
@@ -155,7 +155,11 @@ export default function LoginView() {
 								disabled={login.isBusy || login.lockSeconds > 0}
 								className={authPrimaryButton}
 							>
-								{login.isBusy && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
+								{login.isBusy ? (
+									<Loader2 aria-hidden="true" className="size-4 animate-spin" />
+								) : (
+									login.lockSeconds === 0 && <LogIn aria-hidden="true" className="size-4" />
+								)}
 								{login.lockSeconds > 0 ? `Espera ${login.lockSeconds} s` : "Entrar"}
 							</button>
 						</form>
