@@ -24,6 +24,7 @@ describe("resumen de Bancos", () => {
 
 		expect(overview).toMatchObject({ creditIncome: 500, creditPayments: 100 });
 		expect(overview.totals.balance).toBe(410);
+		expect(overview.trend).toMatchObject({ income: 510, expense: 100, net: 410, netChange: 410 });
 		expect(overview.recent.map((item) => item.number)).toEqual([12, 11, 10, 9, 8, 7, 6, 5, 4, 3]);
 	});
 });
