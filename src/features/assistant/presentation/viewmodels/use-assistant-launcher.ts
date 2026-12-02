@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { subscribeToOpenAssistant } from "../assistant-events";
 import type { AskAssistant } from "../models/ask-assistant";
 import { useAssistantChat } from "./use-assistant-chat";
 import { useMeow } from "./use-meow";
@@ -17,8 +16,6 @@ export function useAssistantLauncher(askAssistant: AskAssistant) {
 		setIsOpen(false);
 		buttonRef.current?.focus();
 	}, []);
-
-	useEffect(() => subscribeToOpenAssistant(() => setIsOpen(true)), []);
 
 	useEffect(() => {
 		const handleKeyDown = (event: KeyboardEvent) => {

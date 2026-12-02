@@ -2,6 +2,7 @@
 
 import { Bell, Moon, PanelLeft, Settings, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTodayLabel } from "@/shared/hooks/use-today-label";
 import { useCurrentBreadcrumb } from "@/shared/navigation/presentation/breadcrumb-store";
 import { navigationSections } from "@/shared/navigation/domain/models/navigation-section";
 import { getNavigationItemsForReact } from "@/shared/navigation/presentation/viewmodels/use-navigation-react";
@@ -43,6 +44,7 @@ export default function DashboardShell({
 	const [theme, setTheme] = useState<"dark" | "light">("dark");
 	const [notificationsOpen, setNotificationsOpen] = useState(false);
 	const breadcrumb = useCurrentBreadcrumb();
+	const todayLabel = useTodayLabel();
 	const activeLabel =
 		headerLabel ??
 		navigation.find((item) => item.href === activeHref)?.label ??
@@ -146,7 +148,7 @@ export default function DashboardShell({
 			</AnimatedSidebar>
 
 			<AnimatedSidebarInset>
-				<header className="aether-header flex h-14 shrink-0 items-center gap-3 px-4">
+				<header aria-label={activeLabel} className="aether-header flex h-14 shrink-0 items-center gap-3 px-4">
 					<AnimatedSidebarTrigger className="text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
 						<PanelLeft aria-hidden="true" className="size-4" />
 					</AnimatedSidebarTrigger>
@@ -170,7 +172,10 @@ export default function DashboardShell({
 							</span>
 						</nav>
 					) : (
-						<p className="text-sm font-medium text-foreground">{activeLabel}</p>
+						// El título de la página ya va en la vista; aquí solo la fecha.
+						<p className="min-h-5 text-sm font-medium text-muted-foreground">
+							{todayLabel}
+						</p>
 					)}
 					<div className="ml-auto flex items-center gap-1">
 						<button

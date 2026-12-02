@@ -5,10 +5,8 @@ import {
 	Folder,
 	Landmark,
 	Plus,
-	Search,
 	Truck,
 } from "lucide-react";
-import { openAssistant } from "../assistant-events";
 
 const shortcuts = [
 	{ href: "/proyectos", label: "Proyectos", Icon: Folder },
@@ -20,17 +18,6 @@ const shortcuts = [
 export default function CommandDock() {
 	return (
 		<div className="flex flex-wrap items-center gap-2 rounded-xl border border-border p-2.5">
-			<button
-				type="button"
-				onClick={openAssistant}
-				className="flex h-10 min-w-0 flex-[1_1_14rem] items-center gap-3 rounded-lg border border-border px-4 text-left text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-			>
-				<Search aria-hidden="true" className="size-4 shrink-0" />
-				<span className="truncate">Pregunta a la IA sobre tus datos…</span>
-				<kbd className="ml-auto hidden rounded-md border border-border px-2 py-0.5 font-mono text-[10px] sm:block">
-					⌘ K
-				</kbd>
-			</button>
 			{shortcuts.map(({ href, label, Icon }) => (
 				<a
 					key={href}
