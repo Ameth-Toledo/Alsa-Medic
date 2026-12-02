@@ -18,6 +18,8 @@ export const toneStyles = {
 	muted: "text-muted-foreground",
 	positive: "text-emerald-600 dark:text-emerald-400",
 	negative: "text-red-600 dark:text-red-400",
+	/** Egresos. */
+	expense: "text-[#EB6834]",
 };
 
 export const tableStyles = {

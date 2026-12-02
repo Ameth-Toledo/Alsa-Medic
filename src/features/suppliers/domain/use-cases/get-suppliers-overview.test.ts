@@ -11,6 +11,7 @@ describe("resumen de proveedores", () => {
 					{ id: "prv-1", number: 1, name: "Alfa" },
 				],
 				saveSupplier: () => {},
+				deleteSupplier: () => {},
 			},
 			{
 				getPurchases: () => [
@@ -20,6 +21,10 @@ describe("resumen de proveedores", () => {
 				getPayments: () => [
 					{ id: "p-1", supplierId: "prv-2", date: "2026-11-28", amount: 80, method: "Efectivo" },
 				],
+				savePurchase: () => {},
+				savePayment: () => {},
+				deletePurchase: () => {},
+				deletePayment: () => {},
 			},
 		).execute();
 

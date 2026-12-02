@@ -1,0 +1,12 @@
+---
+import SupplierDetailScreen from '../../../app/screens/supplier-detail-screen';
+import DashboardLayout from '../../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout
+	title="Detalle de proveedor · Alsa Medic"
+	activeHref="/proveedores"
+	headerLabel="Proveedores"
+>
+	<SupplierDetailScreen client:load />
+</DashboardLayout>
