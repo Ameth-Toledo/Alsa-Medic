@@ -1,7 +1,5 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { toIsoDate } from "../../../../core/lib/format-date";
 import { formatAmount } from "../../../../core/lib/format-amount";
 import {
 	SelectField,
@@ -9,57 +7,20 @@ import {
 } from "../../../../shared/components/kit/form-field";
 import Modal from "../../../../shared/components/kit/modal";
 import { buttonStyles } from "../../../../shared/components/kit/styles";
-import type { PaymentForm } from "../../domain/models/payment-form";
 import { paymentMethods, type PaymentMethod } from "../../domain/models/payment-method";
-import { validatePayment } from "../../domain/supplier-rules";
 import type { PaymentModalProps } from "../models/payment-modal-props";
+import { usePaymentForm } from "../viewmodels/use-payment-form";
 
-export default function PaymentModal({
-	supplier,
-	balance,
-	onClose,
-	onSave,
-}: PaymentModalProps) {
-	const [form, setForm] = useState<PaymentForm>(() => ({
-		date: toIsoDate(new Date()),
-		amount: String(balance),
-		method: "Transferencia",
-		reference: "",
-	}));
-	const [errors, setErrors] = useState<ReturnType<typeof validatePayment>>({});
-	const [saveError, setSaveError] = useState("");
-	const [isSaving, setIsSaving] = useState(false);
-	const savingRef = useRef(false);
-
-	const update = (patch: Partial<PaymentForm>) => {
-		setForm((current) => ({ ...current, ...patch }));
-	};
-
-	const handleSubmit = () => {
-		if (savingRef.current) return;
-
-		const nextErrors = validatePayment(form, balance);
-		setErrors(nextErrors);
-		if (Object.keys(nextErrors).length > 0) return;
-
-		savingRef.current = true;
-		setIsSaving(true);
-		try {
-			onSave(form);
-			onClose();
-		} catch {
-			setSaveError("No se pudo registrar el pago. Inténtalo de nuevo.");
-			savingRef.current = false;
-			setIsSaving(false);
-		}
-	};
+export default function PaymentModal(props: PaymentModalProps) {
+	const { supplier, balance, onClose } = props;
+	const { form, errors, saveError, isSaving, update, submit } = usePaymentForm(props);
 
 	return (
 		<Modal
 			title="Pago"
 			subtitle={supplier.name}
 			onClose={onClose}
-			onSubmit={handleSubmit}
+			onSubmit={submit}
 			footer={
 				<>
 					<button type="button" onClick={onClose} className={buttonStyles.secondary}>

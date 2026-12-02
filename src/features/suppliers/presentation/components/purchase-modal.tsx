@@ -1,7 +1,5 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { toIsoDate } from "../../../../core/lib/format-date";
 import { formatAmount } from "../../../../core/lib/format-amount";
 import {
 	SelectField,
@@ -12,92 +10,35 @@ import {
 	buttonStyles,
 	linkStyles,
 } from "../../../../shared/components/kit/styles";
-import type { PurchaseForm } from "../../domain/models/purchase-form";
-import type { PurchaseItemForm } from "../../domain/models/purchase-item-form";
 import { paymentMethods, type PaymentMethod } from "../../domain/models/payment-method";
-import {
-	getPurchaseFormTotals,
-	validatePurchase,
-} from "../../domain/supplier-rules";
 import type { PurchaseModalProps } from "../models/purchase-modal-props";
-
-function emptyItem(key: number): PurchaseItemForm {
-	return { key, productId: "", concept: "", quantity: "1", unitCost: "" };
-}
+import { usePurchaseForm } from "../viewmodels/use-purchase-form";
 
 const sectionStyles =
 	"flex items-center justify-between gap-3 border-t border-border pt-3 text-xs font-semibold text-foreground sm:col-span-2";
 
-export default function PurchaseModal({
-	supplier,
-	products,
-	onClose,
-	onSave,
-}: PurchaseModalProps) {
-	const [form, setForm] = useState<PurchaseForm>(() => ({
-		date: toIsoDate(new Date()),
-		items: [emptyItem(1)],
-		shipping: "0",
-		includesTax: true,
-		payNow: false,
-		method: "Transferencia",
-		reference: "",
-	}));
-	const [errors, setErrors] = useState<Record<string, string>>({});
-	const [saveError, setSaveError] = useState("");
-	const [isSaving, setIsSaving] = useState(false);
-	const savingRef = useRef(false);
-	const nextKey = useRef(2);
-	const totals = getPurchaseFormTotals(form);
-
-	const update = (patch: Partial<PurchaseForm>) => {
-		setForm((current) => ({ ...current, ...patch }));
-	};
-
-	const updateItem = (key: number, patch: Partial<PurchaseItemForm>) => {
-		setForm((current) => ({
-			...current,
-			items: current.items.map((item) =>
-				item.key === key ? { ...item, ...patch } : item,
-			),
-		}));
-	};
-
-	const selectProduct = (key: number, productId: string) => {
-		const product = products.find((item) => item.id === productId);
-		updateItem(
-			key,
-			product
-				? { productId, concept: product.name, unitCost: String(product.unitCost) }
-				: { productId: "" },
-		);
-	};
-
-	const handleSubmit = () => {
-		if (savingRef.current) return;
-
-		const nextErrors = validatePurchase(form);
-		setErrors(nextErrors);
-		if (Object.keys(nextErrors).length > 0) return;
-
-		savingRef.current = true;
-		setIsSaving(true);
-		try {
-			onSave(form);
-			onClose();
-		} catch {
-			setSaveError("No se pudo guardar la compra. Inténtalo de nuevo.");
-			savingRef.current = false;
-			setIsSaving(false);
-		}
-	};
+export default function PurchaseModal(props: PurchaseModalProps) {
+	const { supplier, products, onClose } = props;
+	const {
+		form,
+		errors,
+		saveError,
+		isSaving,
+		totals,
+		update,
+		updateItem,
+		selectProduct,
+		addItem,
+		removeItem,
+		submit,
+	} = usePurchaseForm(props);
 
 	return (
 		<Modal
 			title="Compra/Inversión"
 			subtitle={supplier.name}
 			onClose={onClose}
-			onSubmit={handleSubmit}
+			onSubmit={submit}
 			footer={
 				<>
 					<button type="button" onClick={onClose} className={buttonStyles.secondary}>
@@ -126,11 +67,7 @@ export default function PurchaseModal({
 						{form.items.length > 1 && (
 							<button
 								type="button"
-								onClick={() =>
-									update({
-										items: form.items.filter((other) => other.key !== item.key),
-									})
-								}
+								onClick={() => removeItem(item.key)}
 								className={linkStyles}
 							>
 								Quitar
@@ -175,9 +112,7 @@ export default function PurchaseModal({
 			<div className="sm:col-span-2">
 				<button
 					type="button"
-					onClick={() =>
-						update({ items: [...form.items, emptyItem(nextKey.current++)] })
-					}
+					onClick={addItem}
 					className={linkStyles}
 				>
 					+ Agregar artículo

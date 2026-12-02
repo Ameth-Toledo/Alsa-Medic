@@ -7,4 +7,5 @@ export interface SummaryCardProps {
 	detail?: string;
 	Icon: LucideIcon;
 	tone?: Tone;
+	emphasis?: boolean;
 }

@@ -1,32 +1,28 @@
 "use client";
 
+import { useCallback } from "react";
 import { getSaleFormOptionsUseCase } from "../../../sales/di/sale-form-options-use-cases";
-import { getSalesUseCase } from "../../../sales/di/sale-use-cases";
-import { getTransactionsUseCase } from "../../../transactions/di/transaction-use-cases";
-import { linkProjectsByName } from "../../../transactions/domain/link-projects-by-name";
 import { useLocalData } from "../../../../shared/hooks/use-local-data";
 import {
 	deleteProjectUseCase,
-	getProjectsUseCase,
+	getProjectDetailUseCase,
 	saveProjectUseCase,
 } from "../../di/project-use-cases";
 import type { Project } from "../../domain/models/project";
 import type { ProjectForm } from "../../domain/models/project-form";
+import type { ProjectDetailData } from "../models/project-detail-data";
 
-function loadProjectDetail() {
-	const projects = getProjectsUseCase.execute();
+/** Datos del detalle de un proyecto: carga, edición y eliminación. */
+export function useProjectDetail(projectId: string | null | undefined) {
+	const load = useCallback((): ProjectDetailData => {
+		return {
+			detail: projectId ? getProjectDetailUseCase.execute(projectId) : undefined,
+			clients: getSaleFormOptionsUseCase.execute().clients.map((client) => client.name),
+		};
+	}, [projectId]);
 
-	return {
-		projects,
-		sales: getSalesUseCase.execute(),
-		transactions: linkProjectsByName(getTransactionsUseCase.execute(), projects),
-		clients: getSaleFormOptionsUseCase.execute().clients.map((client) => client.name),
-	};
-}
-
-export function useProjectDetail() {
 	const { data, error, isLoading, reload, retry } = useLocalData(
-		loadProjectDetail,
+		load,
 		"No se pudo cargar el proyecto.",
 	);
 

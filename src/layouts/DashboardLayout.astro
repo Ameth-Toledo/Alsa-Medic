@@ -4,12 +4,8 @@ import { Font } from 'astro:assets';
 import AppShell from '../app/app-shell';
 import RouterOutlet from '../shared/components/RouterOutlet.astro';
 import '../shared/styles/global.css';
-
-interface Props {
-	title?: string;
-	activeHref?: string;
-	headerLabel?: string;
-}
+// Astro tipa `Astro.props` con el nombre `Props`.
+import type { DashboardLayoutProps as Props } from './dashboard-layout-props';
 
 const {
 	title = 'Alsa Medic',

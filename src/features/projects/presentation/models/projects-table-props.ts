@@ -1,8 +1,7 @@
-import type { Sale } from "../../../sales/domain/models/sale";
 import type { Project } from "../../domain/models/project";
+import type { ProjectRow } from "./project-row";
 
 export interface ProjectsTableProps {
-	projects: Project[];
-	sales: Sale[];
+	rows: ProjectRow[];
 	onEdit: (project: Project) => void;
 }

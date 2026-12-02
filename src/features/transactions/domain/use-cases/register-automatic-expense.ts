@@ -2,7 +2,7 @@ import { roundMoney } from "../../../../core/lib/round-money";
 import type { AutomaticExpense } from "../models/automatic-expense";
 import type { Transaction } from "../models/transaction";
 import type { TransactionRepository } from "../repositories/transaction-repository";
-import { getNextTransactionNumber } from "../transaction-rules";
+import { getNextTransactionNumber } from "../get-next-transaction-number";
 
 /** Egreso que genera otro módulo: se registra bloqueado para edición manual. */
 export class RegisterAutomaticExpenseUseCase {

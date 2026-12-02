@@ -4,7 +4,8 @@ import type { PaymentForm } from "../models/payment-form";
 import type { Supplier } from "../models/supplier";
 import type { SupplierExpenseGateway } from "../repositories/supplier-expense-gateway";
 import type { SupplierLedgerRepository } from "../repositories/supplier-ledger-repository";
-import { getSupplierBalance, validatePayment } from "../supplier-rules";
+import { getSupplierBalance } from "../get-supplier-balance";
+import { validatePayment } from "../validate-payment";
 
 export class RegisterPaymentUseCase {
 	constructor(

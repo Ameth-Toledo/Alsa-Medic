@@ -1,6 +1,7 @@
 import type { Purchase } from "./models/purchase";
 import type { SupplierPayment } from "./models/supplier-payment";
-import { getPurchaseTotal, getSupplierBalance } from "./supplier-rules";
+import { getPurchaseTotal } from "./get-purchase-total";
+import { getSupplierBalance } from "./get-supplier-balance";
 
 /** Una compra no se elimina si lo pagado quedaría por encima de lo comprado. */
 export function canDeletePurchase(

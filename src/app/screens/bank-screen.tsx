@@ -4,21 +4,21 @@ import BankView from "../../features/bank/presentation/views/bank-view";
 import TransactionModal from "../../features/transactions/presentation/components/transaction-modal";
 import { useTransactions } from "../../features/transactions/presentation/viewmodels/use-transactions";
 
+/** Compone Bancos con el formulario de Movimientos. */
 export default function BankScreen() {
-	const { data, error, isLoading, retry, saveTransaction } = useTransactions();
+	const { projects, saveTransaction } = useTransactions();
 
 	return (
 		<BankView
-			transactions={data?.transactions ?? null}
-			error={error}
-			isLoading={isLoading}
-			onRetry={retry}
-			renderTransactionModal={(type, onClose) => (
+			renderTransactionModal={(type, onClose, onSaved) => (
 				<TransactionModal
 					initialType={type}
-					projects={data?.projects ?? []}
+					projects={projects}
 					onClose={onClose}
-					onSave={saveTransaction}
+					onSave={(form) => {
+						saveTransaction(form);
+						onSaved();
+					}}
 				/>
 			)}
 		/>

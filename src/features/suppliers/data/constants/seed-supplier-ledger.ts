@@ -3,11 +3,57 @@ import type { SupplierPayment } from "../../domain/models/supplier-payment";
 
 /** Datos ficticios. */
 export const seedPurchases: Purchase[] = [
-	{ id: "com-1", supplierId: "prv-2", date: "2026-06-05", concept: "Jeringa 5 ml (40 cajas) y gasa estéril (60 paq.)", subtotal: 12900, shipping: 350, tax: 2064 },
-	{ id: "com-2", supplierId: "prv-3", date: "2026-07-18", concept: "Guantes y material de curación", subtotal: 9250, shipping: 0, tax: 1480 },
-	{ id: "com-3", supplierId: "prv-4", date: "2026-08-27", concept: "Baumanómetros digitales y accesorios", subtotal: 24500, shipping: 900, tax: 3920 },
-	{ id: "com-4", supplierId: "prv-2", date: "2026-10-02", concept: "Cubrebocas y batas desechables", subtotal: 7600, shipping: 250, tax: 1216 },
-	{ id: "com-5", supplierId: "prv-1", date: "2026-11-12", concept: "Surtido de consumibles", subtotal: 13800, shipping: 420, tax: 2208 },
+	{
+		id: "com-1",
+		supplierId: "prv-2",
+		date: "2026-06-05",
+		concept: "Jeringa 5 ml (40 cajas) y gasa estéril (60 paq.)",
+		subtotal: 12900,
+		shipping: 350,
+		tax: 2064,
+		ivaWithheld: 1376,
+		isrWithheld: 161.25,
+	},
+	{
+		id: "com-2",
+		supplierId: "prv-3",
+		date: "2026-07-18",
+		concept: "Guantes y material de curación",
+		subtotal: 9250,
+		shipping: 0,
+		tax: 1480,
+	},
+	{
+		id: "com-3",
+		supplierId: "prv-4",
+		date: "2026-08-27",
+		concept: "Baumanómetros digitales y accesorios",
+		subtotal: 24500,
+		shipping: 900,
+		tax: 3920,
+		ivaWithheld: 2613.33,
+		isrWithheld: 306.25,
+	},
+	{
+		id: "com-4",
+		supplierId: "prv-2",
+		date: "2026-10-02",
+		concept: "Cubrebocas y batas desechables",
+		subtotal: 7600,
+		shipping: 250,
+		tax: 1216,
+	},
+	{
+		id: "com-5",
+		supplierId: "prv-1",
+		date: "2026-11-12",
+		concept: "Surtido de consumibles",
+		subtotal: 13800,
+		shipping: 420,
+		tax: 2208,
+		ivaWithheld: 1472,
+		isrWithheld: 172.5,
+	},
 ];
 
 export const seedSupplierPayments: SupplierPayment[] = [

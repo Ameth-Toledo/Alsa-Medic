@@ -1,4 +1,4 @@
-import type { SupplierMovement } from "./supplier-movement";
+import type { SupplierMovement } from "../../domain/models/supplier-movement";
 
 export type SupplierDetailModalState =
 	| { kind: "edit" | "delete" | "purchase" | "payment" }

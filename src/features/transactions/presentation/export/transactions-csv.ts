@@ -1,6 +1,6 @@
-import type { Project } from "../../../projects/domain/models/project";
 import type { Transaction } from "../../domain/models/transaction";
-import { getTransactionCode } from "../../domain/transaction-rules";
+import { getTransactionCode } from "../../domain/get-transaction-code";
+import type { TransactionProjectOption } from "../models/transaction-project-option";
 
 function escapeCsvText(value: string) {
 	// Evita que una hoja de cálculo ejecute el texto como fórmula.
@@ -11,7 +11,7 @@ function escapeCsvText(value: string) {
 /** CSV en UTF-8 con BOM para que Excel respete acentos y la ñ. */
 export function buildTransactionsCsv(
 	transactions: Transaction[],
-	projects: Project[],
+	projects: TransactionProjectOption[],
 ) {
 	const header = "fecha,folio,tipo,concepto,categoría,proyecto,monto";
 	const rows = transactions.map((item) =>

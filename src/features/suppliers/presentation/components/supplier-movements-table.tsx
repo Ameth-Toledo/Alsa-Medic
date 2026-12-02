@@ -8,7 +8,7 @@ import {
 	toneStyles,
 } from "../../../../shared/components/kit/styles";
 import type { SupplierMovementsTableProps } from "../models/supplier-movements-table-props";
-import { getPurchaseTotal } from "../../domain/supplier-rules";
+import { getPurchaseTotal } from "../../domain/get-purchase-total";
 
 export default function SupplierMovementsTable({
 	movements,
