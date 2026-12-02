@@ -114,7 +114,11 @@ body::before {
   }
 }
 
+/* Fija en la parte alta: la página es la que se desplaza, no el contenido. */
 .aether-header {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 30;
   margin: 0.75rem 0.75rem 0;
   border: 1px solid var(--border);
   border-radius: 999px;
