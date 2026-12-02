@@ -6,4 +6,5 @@ export const badgeTones = {
 	amber: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
 	orange: "bg-[#EB6834]/15 text-[#b4491c] dark:text-[#f08a5d]",
 	violet: "bg-violet-500/10 text-foreground",
+	cyan: "bg-cyan-500/10 text-cyan-800 dark:text-cyan-300",
 };

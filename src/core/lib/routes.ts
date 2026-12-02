@@ -1,0 +1,8 @@
+/** El sitio es estático: el registro viaja como parámetro (igual que Ventas). */
+export function getProjectHref(id: string) {
+	return `/proyectos/detalle?id=${encodeURIComponent(id)}`;
+}
+
+export function getSupplierHref(id: string) {
+	return `/proveedores/detalle?id=${encodeURIComponent(id)}`;
+}

@@ -13,7 +13,7 @@ const statusTones: Record<ProjectStatus, BadgeTone> = {
 
 export function ProjectKindBadge({ kind }: ProjectKindBadgeProps) {
 	return (
-		<Badge tone={kind === "Productos" ? "blue" : "violet"}>
+		<Badge tone={kind === "Productos" ? "blue" : "cyan"}>
 			{kind === "Productos" ? "Producto" : "Servicio"}
 		</Badge>
 	);

@@ -33,6 +33,7 @@ import {
 	SPRING_PRESS,
 } from "./ease";
 import { cn } from "@/core/lib/utils";
+import { useHoverIntent } from "@/shared/hooks/use-hover-intent";
 
 type SidebarState = "expanded" | "collapsed";
 type SidebarSide = "left" | "right";
@@ -469,6 +470,8 @@ export interface AnimatedSidebarProps extends Omit<
 	collapsible?: SidebarCollapsible;
 	ariaLabel?: string;
 	panelClassName?: string;
+	/** Con el menú contraído, se abre al acercar el cursor y se cierra al alejarlo. */
+	hoverExpand?: boolean;
 }
 
 export const AnimatedSidebar = forwardRef<HTMLElement, AnimatedSidebarProps>(
@@ -481,17 +484,23 @@ export const AnimatedSidebar = forwardRef<HTMLElement, AnimatedSidebarProps>(
 			children,
 			className,
 			panelClassName,
+			hoverExpand = false,
 			style,
 			...props
 		},
 		forwardedRef,
 	) {
 		const context = useAnimatedSidebar();
-		const collapsed = collapsible !== "none" && !context.open;
-		const offcanvas = collapsed && collapsible === "offcanvas";
+		const isCollapsed = collapsible !== "none" && !context.open;
+		const { hovering, hoverProps } = useHoverIntent(
+			hoverExpand && isCollapsed && collapsible === "icon" && !context.isMobile,
+		);
+		// Al pasar el cursor el menú se ve abierto, pero no empuja el contenido.
+		const collapsed = isCollapsed && !hovering;
+		const offcanvas = isCollapsed && collapsible === "offcanvas";
 		const width = offcanvas
 			? "0px"
-			: collapsed
+			: isCollapsed
 				? "var(--sidebar-width-icon)"
 				: "var(--sidebar-width)";
 
@@ -506,6 +515,7 @@ export const AnimatedSidebar = forwardRef<HTMLElement, AnimatedSidebarProps>(
 		return (
 			<motion.aside
 				{...props}
+				{...hoverProps}
 				ref={forwardedRef}
 				initial={false}
 				aria-label={ariaLabel}
@@ -533,6 +543,8 @@ export const AnimatedSidebar = forwardRef<HTMLElement, AnimatedSidebarProps>(
 					transition={context.reduce ? REDUCED_TRANSITION : PANEL_TRANSITION}
 					className={cn(
 						"sticky top-0 flex h-svh w-full flex-col overflow-hidden bg-background",
+						"transition-[width] duration-200",
+						hovering && "z-40",
 						collapsible === "offcanvas" && "w-[var(--sidebar-width)]",
 						variant === "sidebar" &&
 							(side === "left"
@@ -543,6 +555,11 @@ export const AnimatedSidebar = forwardRef<HTMLElement, AnimatedSidebarProps>(
 						variant === "inset" && "m-2 h-[calc(100svh-1rem)] rounded-2xl",
 						panelClassName,
 					)}
+					style={
+						hovering
+							? { width: "calc(var(--sidebar-width) - 0.75rem)" }
+							: undefined
+					}
 				>
 					<AnimatedSidebarPanelContext.Provider
 						value={{ collapsed, collapsible, side }}

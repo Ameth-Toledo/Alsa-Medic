@@ -11,9 +11,9 @@ import type { SuppliersTableProps } from "../models/suppliers-table-props";
 const avatarColors = [
 	"42,120,214",
 	"5,150,105",
-	"124,58,237",
+	"14,116,144",
 	"217,119,6",
-	"219,39,119",
+	"100,116,139",
 	"8,145,178",
 ];
 

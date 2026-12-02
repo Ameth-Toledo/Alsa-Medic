@@ -1,11 +1,11 @@
-import { Download } from "lucide-react";
+import DownloadButton from "../../../../shared/components/kit/download-button";
 import SegmentedControl from "../../../../shared/components/kit/segmented-control";
-import { buttonStyles, linkStyles } from "../../../../shared/components/kit/styles";
+import { linkStyles } from "../../../../shared/components/kit/styles";
 import { ledgerPeriodOptions, ledgerTypeOptions } from "../models/ledger-filter-options";
 import type { LedgerFiltersProps } from "../models/ledger-filters-props";
 
 const selectStyles =
-	"h-9 min-w-0 max-w-full flex-1 rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none";
+	"h-9 min-w-40 max-w-full flex-1 rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none";
 
 export default function LedgerFilters({
 	filters,
@@ -46,7 +46,7 @@ export default function LedgerFilters({
 				aria-label="Filtrar por proyecto"
 				value={filters.projectId}
 				onChange={(event) => onChange({ projectId: event.target.value })}
-				className={`${selectStyles} sm:max-w-56`}
+				className={`${selectStyles} sm:max-w-48`}
 			>
 				<option value="">Todos los proyectos</option>
 				{projects.map((project) => (
@@ -60,15 +60,16 @@ export default function LedgerFilters({
 					✕ Limpiar filtros
 				</button>
 			)}
-			<button
-				type="button"
-				disabled={!canExport}
-				onClick={onExport}
-				className={`${buttonStyles.secondary} ml-auto`}
-			>
-				<Download aria-hidden="true" className="size-4" />
-				CSV
-			</button>
+			<div className="ml-auto">
+				{/* La clave reinicia el botón cuando cambian los filtros. */}
+				<DownloadButton
+					key={JSON.stringify(filters)}
+					label="CSV"
+					description="Descargar en CSV los movimientos del filtro actual"
+					disabled={!canExport}
+					onDownload={onExport}
+				/>
+			</div>
 		</div>
 	);
 }
