@@ -11,7 +11,7 @@ const items: NavigationItem[] = [
 	{ label: 'Proveedores', href: '/proveedores', icon: 'suppliers' },
 	{ label: 'Banco', href: '/banco', icon: 'bank' },
 	{ label: 'Ingresos y Egresos', href: '/ingresos-egresos', icon: 'transactions' },
-	{ label: 'Creditos', href: '/creditos', icon: 'credits' },
+	{ label: 'Créditos', href: '/creditos', icon: 'credits' },
 	{ label: 'Impuestos', href: '/impuestos', icon: 'taxes' },
 	{ label: 'Reportes', href: '/reportes', icon: 'reports' },
 ];
