@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { getInitials } from "../../../../core/lib/text";
 import { filterClients } from "../../domain/filter-clients";
 import type { Client } from "../../domain/models/client";
 import type { ClientFigures } from "../../domain/models/client-figures";
@@ -14,7 +13,6 @@ function toRow(client: Client, figures: ClientFigures): ClientRow {
 	return {
 		...figures,
 		client,
-		initials: getInitials(client.name),
 		detailHref: `/clientes/detalle?id=${encodeURIComponent(client.id)}`,
 	};
 }

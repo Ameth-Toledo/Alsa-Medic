@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { getInitials } from "../../../../core/lib/text";
 import { filterSuppliers } from "../../domain/filter-suppliers";
 import type { Supplier } from "../../domain/models/supplier";
 import type { SupplierModalState } from "../models/supplier-modal-state";
@@ -23,7 +22,6 @@ export function useSuppliersView() {
 						.map((supplier) => ({
 							...data.balances[supplier.id],
 							supplier,
-							initials: getInitials(supplier.name),
 						}))
 				: [],
 		[data, query],

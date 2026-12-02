@@ -1,20 +1,12 @@
 import { Pencil } from "lucide-react";
 import { formatAmount } from "../../../../core/lib/format-amount";
+import BlobatarAvatar from "../../../../shared/components/kit/blobatar-avatar";
 import {
 	iconButtonStyles,
 	tableStyles,
 	toneStyles,
 } from "../../../../shared/components/kit/styles";
 import type { ClientsTableProps } from "../models/clients-table-props";
-
-const avatarColors = [
-	"42,120,214",
-	"5,150,105",
-	"124,58,237",
-	"217,119,6",
-	"219,39,119",
-	"8,145,178",
-];
 
 export default function ClientsTable({ rows, onEdit }: ClientsTableProps) {
 	return (
@@ -33,7 +25,6 @@ export default function ClientsTable({ rows, onEdit }: ClientsTableProps) {
 				<tbody>
 					{rows.map((row) => {
 						const { client } = row;
-						const color = avatarColors[(client.number - 1) % avatarColors.length];
 						const primaryContact = client.contact ?? client.phone ?? client.email;
 						const secondaryContact = client.contact
 							? client.phone ?? client.email
@@ -49,16 +40,7 @@ export default function ClientsTable({ rows, onEdit }: ClientsTableProps) {
 							>
 								<td className={tableStyles.td}>
 									<div className="flex items-center gap-3">
-										<span
-											aria-hidden="true"
-											className="grid size-8 shrink-0 place-items-center rounded-full border text-[11px] font-semibold text-foreground"
-											style={{
-												backgroundColor: `rgba(${color}, 0.18)`,
-												borderColor: `rgba(${color}, 0.55)`,
-											}}
-										>
-											{row.initials}
-										</span>
+										<BlobatarAvatar name={client.name} size={32} />
 										<a
 											href={row.detailHref}
 											onClick={(event) => event.stopPropagation()}
