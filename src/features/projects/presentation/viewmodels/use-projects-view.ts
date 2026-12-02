@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { getInitials } from "../../../../core/lib/text";
 import { filterProjects } from "../../domain/filter-projects";
 import { formatProjectCode } from "../../domain/format-project-code";
 import type { Project } from "../../domain/models/project";
@@ -23,7 +22,6 @@ export function useProjectsView() {
 				...data.figures[project.id],
 				project,
 				code: formatProjectCode(project.number),
-				initials: getInitials(project.name),
 			}))
 		: [];
 

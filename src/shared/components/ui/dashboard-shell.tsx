@@ -3,6 +3,7 @@
 import { Bell, Moon, PanelLeft, Settings, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { navigationSections } from "@/shared/navigation/domain/models/navigation-section";
+import BlobatarAvatar from "@/shared/components/kit/blobatar-avatar";
 import { getNavigationItemsForReact } from "@/shared/navigation/presentation/viewmodels/use-navigation-react";
 import NotificationsPanel from "@/shared/notifications/presentation/components/notifications-panel";
 import {
@@ -122,12 +123,7 @@ export default function DashboardShell({
 						type="button"
 						className="flex min-h-11 w-full items-center gap-3 overflow-hidden rounded-xl p-1 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
 					>
-						<span
-							className="grid size-9 shrink-0 place-items-center rounded-full text-xs font-semibold text-black"
-							style={{ backgroundColor: "#D5FF66" }}
-						>
-							AM
-						</span>
+						<BlobatarAvatar name="admin@alsamedic.com" size={36} />
 						<span className="min-w-0 flex-1 group-data-[state=collapsed]/sidebar:hidden">
 							<span className="block truncate text-sm font-medium text-foreground">
 								Administrador

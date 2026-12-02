@@ -1,27 +1,17 @@
 import { formatAmount } from "@/core/lib/format-amount";
 import { Eye } from "lucide-react";
+import BlobatarAvatar from "@/shared/components/kit/blobatar-avatar";
 
 interface SaleClientPanelProps {
 	client: string;
 	totalBalance: number;
 }
 
-function getInitials(name: string) {
-	return name
-		.split(" ")
-		.filter(Boolean)
-		.slice(0, 2)
-		.map((word) => word[0]?.toUpperCase() ?? "")
-		.join("");
-}
-
 export default function SaleClientPanel({ client, totalBalance }: SaleClientPanelProps) {
 	return (
 		<section className="rounded-xl border border-border bg-background p-5">
 			<div className="flex items-center gap-3">
-				<span className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-foreground">
-					{getInitials(client)}
-				</span>
+				<BlobatarAvatar name={client} size={40} />
 				<div className="min-w-0 flex-1">
 					<p className="truncate text-xs font-semibold text-foreground">{client}</p>
 					<p className="mt-0.5 text-[11px] text-muted-foreground">
