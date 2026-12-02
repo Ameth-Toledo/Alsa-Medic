@@ -6,4 +6,6 @@ export interface Purchase {
 	subtotal: number;
 	shipping: number;
 	tax: number;
+	ivaWithheld?: number;
+	isrWithheld?: number;
 }
