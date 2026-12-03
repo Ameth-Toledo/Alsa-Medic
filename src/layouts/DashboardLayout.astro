@@ -22,11 +22,35 @@ const {
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
 		<script is:inline>
-			// Sin sesión vigente no se muestra nada: se va directo al login.
-			// La clave es la misma que SESSION_KEY en features/auth/data/constants/storage-keys.ts.
+			/*
+			 * GUARDIÁN DE RUTAS (protección de todas las páginas del sistema)
+			 *
+			 * Todas las páginas del sistema usan este layout, así que este script
+			 * corre en cada una antes de pintar nada. Va "inline" en el <head> para
+			 * ejecutarse de inmediato, sin esperar a React: si no hay sesión, la
+			 * persona nunca llega a ver el contenido, ni por un instante.
+			 *
+			 * Pasos:
+			 * 1. Lee la sesión guardada en el navegador (localStorage). La guarda
+			 *    LoginUseCase cuando la API acepta el correo y la contraseña.
+			 *    La clave debe ser igual a SESSION_KEY en
+			 *    src/features/auth/data/constants/storage-keys.ts.
+			 * 2. Si la sesión trae el token (JWT emitido por la API) y su
+			 *    `expiresAt` todavía no pasa, deja seguir (return).
+			 * 3. Si no hay sesión, ya venció o el dato está dañado, manda a /login.
+			 *    Guarda en `next` la página pedida para regresar a ella al entrar.
+			 *    `location.replace` no deja la página protegida en el historial,
+			 *    así que el botón "Atrás" no vuelve a ella.
+			 *
+			 * Importante: este script solo decide qué se muestra en el navegador. La
+			 * seguridad real está en la API, que debe validar el token en cada
+			 * petición que reciba.
+			 */
 			(function () {
 				try {
+					// 1. Sesión guardada al iniciar sesión contra la API (ver LoginUseCase).
 					const session = JSON.parse(localStorage.getItem("alsa-medic-session") || "null");
+					// 2. Sesión vigente (tiene token y no ha vencido): se deja ver la página.
 					if (
 						session &&
 						typeof session.token === "string" &&
@@ -35,8 +59,9 @@ const {
 					)
 						return;
 				} catch {
-					// Si la sesión guardada está dañada, se pide entrar de nuevo.
+					// El dato guardado no es JSON válido: se trata como si no hubiera sesión.
 				}
+				// 3. Sin sesión: al login, recordando a dónde quería ir (ruta + parámetros).
 				const next = location.pathname + location.search;
 				location.replace("/login?next=" + encodeURIComponent(next));
 			})();
