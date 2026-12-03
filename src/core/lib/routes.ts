@@ -10,3 +10,7 @@ export function getSupplierHref(id: string) {
 export function getQuotationHref(id: string) {
 	return `/cotizaciones/detalle?id=${encodeURIComponent(id)}`;
 }
+
+export function getSaleHref(folio: string) {
+	return `/ventas/detalle?folio=${encodeURIComponent(folio)}`;
+}

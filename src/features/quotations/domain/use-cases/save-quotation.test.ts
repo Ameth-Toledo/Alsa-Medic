@@ -18,6 +18,7 @@ function repository(initial: Quotation[]) {
 	const repo: QuotationRepository = {
 		getQuotations: () => initial,
 		saveQuotation: (quotation) => saved.push(quotation),
+		deleteQuotation: () => {},
 	};
 	return { repo, saved };
 }
