@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Loader2, LockKeyhole, LogIn, ShieldCheck } from "lucide-react";
+import { Loader2, LockKeyhole, LogIn } from "lucide-react";
 import PasswordField from "../components/password-field";
 import {
 	authErrorClass,
@@ -12,7 +12,6 @@ import { useLogin } from "../viewmodels/use-login";
 
 export default function LoginView() {
 	const login = useLogin();
-	const isChange = login.step === "change-password";
 
 	return (
 		<main className="grid min-h-svh bg-background lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
@@ -59,19 +58,11 @@ export default function LoginView() {
 
 					<div className="mb-6">
 						<span className="inline-flex size-10 items-center justify-center rounded-xl bg-muted text-foreground">
-							{isChange ? (
-								<ShieldCheck aria-hidden="true" className="size-5" />
-							) : (
-								<LockKeyhole aria-hidden="true" className="size-5" />
-							)}
+							<LockKeyhole aria-hidden="true" className="size-5" />
 						</span>
-						<h1 className="mt-4 text-2xl font-bold text-foreground">
-							{isChange ? "Crea tu contraseña" : "Inicia sesión"}
-						</h1>
+						<h1 className="mt-4 text-2xl font-bold text-foreground">Inicia sesión</h1>
 						<p className="mt-1.5 text-sm text-muted-foreground">
-							{isChange
-								? "Estás usando una contraseña temporal. Elige una nueva para continuar."
-								: "Entra con tu cuenta de administrador."}
+							Entra con tu cuenta de administrador.
 						</p>
 					</div>
 
@@ -84,86 +75,50 @@ export default function LoginView() {
 						</p>
 					)}
 
-					{isChange ? (
-						<form onSubmit={login.submitChange} noValidate className="space-y-4">
-							<PasswordField
-								id="new-password"
-								label="Contraseña nueva"
-								value={login.change.password}
-								error={login.changeErrors.password}
-								autoComplete="new-password"
-								onChange={(password) => login.updateChange({ password })}
+					<form onSubmit={login.submitLogin} noValidate className="space-y-4">
+						<div className="space-y-1.5">
+							<label htmlFor="login-email" className={authLabelClass}>
+								Correo
+							</label>
+							<input
+								id="login-email"
+								type="email"
+								inputMode="email"
+								autoComplete="username"
+								placeholder="nombre@alsamedic.com"
+								value={login.form.email}
+								aria-invalid={Boolean(login.errors.email)}
+								aria-describedby={login.errors.email ? "login-email-error" : undefined}
+								onChange={(event) => login.updateForm({ email: event.target.value })}
+								className={authInputClass}
 							/>
-							<PasswordField
-								id="confirm-password"
-								label="Repite la contraseña"
-								value={login.change.confirmation}
-								error={login.changeErrors.confirmation}
-								autoComplete="new-password"
-								onChange={(confirmation) => login.updateChange({ confirmation })}
-							/>
-							<p className="text-xs text-muted-foreground">
-								Al menos 8 caracteres, con letras y números.
-							</p>
-							<button type="submit" disabled={login.isBusy} className={authPrimaryButton}>
-								{login.isBusy && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
-								Guardar y entrar
-							</button>
-							<button
-								type="button"
-								onClick={login.backToLogin}
-								className="inline-flex w-full items-center justify-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
-							>
-								<ArrowLeft aria-hidden="true" className="size-3.5" />
-								Volver
-							</button>
-						</form>
-					) : (
-						<form onSubmit={login.submitLogin} noValidate className="space-y-4">
-							<div className="space-y-1.5">
-								<label htmlFor="login-email" className={authLabelClass}>
-									Correo
-								</label>
-								<input
-									id="login-email"
-									type="email"
-									inputMode="email"
-									autoComplete="username"
-									placeholder="nombre@alsamedic.com"
-									value={login.form.email}
-									aria-invalid={Boolean(login.errors.email)}
-									aria-describedby={login.errors.email ? "login-email-error" : undefined}
-									onChange={(event) => login.updateForm({ email: event.target.value })}
-									className={authInputClass}
-								/>
-								{login.errors.email && (
-									<p id="login-email-error" className={authErrorClass}>
-										{login.errors.email}
-									</p>
-								)}
-							</div>
-							<PasswordField
-								id="login-password"
-								label="Contraseña"
-								value={login.form.password}
-								error={login.errors.password}
-								autoComplete="current-password"
-								onChange={(password) => login.updateForm({ password })}
-							/>
-							<button
-								type="submit"
-								disabled={login.isBusy || login.lockSeconds > 0}
-								className={authPrimaryButton}
-							>
-								{login.isBusy ? (
-									<Loader2 aria-hidden="true" className="size-4 animate-spin" />
-								) : (
-									login.lockSeconds === 0 && <LogIn aria-hidden="true" className="size-4" />
-								)}
-								{login.lockSeconds > 0 ? `Espera ${login.lockSeconds} s` : "Entrar"}
-							</button>
-						</form>
-					)}
+							{login.errors.email && (
+								<p id="login-email-error" className={authErrorClass}>
+									{login.errors.email}
+								</p>
+							)}
+						</div>
+						<PasswordField
+							id="login-password"
+							label="Contraseña"
+							value={login.form.password}
+							error={login.errors.password}
+							autoComplete="current-password"
+							onChange={(password) => login.updateForm({ password })}
+						/>
+						<button
+							type="submit"
+							disabled={login.isBusy || login.lockSeconds > 0}
+							className={authPrimaryButton}
+						>
+							{login.isBusy ? (
+								<Loader2 aria-hidden="true" className="size-4 animate-spin" />
+							) : (
+								login.lockSeconds === 0 && <LogIn aria-hidden="true" className="size-4" />
+							)}
+							{login.lockSeconds > 0 ? `Espera ${login.lockSeconds} s` : "Entrar"}
+						</button>
+					</form>
 
 					<p className="mt-8 text-center text-[11px] text-muted-foreground">
 						¿Olvidaste tu contraseña? Pide al otro administrador que te ayude.
