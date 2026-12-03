@@ -1,0 +1,12 @@
+---
+import QuotationsView from '../../features/quotations/presentation/views/quotations-view';
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout
+	title="Cotizaciones · Alsa Medic"
+	activeHref="/cotizaciones"
+	headerLabel="Cotizaciones"
+>
+	<QuotationsView client:load />
+</DashboardLayout>
