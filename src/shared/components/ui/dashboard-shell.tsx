@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Moon, PanelLeft, Settings, Sun, X } from "lucide-react";
+import { Bell, LogOut, Moon, PanelLeft, Settings, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTodayLabel } from "@/shared/hooks/use-today-label";
 import { useVisualViewport } from "@/shared/hooks/use-visual-viewport";
@@ -41,6 +41,8 @@ export default function DashboardShell({
 	headerLabel,
 	badges = {},
 	assistant,
+	account,
+	onLogout,
 	children,
 }: DashboardShellProps) {
 	const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -127,20 +129,28 @@ export default function DashboardShell({
 				</AnimatedSidebarContent>
 
 				<AnimatedSidebarFooter className="gap-3 border-none p-3">
-					<button
-						type="button"
-						className="flex min-h-11 w-full items-center gap-3 overflow-hidden rounded-xl p-1 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-					>
-						<BlobatarAvatar name="admin@alsamedic.com" size={36} />
+					<div className="flex min-h-11 w-full items-center gap-3 overflow-hidden rounded-xl p-1">
+						<BlobatarAvatar name={account?.email ?? "admin@alsamedic.com"} size={36} />
 						<span className="min-w-0 flex-1 group-data-[state=collapsed]/sidebar:hidden">
 							<span className="block truncate text-sm font-medium text-foreground">
-								Administrador
+								{account?.name ?? "Administrador"}
 							</span>
 							<span className="block truncate text-xs text-muted-foreground">
-								admin@alsamedic.com
+								{account?.email ?? ""}
 							</span>
 						</span>
-					</button>
+						{onLogout && (
+							<button
+								type="button"
+								onClick={onLogout}
+								aria-label="Cerrar sesión"
+								title="Cerrar sesión"
+								className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring group-data-[state=collapsed]/sidebar:hidden"
+							>
+								<LogOut aria-hidden="true" className="size-4" />
+							</button>
+						)}
+					</div>
 				</AnimatedSidebarFooter>
 
 				<AnimatedSidebarRail />
