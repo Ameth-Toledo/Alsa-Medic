@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
+import { hasFinePointer } from "@/core/lib/has-fine-pointer";
 
 interface DrawerProps {
 	open: boolean;
@@ -37,7 +38,10 @@ export default function Drawer({
 		const first = initialFocus
 			? panelRef.current?.querySelector<HTMLElement>(initialFocus)
 			: null;
-		(first ?? panelRef.current?.querySelector<HTMLElement>(focusableSelector))?.focus();
+		// En pantallas táctiles, enfocar abriría el teclado antes de que la persona toque un campo.
+		if (hasFinePointer()) {
+			(first ?? panelRef.current?.querySelector<HTMLElement>(focusableSelector))?.focus();
+		}
 
 		const handleKeyDown = (event: KeyboardEvent) => {
 			if (event.key === "Escape") {
