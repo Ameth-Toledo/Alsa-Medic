@@ -1,14 +1,22 @@
 import { formatAmount } from "@/core/lib/format-amount";
 import { Eye } from "lucide-react";
-import type { Sale } from "../../domain/models/sale";
 import { getSaleBalance, getSaleStatus } from "../../domain/sale-status-rules";
 import { formatSaleDate } from "../format-sale-date";
+import { tableStyles } from "@/shared/components/kit/styles";
+import type { SalesTableProps } from "../models/sales-table-props";
 import SaleStatusBadge from "./sale-status-badge";
 
-export default function SalesTable({ sales }: { sales: Sale[] }) {
+function getSaleHref(folio: string) {
+	return `/ventas/detalle?folio=${encodeURIComponent(folio)}`;
+}
+
+const actionButton =
+	"relative z-10 inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+export default function SalesTable({ sales }: SalesTableProps) {
 	return (
 		<div className="overflow-x-auto">
-			<table className="w-full min-w-[1100px] text-left text-xs">
+			<table className="w-full min-w-[960px] text-left text-xs">
 				<thead className="text-muted-foreground">
 					<tr className="border-b border-border">
 						<th className="py-2 pr-4 font-medium">Folio</th>
@@ -28,9 +36,12 @@ export default function SalesTable({ sales }: { sales: Sale[] }) {
 						const balance = getSaleBalance(sale);
 
 						return (
-							<tr key={sale.folio} className="border-b border-border last:border-0">
-								<td className="py-3 pr-4 font-semibold text-foreground">
-									{sale.folio}
+							// Toda la fila abre el detalle, igual que en Proyectos y Proveedores.
+							<tr key={sale.folio} className={`${tableStyles.clickableRow} cursor-pointer`}>
+								<td className="py-3 pr-4">
+									<a href={getSaleHref(sale.folio)} className={tableStyles.stretchedLink}>
+										{sale.folio}
+									</a>
 								</td>
 								<td className="py-3 pr-4 text-muted-foreground">
 									{sale.quotationFolio ?? "—"}
@@ -74,10 +85,10 @@ export default function SalesTable({ sales }: { sales: Sale[] }) {
 								</td>
 								<td className="py-3 pl-4 text-right">
 									<a
-										href={`/ventas/detalle?folio=${encodeURIComponent(sale.folio)}`}
+										href={getSaleHref(sale.folio)}
 										aria-label={`Ver detalle de ${sale.folio}`}
 										title="Ver detalle"
-										className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+										className={actionButton}
 									>
 										<Eye aria-hidden="true" className="size-4" />
 									</a>

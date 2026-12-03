@@ -4,9 +4,7 @@ import {
 	ArrowLeft,
 	CreditCard,
 	DollarSign,
-	FileText,
 	Pencil,
-	Receipt,
 	Trash2,
 } from "lucide-react";
 import { useState } from "react";
@@ -17,16 +15,13 @@ import RegisterPaymentModal from "../components/register-payment-modal";
 import SaleBalancePanel from "../components/sale-balance-panel";
 import SaleClientPanel from "../components/sale-client-panel";
 import SaleConceptTable from "../components/sale-concept-table";
+import SaleDocumentsFolder from "../components/sale-documents-folder";
 import SaleNotesPanel from "../components/sale-notes-panel";
 import SalePaymentHistory from "../components/sale-payment-history";
 import SaleStatusBadge from "../components/sale-status-badge";
 import { formatSaleLongDate } from "../format-sale-date";
-import {
-	printAccountStatement,
-	printQuotation,
-	printSaleTicket,
-} from "../lib/sale-documents";
 import { useSaleDetail } from "../viewmodels/use-sale-detail";
+import { useSaleDocuments } from "../viewmodels/use-sale-documents";
 
 const primaryButton =
 	"inline-flex items-center justify-center gap-2 rounded-lg bg-[#D5FF66] px-4 py-2 text-xs font-medium text-[#0a0a0a] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
@@ -51,6 +46,7 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 	const [isPaymentOpen, setIsPaymentOpen] = useState(false);
 	const [isCreditNoteOpen, setIsCreditNoteOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const documents = useSaleDocuments(sale);
 
 	const handleDelete = () => {
 		const result = deleteSale();
@@ -131,22 +127,6 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 							</button>
 							<button
 								type="button"
-								onClick={() => printAccountStatement(sale)}
-								className={secondaryButton}
-							>
-								<FileText aria-hidden="true" className="size-4" />
-								Estado de cuenta
-							</button>
-							<button
-								type="button"
-								onClick={() => printSaleTicket(sale)}
-								className={secondaryButton}
-							>
-								<Receipt aria-hidden="true" className="size-4" />
-								Ticket de venta
-							</button>
-							<button
-								type="button"
 								onClick={() => setIsCreditNoteOpen(true)}
 								disabled={getSaleBalance(sale) === 0}
 								aria-expanded={isCreditNoteOpen}
@@ -156,16 +136,6 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 								<CreditCard aria-hidden="true" className="size-4" />
 								Nota de crédito
 							</button>
-							{sale.quotationFolio && (
-								<button
-									type="button"
-									onClick={() => printQuotation(sale)}
-									className={secondaryButton}
-								>
-									<FileText aria-hidden="true" className="size-4" />
-									Cotización PDF
-								</button>
-							)}
 							<button
 								type="button"
 								disabled
@@ -212,12 +182,13 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 									<SaleConceptTable sale={sale} />
 								</div>
 							</section>
-							<div className="lg:self-start">
+							<div className="space-y-6 lg:self-start">
 								<SaleBalancePanel
 									sale={sale}
 									onRegisterPayment={() => setIsPaymentOpen(true)}
 									paymentOpen={isPaymentOpen}
 								/>
+								<SaleDocumentsFolder documents={documents} />
 							</div>
 						</div>
 

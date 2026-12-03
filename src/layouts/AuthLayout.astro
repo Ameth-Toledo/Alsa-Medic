@@ -1,0 +1,26 @@
+---
+import { Font } from 'astro:assets';
+
+import '../shared/styles/global.css';
+
+const { title = 'Iniciar sesión · Alsa Medic' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es" class="dark">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="/assets/logo.png" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="robots" content="noindex" />
+		<script is:inline>
+			const storedTheme = localStorage.getItem("theme");
+			document.documentElement.classList.toggle("dark", storedTheme !== "light");
+		</script>
+		<Font cssVariable="--font-poppins" preload />
+		<title>{title}</title>
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>
