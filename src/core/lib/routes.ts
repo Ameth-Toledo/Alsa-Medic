@@ -6,3 +6,11 @@ export function getProjectHref(id: string) {
 export function getSupplierHref(id: string) {
 	return `/proveedores/detalle?id=${encodeURIComponent(id)}`;
 }
+
+export function getQuotationHref(id: string) {
+	return `/cotizaciones/detalle?id=${encodeURIComponent(id)}`;
+}
+
+export function getSaleHref(folio: string) {
+	return `/ventas/detalle?folio=${encodeURIComponent(folio)}`;
+}
