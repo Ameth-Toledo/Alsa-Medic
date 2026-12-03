@@ -23,7 +23,8 @@ Direcciones permitidas:
 
 - `presentation -> domain`
 - `data -> domain`
-- `di -> data + domain`
+- `data -> core` (solo utilidades genéricas, como el cliente HTTP)
+- `di -> data + domain + core` (solo composición)
 - `presentation -> shared + core`
 - `domain -> core` (solo utilidades sin reglas de negocio)
 - `shared + core` no importan features
@@ -123,6 +124,28 @@ No debe contener:
 - acceso directo a persistencia
 - reglas de negocio que pertenecen al dominio
 
+## 6. Conexión con APIs
+
+El cliente HTTP es compartido por toda la aplicación:
+
+- `core/http/http-client.ts`: puerto `HttpClient`.
+- `core/http/fetch-http-client.ts`: única implementación con `fetch`.
+- `core/http/di/http-client.ts`: única instancia, configura `PUBLIC_API_URL`.
+- `core/http/http-response.ts`: respuesta genérica (`status`, `ok`, `body`).
+
+Reglas:
+
+- `fetch` solo se usa en `fetch-http-client.ts`.
+- Ninguna feature instancia `FetchHttpClient`; el `httpClient` compartido se inyecta por constructor.
+- Cada feature define su puerto en `domain/repositories/<feature>-repository.ts`.
+- Cada adaptador HTTP vive en `data/repositories/http-<feature>-repository.ts`, implementa el puerto, recibe `HttpClient` por constructor y traduce la respuesta a modelos de dominio.
+- Los DTOs de la API viven en `data/models/`, uno por archivo. No se usan en `domain` ni `presentation`.
+- La URL base sale de `PUBLIC_API_URL` (declarada en `.env` y `.env.example`, default local `http://localhost:8080`); los paths de cada endpoint viven en su adaptador.
+- El dominio, los viewmodels y las vistas no conocen `fetch`, `Response`, JSON ni códigos HTTP.
+- El adaptador traduce los estados HTTP: `401` de credenciales inválidas se convierte en resultado de dominio (`null`); otros estados no exitosos se convierten en errores del flujo.
+- Si un endpoint requiere autenticación, el token se toma de la sesión vigente; nunca se hardcodea.
+- La composición se hace en `di/`: se inyecta el `httpClient` compartido en el repositorio y el repositorio en el caso de uso.
+
 ## Checklist antes de abrir un PR
 
 - [ ] Cada archivo tiene una sola responsabilidad.
@@ -132,5 +155,12 @@ No debe contener:
 - [ ] La composición está solo en `di/`.
 - [ ] La vista no contiene lógica de negocio ni persistencia.
 - [ ] El viewmodel no contiene JSX ni estilos.
+- [ ] `fetch` solo aparece en `core/http/fetch-http-client.ts`.
+- [ ] La feature usa el `httpClient` compartido inyectado; no instancia clientes HTTP.
+- [ ] El adaptador HTTP implementa un puerto de `domain/repositories/` y recibe `HttpClient` por constructor.
+- [ ] Los DTOs de API viven en `data/models/`, uno por archivo, y no cruzan a `domain` ni `presentation`.
+- [ ] La URL base viene de `PUBLIC_API_URL`; no se hardcodean URLs completas por endpoint.
+- [ ] El dominio y los viewmodels no conocen `fetch`, `Response` ni estados HTTP.
+- [ ] Tests del adaptador con un `HttpClient` falso y del cliente con `fetch` mockeado.
 - [ ] Tests de dominio y casos de uso actualizados.
 - [ ] `npm test`, `npm run lint`, `npx tsc --noEmit` y `npm run build` pasan.

@@ -1,7 +1,6 @@
-import { localStorageAdminAccountRepository } from "../data/repositories/local-storage-admin-account-repository";
+import { httpClient } from "../../../core/http/di/http-client";
+import { HttpLoginRepository } from "../data/repositories/http-login-repository";
 import { localStorageSessionRepository } from "../data/repositories/local-storage-session-repository";
-import { pbkdf2PasswordHasher } from "../data/repositories/pbkdf2-password-hasher";
 
-export const adminAccountRepository = localStorageAdminAccountRepository;
+export const loginRepository = new HttpLoginRepository(httpClient);
 export const sessionRepository = localStorageSessionRepository;
-export const passwordHasher = pbkdf2PasswordHasher;
