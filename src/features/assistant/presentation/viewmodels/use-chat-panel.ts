@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { hasFinePointer } from "../../../../core/lib/has-fine-pointer";
 import type { ChatPanelProps } from "../models/chat-panel-props";
 import { useReplyMood } from "./use-reply-mood";
 
@@ -12,7 +13,8 @@ export function useChatPanel({ messages, isThinking, onAsk }: ChatPanelProps) {
 	const avatarMood = useReplyMood(isThinking);
 
 	useEffect(() => {
-		inputRef.current?.focus();
+		// En el teléfono el teclado solo debe abrirse cuando la persona toca el campo.
+		if (hasFinePointer()) inputRef.current?.focus();
 	}, []);
 
 	useEffect(() => {

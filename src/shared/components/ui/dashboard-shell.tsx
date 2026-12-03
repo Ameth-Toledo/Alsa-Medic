@@ -3,6 +3,7 @@
 import { Bell, LogOut, Moon, PanelLeft, Settings, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTodayLabel } from "@/shared/hooks/use-today-label";
+import { useVisualViewport } from "@/shared/hooks/use-visual-viewport";
 import { useCurrentBreadcrumb } from "@/shared/navigation/presentation/breadcrumb-store";
 import { navigationSections } from "@/shared/navigation/domain/models/navigation-section";
 import BlobatarAvatar from "@/shared/components/kit/blobatar-avatar";
@@ -48,6 +49,7 @@ export default function DashboardShell({
 	const [notificationsOpen, setNotificationsOpen] = useState(false);
 	const breadcrumb = useCurrentBreadcrumb();
 	const todayLabel = useTodayLabel();
+	useVisualViewport();
 	const activeLabel =
 		headerLabel ??
 		navigation.find((item) => item.href === activeHref)?.label ??

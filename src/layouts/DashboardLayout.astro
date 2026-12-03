@@ -31,24 +31,33 @@ const {
 			 * persona nunca llega a ver el contenido, ni por un instante.
 			 *
 			 * Pasos:
-			 * 1. Lee la sesión guardada en el navegador (localStorage).
+			 * 1. Lee la sesión guardada en el navegador (localStorage). La guarda
+			 *    LoginUseCase cuando la API acepta el correo y la contraseña.
 			 *    La clave debe ser igual a SESSION_KEY en
 			 *    src/features/auth/data/constants/storage-keys.ts.
-			 * 2. Si existe y su `expiresAt` todavía no pasa, deja seguir (return).
+			 * 2. Si la sesión trae el token (JWT emitido por la API) y su
+			 *    `expiresAt` todavía no pasa, deja seguir (return).
 			 * 3. Si no hay sesión, ya venció o el dato está dañado, manda a /login.
 			 *    Guarda en `next` la página pedida para regresar a ella al entrar.
 			 *    `location.replace` no deja la página protegida en el historial,
 			 *    así que el botón "Atrás" no vuelve a ella.
 			 *
-			 * Importante: es una protección del lado del navegador. Ordena el acceso
-			 * de uso diario, pero no sustituye a la validación en un servidor (API).
+			 * Importante: este script solo decide qué se muestra en el navegador. La
+			 * seguridad real está en la API, que debe validar el token en cada
+			 * petición que reciba.
 			 */
 			(function () {
 				try {
-					// 1. Sesión guardada al iniciar sesión (ver LoginUseCase).
+					// 1. Sesión guardada al iniciar sesión contra la API (ver LoginUseCase).
 					const session = JSON.parse(localStorage.getItem("alsa-medic-session") || "null");
-					// 2. Sesión vigente: se deja ver la página.
-					if (session && typeof session.expiresAt === "number" && session.expiresAt > Date.now()) return;
+					// 2. Sesión vigente (tiene token y no ha vencido): se deja ver la página.
+					if (
+						session &&
+						typeof session.token === "string" &&
+						typeof session.expiresAt === "number" &&
+						session.expiresAt > Date.now()
+					)
+						return;
 				} catch {
 					// El dato guardado no es JSON válido: se trata como si no hubiera sesión.
 				}
