@@ -20,4 +20,7 @@ export const localStorageQuotationRepository: QuotationRepository = {
 				: [...quotations, quotation],
 		);
 	},
+	deleteQuotation: (id) => {
+		collection.write(collection.read().filter((item) => item.id !== id));
+	},
 };
