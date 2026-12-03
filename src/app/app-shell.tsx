@@ -30,7 +30,8 @@ export default function AppShell(props: AppShellProps) {
 		<DashboardShell
 			{...props}
 			account={session ? { name: session.name, email: session.email } : undefined}
-			onLogout={logout}
+			// Sin sesión no hay nada que cerrar: el botón solo aparece con sesión.
+			onLogout={session ? logout : undefined}
 			badges={{
 				"/clientes": clientBadge,
 				"/proveedores": suppliers ?? undefined,

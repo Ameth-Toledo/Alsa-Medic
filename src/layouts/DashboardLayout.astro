@@ -45,8 +45,16 @@ const {
 			 * Importante: este script solo decide qué se muestra en el navegador. La
 			 * seguridad real está en la API, que debe validar el token en cada
 			 * petición que reciba.
+			 *
+			 * INTERRUPTOR: mientras PROTECT_ROUTES sea `false`, las páginas se
+			 * pueden ver sin iniciar sesión (el login sigue disponible en /login).
+			 * Para volver a protegerlas, cambiarlo a `true`.
 			 */
+			const PROTECT_ROUTES = false;
+
 			(function () {
+				if (!PROTECT_ROUTES) return;
+
 				try {
 					// 1. Sesión guardada al iniciar sesión contra la API (ver LoginUseCase).
 					const session = JSON.parse(localStorage.getItem("alsa-medic-session") || "null");
