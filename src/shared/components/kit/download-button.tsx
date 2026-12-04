@@ -9,8 +9,8 @@ import "./download-button.css";
 import type { DownloadStatus } from "./types/download-status";
 import type { DownloadButtonProps } from "./types/download-button-props";
 
-/** Duración de la animación del original (3.5 s de avance y 0.4 s de cierre). */
-const ANIMATION_MS = 3900;
+/** Duración de la animación: 1.05 s de avance y 0.3 s de cierre (ver download-button.css). */
+const ANIMATION_MS = 1350;
 
 
 export default function DownloadButton({
