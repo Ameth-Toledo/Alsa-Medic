@@ -8,12 +8,11 @@ import type { ChatMessage } from "../../domain/models/chat-message";
 import type { AskAssistant } from "../models/ask-assistant";
 
 const STORAGE_KEY = "alsa-medic-assistant-chat";
-const REPLY_DELAY = 500;
 
 const greeting: ChatMessage = {
 	id: 0,
 	author: "assistant",
-	text: "¡Miau! Soy Kaláshnikov. Pregúntame sobre los datos del sistema. Por ahora mis respuestas son simuladas y usan datos de ejemplo.",
+	text: "¡Miau! Soy Kaláshnikov. Pregúntame lo que quieras sobre ventas, cobranza, proveedores, bancos, ingresos y egresos o proyectos.",
 };
 
 /** La conversación se conserva al cambiar de página, solo en esta pestaña. */
@@ -28,12 +27,16 @@ function readMessages(): ChatMessage[] {
 export function useAssistantChat(askAssistant: AskAssistant) {
 	const [messages, setMessages] = useState<ChatMessage[]>([greeting]);
 	const [isThinking, setIsThinking] = useState(false);
-	const timer = useRef<number | null>(null);
+	const pending = useRef(false);
+	const mounted = useRef(true);
+	const latest = useRef(messages);
+	latest.current = messages;
 
 	useEffect(() => {
+		mounted.current = true;
 		setMessages(readMessages());
 		return () => {
-			if (timer.current !== null) window.clearTimeout(timer.current);
+			mounted.current = false;
 		};
 	}, []);
 
@@ -54,21 +57,25 @@ export function useAssistantChat(askAssistant: AskAssistant) {
 
 	const ask = (question: string) => {
 		const text = question.trim();
-		if (!text || timer.current !== null) return false;
+		if (!text || pending.current) return false;
+
+		// Conversación previa (sin el saludo) para que entienda "¿y ese?".
+		const history = latest.current
+			.filter((message) => message.id !== 0)
+			.map(({ author, text }) => ({ author, text }));
 
 		append("user", { text });
 		setIsThinking(true);
-		timer.current = window.setTimeout(() => {
-			timer.current = null;
-			setIsThinking(false);
-			try {
-				append("assistant", askAssistant(text, toIsoDate(new Date())));
-			} catch {
-				append("assistant", {
-					text: "No pude consultar los datos del sistema. Inténtalo de nuevo.",
-				});
-			}
-		}, REPLY_DELAY);
+		pending.current = true;
+
+		void askAssistant(text, toIsoDate(new Date()), history)
+			.catch(() => ({ text: "No pude consultar los datos del sistema. Inténtalo de nuevo." }))
+			.then((answer) => {
+				pending.current = false;
+				if (!mounted.current) return;
+				setIsThinking(false);
+				append("assistant", answer);
+			});
 		return true;
 	};
 
