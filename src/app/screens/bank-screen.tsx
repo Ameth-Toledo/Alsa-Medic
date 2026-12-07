@@ -6,7 +6,7 @@ import { useTransactions } from "../../features/transactions/presentation/viewmo
 
 /** Compone Bancos con el formulario de Movimientos. */
 export default function BankScreen() {
-	const { projects, saveTransaction } = useTransactions();
+	const { projects, categories, saveTransaction } = useTransactions();
 
 	return (
 		<BankView
@@ -14,9 +14,10 @@ export default function BankScreen() {
 				<TransactionModal
 					initialType={type}
 					projects={projects}
+					categories={categories}
 					onClose={onClose}
-					onSave={(form) => {
-						saveTransaction(form);
+					onSave={async (form) => {
+						await saveTransaction(form);
 						onSaved();
 					}}
 				/>

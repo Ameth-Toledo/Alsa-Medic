@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { getErrorMessage } from "../../../../core/http/api-error";
 import type { Client } from "../../domain/models/client";
 import type { ClientForm } from "../../domain/models/client-form";
 import type { ClientFormErrors } from "../../domain/models/client-form-errors";
@@ -40,7 +41,7 @@ export function useClientForm({ open, client, onClose, onSave }: ClientFormOptio
 		setForm((current) => ({ ...current, ...patch }));
 	};
 
-	const submit = (event?: FormEvent<HTMLFormElement>) => {
+	const submit = async (event?: FormEvent<HTMLFormElement>) => {
 		event?.preventDefault();
 		if (savingRef.current) return;
 
@@ -51,10 +52,10 @@ export function useClientForm({ open, client, onClose, onSave }: ClientFormOptio
 		savingRef.current = true;
 		setIsSaving(true);
 		try {
-			onSave(form, client);
+			await onSave(form, client);
 			onClose();
-		} catch {
-			setSaveError("No se pudo guardar el cliente. Inténtalo de nuevo.");
+		} catch (error) {
+			setSaveError(getErrorMessage(error, "No se pudo guardar el cliente. Inténtalo de nuevo."));
 			savingRef.current = false;
 			setIsSaving(false);
 		}

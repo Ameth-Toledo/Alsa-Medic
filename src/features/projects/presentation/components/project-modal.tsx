@@ -85,7 +85,9 @@ export default function ProjectModal(props: ProjectModalProps) {
 			>
 				<option value="">— Opcional —</option>
 				{clientOptions.map((client) => (
-					<option key={client}>{client}</option>
+					<option key={client.id} value={client.id}>
+						{client.name}
+					</option>
 				))}
 			</SelectField>
 			<TextField

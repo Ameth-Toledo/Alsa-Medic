@@ -8,7 +8,6 @@ import NewSaleModal from "../components/new-sale-modal";
 import SalesFilters from "../components/sales-filters";
 import SalesSummary from "../components/sales-summary";
 import SalesTable from "../components/sales-table";
-import type { SalesViewProps } from "../models/sales-view-props";
 import { useSales } from "../viewmodels/use-sales";
 
 const statusFilters: Record<ReturnType<typeof getSaleStatus>, SaleStatusFilter> = {
@@ -17,7 +16,7 @@ const statusFilters: Record<ReturnType<typeof getSaleStatus>, SaleStatusFilter> 
 	Pagada: "Pagadas",
 };
 
-export default function SalesView({ projects }: SalesViewProps) {
+export default function SalesView() {
 	const { sales, isLoading, error, createSale, retry } = useSales();
 	const [query, setQuery] = useState("");
 	const [status, setStatus] = useState<SaleStatusFilter>("Todas");
@@ -115,7 +114,6 @@ export default function SalesView({ projects }: SalesViewProps) {
 			<NewSaleModal
 				open={isModalOpen}
 				initialProjectId={initialProjectId}
-				projects={projects}
 				onClose={() => setIsModalOpen(false)}
 				onCreate={createSale}
 			/>

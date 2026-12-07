@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { getErrorMessage } from "../../../../core/http/api-error";
+import { useRemoteData } from "../../../../shared/hooks/use-remote-data";
 import {
 	deleteSaleUseCase,
 	getSaleByFolioUseCase,
@@ -10,16 +12,10 @@ import {
 } from "../../di/sale-use-cases";
 import type { RegisterCreditNoteInput } from "../../domain/models/register-credit-note-input";
 import type { RegisterSalePaymentInput } from "../../domain/models/register-sale-payment-input";
-import type { Sale } from "../../domain/models/sale";
 import type { RegisterPaymentResult } from "../models/register-payment-result";
 
 export function useSaleDetail(folio: string = "") {
 	const [resolvedFolio, setResolvedFolio] = useState<string | null>(folio || null);
-	const [sale, setSale] = useState<Sale | undefined>();
-	const [sales, setSales] = useState<Sale[]>([]);
-	const [isLoading, setIsLoading] = useState(true);
-	const [error, setError] = useState<string | null>(null);
-	const [revision, setRevision] = useState(0);
 
 	useEffect(() => {
 		if (folio) {
@@ -29,69 +25,41 @@ export function useSaleDetail(folio: string = "") {
 		setResolvedFolio(new URLSearchParams(window.location.search).get("folio") ?? "");
 	}, [folio]);
 
-	useEffect(() => {
-		if (resolvedFolio === null) return;
-		try {
-			setSale(resolvedFolio ? getSaleByFolioUseCase.execute(resolvedFolio) : undefined);
-			setSales(getSalesUseCase.execute());
-			setError(null);
-		} catch {
-			setError("No se pudo cargar la venta.");
-		} finally {
-			setIsLoading(false);
-		}
-	}, [resolvedFolio, revision]);
+	const load = useCallback(async () => {
+		if (!resolvedFolio) return { sale: undefined, sales: [] };
 
-	const registerPayment = (input: RegisterSalePaymentInput): RegisterPaymentResult => {
+		const [sale, sales] = await Promise.all([
+			getSaleByFolioUseCase.execute(resolvedFolio),
+			getSalesUseCase.execute(),
+		]);
+		return { sale, sales };
+	}, [resolvedFolio]);
+
+	const { data, error, isLoading, reload, retry } = useRemoteData(load, "No se pudo cargar la venta.");
+	const ready = resolvedFolio !== null && !isLoading;
+
+	const run = async (action: () => Promise<unknown>, fallback: string): Promise<RegisterPaymentResult> => {
 		try {
-			registerSalePaymentUseCase.execute(input);
-			setRevision((value) => value + 1);
+			await action();
+			await reload();
 			return { ok: true };
 		} catch (caught) {
-			return {
-				ok: false,
-				error: caught instanceof Error ? caught.message : "No se pudo registrar el abono.",
-			};
+			return { ok: false, error: getErrorMessage(caught, caught instanceof Error ? caught.message : fallback) };
 		}
 	};
-
-	const registerCreditNote = (input: RegisterCreditNoteInput): RegisterPaymentResult => {
-		try {
-			registerCreditNoteUseCase.execute(input);
-			setRevision((value) => value + 1);
-			return { ok: true };
-		} catch (caught) {
-			return {
-				ok: false,
-				error: caught instanceof Error ? caught.message : "No se pudo registrar la nota de crédito.",
-			};
-		}
-	};
-
-	const deleteSale = (): RegisterPaymentResult => {
-		try {
-			deleteSaleUseCase.execute(resolvedFolio ?? "");
-			return { ok: true };
-		} catch (caught) {
-			return {
-				ok: false,
-				error: caught instanceof Error ? caught.message : "No se pudo eliminar la venta.",
-			};
-		}
-	};
-
-	const retry = () => setRevision((value) => value + 1);
 
 	return {
 		folio: resolvedFolio ?? "",
-		sale,
-		sales,
-		isLoading,
+		sale: data?.sale,
+		sales: data?.sales ?? [],
+		isLoading: resolvedFolio === null || isLoading,
 		error,
-		notFound: !isLoading && !error && !sale,
-		registerPayment,
-		registerCreditNote,
-		deleteSale,
+		notFound: ready && !error && !data?.sale,
+		registerPayment: (input: RegisterSalePaymentInput) =>
+			run(() => registerSalePaymentUseCase.execute(input), "No se pudo registrar el abono."),
+		registerCreditNote: (input: RegisterCreditNoteInput) =>
+			run(() => registerCreditNoteUseCase.execute(input), "No se pudo registrar la nota de crédito."),
+		deleteSale: () => run(() => deleteSaleUseCase.execute(resolvedFolio ?? ""), "No se pudo eliminar la venta."),
 		retry,
 	};
 }

@@ -16,7 +16,7 @@ export class AskAssistantUseCase {
 		today: string,
 		history: AssistantTurn[] = [],
 	): Promise<AssistantAnswer> {
-		const snapshot = this.repository.getSnapshot();
+		const snapshot = await this.repository.getSnapshot();
 		const hint = answerQuestion(question, snapshot, today);
 		if (!this.model) return hint;
 

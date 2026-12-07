@@ -1,32 +1,12 @@
-import { getCashTotals } from "../get-cash-totals";
-import { getMonthlyCashFlow } from "../get-monthly-cash-flow";
-import { getMonthlyTrend } from "../get-monthly-trend";
+import { toIsoDate } from "../../../../core/lib/format-date";
 import type { BankOverview } from "../models/bank-overview";
-import { creditCategories } from "../models/credit-categories";
-import type { BankLedgerPort } from "../repositories/bank-ledger-port";
-import { sumMovements } from "../sum-movements";
-
-const RECENT_LIMIT = 10;
+import type { BankRepository } from "../repositories/bank-repository";
 
 export class GetBankOverviewUseCase {
-	constructor(private readonly ledger: BankLedgerPort) {}
+	constructor(private readonly repository: BankRepository) {}
 
-	execute(today: Date): BankOverview {
-		const movements = this.ledger.getMovements();
-		const byCategory = (category: string) =>
-			sumMovements(movements.filter((item) => item.category === category));
-
-		const cashFlow = getMonthlyCashFlow(movements, today);
-
-		return {
-			totals: getCashTotals(movements),
-			creditIncome: byCategory(creditCategories.income),
-			creditPayments: byCategory(creditCategories.payment),
-			cashFlow,
-			trend: getMonthlyTrend(cashFlow),
-			recent: [...movements]
-				.sort((a, b) => b.date.localeCompare(a.date) || b.number - a.number)
-				.slice(0, RECENT_LIMIT),
-		};
+	/** Los totales, el flujo y la tendencia los calcula la API; aquí solo se le dice qué día es hoy. */
+	execute(today: Date): Promise<BankOverview> {
+		return this.repository.getBank(toIsoDate(today));
 	}
 }

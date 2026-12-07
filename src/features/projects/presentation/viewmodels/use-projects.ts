@@ -1,31 +1,22 @@
 "use client";
 
-import { getSaleFormOptionsUseCase } from "../../../sales/di/sale-form-options-use-cases";
-import { useLocalData } from "../../../../shared/hooks/use-local-data";
-import {
-	getProjectsOverviewUseCase,
-	saveProjectUseCase,
-} from "../../di/project-use-cases";
+import { useRemoteData } from "../../../../shared/hooks/use-remote-data";
+import { getProjectsOverviewUseCase, saveProjectUseCase } from "../../di/project-use-cases";
 import type { Project } from "../../domain/models/project";
 import type { ProjectForm } from "../../domain/models/project-form";
 
 function loadProjects() {
-	return {
-		...getProjectsOverviewUseCase.execute(),
-		clients: getSaleFormOptionsUseCase.execute().clients.map((client) => client.name),
-	};
+	return getProjectsOverviewUseCase.execute();
 }
 
 /** Datos de Proyectos: carga y guardado. */
 export function useProjects() {
-	const { data, error, isLoading, reload, retry } = useLocalData(
-		loadProjects,
-		"No se pudieron cargar los proyectos.",
-	);
+	const { data, error, isLoading, reload, retry } = useRemoteData(loadProjects, "No se pudieron cargar los proyectos.");
 
-	const saveProject = (form: ProjectForm, current?: Project) => {
-		saveProjectUseCase.execute(form, current);
-		reload();
+	/** Lanza el error de la API (por ejemplo, un nombre repetido) para que el formulario lo muestre. */
+	const saveProject = async (form: ProjectForm, current?: Project) => {
+		await saveProjectUseCase.execute(form, current);
+		await reload();
 	};
 
 	return { data, error, isLoading, retry, saveProject };

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { getErrorMessage } from "../../../../core/http/api-error";
 import { toIsoDate } from "../../../../core/lib/format-date";
 import { getQuotationFormOptionsUseCase } from "../../di/quotation-use-cases";
 import { buildSaveQuotationInput } from "../../domain/build-save-quotation-input";
@@ -14,6 +15,7 @@ import {
 	hasQuotationFormErrors,
 	validateQuotationForm,
 } from "../../domain/validate-quotation-form";
+import type { QuotationFormOptions } from "../../domain/models/quotation-form-options";
 import type { QuotationModalProps } from "../models/quotation-modal-props";
 
 const emptyErrors = (): QuotationFormErrors => ({ lineErrors: {} });
@@ -21,7 +23,7 @@ const emptyErrors = (): QuotationFormErrors => ({ lineErrors: {} });
 /** Estado del formulario de cotización: opciones, renglones, totales, validación y guardado. */
 export function useQuotationForm({ open, quotation, onClose, onSave }: QuotationModalProps) {
 	// Se vuelven a leer solo al abrir; leerlas en cada render reiniciaría el formulario.
-	const options = useMemo(() => getQuotationFormOptionsUseCase.execute(), [open]);
+	const [options, setOptions] = useState<QuotationFormOptions>({ clients: [], products: [] });
 	const nextKey = useRef(1);
 	const savingRef = useRef(false);
 
@@ -77,6 +79,24 @@ export function useQuotationForm({ open, quotation, onClose, onSave }: Quotation
 		// Al abrir, el formulario aparece limpio o con la cotización a editar.
 	}, [open, quotation]);
 
+	useEffect(() => {
+		if (!open) return;
+		let cancelled = false;
+
+		getQuotationFormOptionsUseCase
+			.execute()
+			.then((loaded) => {
+				if (!cancelled) setOptions(loaded);
+			})
+			.catch(() => {
+				if (!cancelled) setSaveError("No se pudieron cargar los clientes y productos.");
+			});
+
+		return () => {
+			cancelled = true;
+		};
+	}, [open]);
+
 	const update = (patch: Partial<QuotationForm>) =>
 		setForm((current) => ({ ...current, ...patch }));
 
@@ -105,7 +125,7 @@ export function useQuotationForm({ open, quotation, onClose, onSave }: Quotation
 		);
 	};
 
-	const submit = (event: FormEvent<HTMLFormElement>) => {
+	const submit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		if (savingRef.current) return;
 
@@ -116,10 +136,10 @@ export function useQuotationForm({ open, quotation, onClose, onSave }: Quotation
 		savingRef.current = true;
 		setIsSaving(true);
 		try {
-			onSave(buildSaveQuotationInput(form), quotation);
+			await onSave(buildSaveQuotationInput(form), quotation);
 			onClose();
-		} catch {
-			setSaveError("No se pudo guardar la cotización. Inténtalo de nuevo.");
+		} catch (error) {
+			setSaveError(getErrorMessage(error, "No se pudo guardar la cotización. Inténtalo de nuevo."));
 			savingRef.current = false;
 			setIsSaving(false);
 		}

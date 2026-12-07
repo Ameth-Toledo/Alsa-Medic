@@ -107,6 +107,7 @@ export default function TransactionsView() {
 					initialType={ledger.modal.type}
 					transaction={ledger.modal.transaction}
 					projects={ledger.projects}
+					categories={ledger.formCategories}
 					onClose={ledger.closeModal}
 					onSave={ledger.save}
 				/>

@@ -48,9 +48,15 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const documents = useSaleDocuments(sale);
 
-	const handleDelete = () => {
-		const result = deleteSale();
-		if (!result.ok) return;
+	const [deleteError, setDeleteError] = useState("");
+
+	const handleDelete = async () => {
+		setDeleteError("");
+		const result = await deleteSale();
+		if (!result.ok) {
+			setDeleteError(result.error ?? "No se pudo eliminar la venta.");
+			return;
+		}
 		setIsDeleteOpen(false);
 		window.location.assign("/ventas");
 	};
@@ -227,6 +233,7 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 						sale={sale}
 						onClose={() => setIsDeleteOpen(false)}
 						onConfirm={handleDelete}
+						error={deleteError}
 					/>
 				</>
 			)}

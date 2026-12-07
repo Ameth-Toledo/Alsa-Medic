@@ -1,11 +1,8 @@
-/** Pasivo que el módulo de Créditos usará para generar su amortización. */
+/** Crédito que se da de alta desde el libro; la API genera su ingreso y su amortización. */
 export interface CreditRequest {
-	id: string;
-	transactionId: string;
 	lender: string;
 	amount: number;
 	date: string;
-	calculation: string;
 	annualRate: number;
 	termMonths: number;
 }

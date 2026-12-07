@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { getErrorMessage } from "../../../core/http/api-error";
 import Modal from "./modal";
 import { buttonStyles } from "./styles";
 import type { ConfirmDialogProps } from "./types/confirm-dialog-props";
@@ -9,6 +10,7 @@ export default function ConfirmDialog({
 	title,
 	message,
 	confirmLabel = "Eliminar",
+	tone = "danger",
 	blocked = false,
 	onCancel,
 	onConfirm,
@@ -16,14 +18,15 @@ export default function ConfirmDialog({
 	const [error, setError] = useState("");
 	const doneRef = useRef(false);
 
-	const handleConfirm = () => {
+	const handleConfirm = async () => {
 		if (blocked || doneRef.current) return;
 		doneRef.current = true;
+		setError("");
 		try {
-			onConfirm();
-		} catch {
+			await onConfirm();
+		} catch (caught) {
 			doneRef.current = false;
-			setError("No se pudo completar la acción. Inténtalo de nuevo.");
+			setError(getErrorMessage(caught, "No se pudo completar la acción. Inténtalo de nuevo."));
 		}
 	};
 
@@ -44,7 +47,7 @@ export default function ConfirmDialog({
 						{blocked ? "Entendido" : "Cancelar"}
 					</button>
 					{!blocked && (
-						<button type="submit" className={buttonStyles.danger}>
+						<button type="submit" className={buttonStyles[tone]}>
 							{confirmLabel}
 						</button>
 					)}

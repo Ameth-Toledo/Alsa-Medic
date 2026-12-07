@@ -8,5 +8,6 @@ export interface InventoryProductFormOptions {
 	products: InventoryProduct[];
 	projects: InventoryProjectOption[];
 	onClose: () => void;
-	onSave: (form: InventoryProductForm, current?: InventoryProduct) => void;
+	/** Debe lanzar si no se pudo guardar; el formulario muestra el mensaje y se queda abierto. */
+	onSave: (form: InventoryProductForm, current?: InventoryProduct) => Promise<void>;
 }

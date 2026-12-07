@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Project } from "../models/project";
 import type { ProjectMovement } from "../models/project-movement";
 import type { ProjectSale } from "../models/project-sale";
+import { createFakeProjectRepository } from "./fake-project-repository";
 import { GetProjectDetailUseCase } from "./get-project-detail";
 
 const project: Project = {
@@ -39,38 +40,38 @@ const movement = (patch: Partial<ProjectMovement>): ProjectMovement => ({
 });
 
 function build() {
+	const { repository } = createFakeProjectRepository([project]);
+
 	return new GetProjectDetailUseCase(
-		{ getProjects: () => [project], saveProject: () => {}, deleteProject: () => {} },
+		repository,
 		{
-			getSales: () => [
+			getSales: async () => [
 				sale({ folio: "VTA-1" }),
 				sale({ folio: "VTA-2", date: "2026-11-05" }),
 				sale({ folio: "VTA-3", projectName: "Otro" }),
 			],
-			renameProjectSales: () => {},
-			clearProjectSales: () => {},
 		},
 		{
-			getMovements: () => [
+			getMovements: async () => [
 				movement({ id: "a", number: 1 }),
 				movement({ id: "b", number: 2, projectId: undefined, projectName: "Clínica Norte" }),
 				movement({ id: "c", number: 3, projectId: "pro-2" }),
 			],
-			unlinkProject: () => {},
 		},
+		{ getClients: async () => [{ id: "c1", name: "Cliente" }] },
 	);
 }
 
 describe("detalle de proyecto", () => {
-	it("trae solo lo suyo, ordenado, con sus cifras", () => {
-		const detail = build().execute("pro-1");
+	it("trae solo lo suyo, ordenado, con sus cifras", async () => {
+		const detail = await build().execute("pro-1");
 
 		expect(detail?.sales.map((item) => item.folio)).toEqual(["VTA-2", "VTA-1"]);
 		expect(detail?.movements.map((item) => item.id)).toEqual(["b", "a"]);
 		expect(detail?.figures).toMatchObject({ billed: 2000, collected: 2000, expenses: 200, profit: 1800 });
 	});
 
-	it("devuelve undefined si el proyecto no existe", () => {
-		expect(build().execute("pro-9")).toBeUndefined();
+	it("devuelve undefined si el proyecto no existe", async () => {
+		await expect(build().execute("pro-9")).resolves.toBeUndefined();
 	});
 });

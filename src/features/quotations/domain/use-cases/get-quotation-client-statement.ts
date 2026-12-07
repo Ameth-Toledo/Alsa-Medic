@@ -1,3 +1,4 @@
+import { isSameEntity } from "../../../../core/lib/is-same-entity";
 import { roundMoney } from "../../../../core/lib/round-money";
 import type { QuotationClientStatement } from "../models/quotation-client-statement";
 import type { QuotationClientSalesPort } from "../repositories/quotation-client-sales-port";
@@ -11,8 +12,13 @@ export class GetQuotationClientStatementUseCase {
 		private readonly sales: QuotationClientSalesPort,
 	) {}
 
-	execute(clientName: string): QuotationClientStatement {
-		const sales = [...this.sales.getSalesByClient(clientName)].sort((left, right) =>
+	async execute(clientName: string, clientId?: string): Promise<QuotationClientStatement> {
+		const client = { id: clientId ?? "", name: clientName };
+		const [clientSales, allQuotations] = await Promise.all([
+			this.sales.getSalesByClient(clientName, clientId),
+			this.quotations.getQuotations(),
+		]);
+		const sales = [...clientSales].sort((left, right) =>
 			left.date.localeCompare(right.date),
 		);
 		const sum = (pick: (sale: (typeof sales)[number]) => number) =>
@@ -22,9 +28,10 @@ export class GetQuotationClientStatementUseCase {
 			clientName,
 			sales,
 			quotations: sortQuotations(
-				this.quotations
-					.getQuotations()
-					.filter((quotation) => quotation.clientName === clientName),
+				allQuotations
+					.filter((quotation) =>
+						isSameEntity(client, { id: quotation.clientId, name: quotation.clientName }),
+					),
 			),
 			billed: sum((sale) => sale.total),
 			paid: sum((sale) => sale.paid),

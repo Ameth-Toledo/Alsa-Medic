@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { getErrorMessage } from "../../../../core/http/api-error";
 import { buttonStyles } from "../../../../shared/components/kit/styles";
 import Drawer from "../../../../shared/components/ui/drawer";
 import type { CreditDeleteModalProps } from "../models/credit-delete-modal-props";
@@ -11,6 +13,7 @@ export default function CreditDeleteModal({
 	onConfirm,
 }: CreditDeleteModalProps) {
 	const { isOpen, close, handleClose } = useCreditDrawer(onClose);
+	const [error, setError] = useState("");
 
 	return (
 		<Drawer
@@ -19,9 +22,15 @@ export default function CreditDeleteModal({
 			title="Eliminar crédito"
 			subtitle={`¿Eliminar ${credit.folio} de ${credit.creditor}?`}
 			onClose={handleClose}
-			onSubmit={(event) => {
+			onSubmit={async (event) => {
 				event.preventDefault();
-				close(() => onConfirm(credit));
+				setError("");
+				try {
+					await onConfirm(credit);
+					close();
+				} catch (caught) {
+					setError(getErrorMessage(caught, "No se pudo eliminar el crédito."));
+				}
 			}}
 			initialFocus="#credit-delete-cancel"
 			footer={
@@ -44,6 +53,11 @@ export default function CreditDeleteModal({
 				Se eliminará también el ingreso por el monto recibido y los egresos de
 				los pagos asociados. Esta acción no se puede deshacer.
 			</p>
+			{error && (
+				<p role="alert" className="mt-3 text-xs text-red-600 dark:text-red-400">
+					{error}
+				</p>
+			)}
 		</Drawer>
 	);
 }

@@ -8,12 +8,11 @@ export class GetQuotationFormOptionsUseCase {
 		private readonly products: QuotationProductsPort,
 	) {}
 
-	execute(): QuotationFormOptions {
+	async execute(): Promise<QuotationFormOptions> {
+		const [clients, products] = await Promise.all([this.clients.getClients(), this.products.getProducts()]);
 		const byName = <T extends { name: string }>(items: T[]) =>
 			[...items].sort((left, right) => left.name.localeCompare(right.name, "es"));
-		return {
-			clients: byName(this.clients.getClients()),
-			products: byName(this.products.getProducts()),
-		};
+
+		return { clients: byName(clients), products: byName(products) };
 	}
 }

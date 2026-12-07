@@ -2,37 +2,57 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
+import { getErrorMessage } from "../../../../core/http/api-error";
+import { ErrorState, LoadingState } from "../../../../shared/components/kit/data-states";
+import { useRemoteData } from "../../../../shared/hooks/use-remote-data";
 import CategoryInput from "../components/category-input";
 import type { BusinessSettings } from "../../domain/models/business-settings";
 import type { Currency } from "../../domain/models/currency";
 import type { ThemeMode } from "../../domain/models/theme-mode";
-import { applyTheme, getSettings, saveSettings } from "../viewmodels/use-settings";
+import { applyTheme, loadSettings, saveSettings } from "../viewmodels/use-settings";
 
 const inputClassName =
 	"min-h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 export default function SettingsView() {
-	const [settings, setSettings] = useState<BusinessSettings>(() => getSettings());
+	const { data, error, isLoading, retry } = useRemoteData(loadSettings, "No se pudo cargar la configuración.");
+	const [settings, setSettings] = useState<BusinessSettings | null>(null);
 	const [saved, setSaved] = useState(false);
+	const [saveError, setSaveError] = useState("");
+	const [isSaving, setIsSaving] = useState(false);
 
 	useEffect(() => {
-		const stored = getSettings();
-		setSettings(stored);
-		applyTheme(stored.theme);
-	}, []);
+		if (!data) return;
+		setSettings(data);
+		applyTheme(data.theme);
+	}, [data]);
+
+	if (isLoading) return <LoadingState label="Cargando configuración…" />;
+	if (error || !settings) return <ErrorState message={error ?? ""} onRetry={retry} />;
 
 	function update<K extends keyof BusinessSettings>(
 		key: K,
 		value: BusinessSettings[K],
 	) {
-		setSettings((current) => ({ ...current, [key]: value }));
+		setSettings((current) => (current ? { ...current, [key]: value } : current));
 		setSaved(false);
+		setSaveError("");
 	}
 
-	function handleSubmit(event: FormEvent<HTMLFormElement>) {
+	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		saveSettings(settings);
-		setSaved(true);
+		if (!settings || isSaving) return;
+
+		setIsSaving(true);
+		setSaveError("");
+		try {
+			setSettings(await saveSettings(settings));
+			setSaved(true);
+		} catch (caught) {
+			setSaveError(getErrorMessage(caught, "No se pudo guardar la configuración."));
+		} finally {
+			setIsSaving(false);
+		}
 	}
 
 	function handleThemeChange(theme: ThemeMode) {
@@ -204,11 +224,17 @@ export default function SettingsView() {
 				</div>
 
 				<div className="flex items-center justify-end gap-3">
+					{saveError ? (
+						<span role="alert" className="text-xs font-medium text-red-600 dark:text-red-400">
+							{saveError}
+						</span>
+					) : null}
 					{saved ? (
 						<span className="text-xs font-medium text-emerald-500">Cambios guardados</span>
 					) : null}
 					<button
 						type="submit"
+						disabled={isSaving}
 						className="inline-flex min-h-10 items-center rounded-xl bg-foreground px-4 text-xs font-medium text-background outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring"
 					>
 						Guardar cambios

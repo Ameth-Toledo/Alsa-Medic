@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "../../../../core/http/api-error";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { InventoryProductForm } from "../../domain/models/inventory-product-form";
 import type { InventoryProductFormErrors } from "../../domain/models/inventory-product-form-errors";
@@ -47,7 +48,7 @@ export function useInventoryProductForm({
 		setForm((current) => ({ ...current, ...patch }));
 	};
 
-	const submit = (event?: FormEvent<HTMLFormElement>) => {
+	const submit = async (event?: FormEvent<HTMLFormElement>) => {
 		event?.preventDefault();
 		if (savingRef.current) return;
 
@@ -58,10 +59,10 @@ export function useInventoryProductForm({
 		savingRef.current = true;
 		setIsSaving(true);
 		try {
-			onSave(form, product);
+			await onSave(form, product);
 			onClose();
-		} catch {
-			setSaveError("No se pudo guardar el producto. Inténtalo de nuevo.");
+		} catch (error) {
+			setSaveError(getErrorMessage(error, "No se pudo guardar el producto. Inténtalo de nuevo."));
 			savingRef.current = false;
 			setIsSaving(false);
 		}

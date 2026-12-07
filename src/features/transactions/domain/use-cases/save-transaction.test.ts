@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { CreditRequest } from "../models/credit-request";
 import type { Transaction } from "../models/transaction";
 import type { TransactionForm } from "../models/transaction-form";
+import { createFakeTransactionRepositories } from "./fake-transaction-repository";
 import { SaveTransactionUseCase } from "./save-transaction";
 
 const current: Transaction = {
@@ -17,65 +17,75 @@ const current: Transaction = {
 
 const form: TransactionForm = {
 	type: "Ingreso",
-	amount: "250",
+	amount: "250.5",
 	date: "2026-11-28",
 	category: "Anticipo",
 	projectId: "",
-	concept: "Anticipo corregido",
-	origin: "credit",
+	concept: "  Anticipo corregido ",
+	origin: "normal",
 	lender: "Financiera Ejemplo",
 	calculation: "Tasa de interés anual (%)",
-	annualRate: "0",
+	annualRate: "12.5",
 	termMonths: "12",
 };
 
-function setup() {
-	const saved: Transaction[] = [];
-	const credits: CreditRequest[] = [];
-	const useCase = new SaveTransactionUseCase(
-		{
-			getTransactions: () => [current],
-			saveTransaction: (item) => saved.push(item),
-			deleteTransaction: () => {},
-		},
-		{ saveCreditRequest: (item) => credits.push(item) },
-	);
+describe("guardar movimientos manuales", () => {
+	it("crea con los datos limpios y sin proyecto cuando no se eligió", async () => {
+		const { repository, creditRepository, created, credits } = createFakeTransactionRepositories();
 
-	return { useCase, saved, credits };
-}
+		await new SaveTransactionUseCase(repository, creditRepository).execute(form);
 
-describe("editar movimientos", () => {
-	it("conserva id y número y no crea un crédito", () => {
-		const { useCase, saved, credits } = setup();
-
-		useCase.execute(form, current);
-
-		expect(saved[0]).toMatchObject({ id: "mov-4", number: 4, amount: 250, automatic: false });
+		expect(created).toEqual([
+			{
+				type: "Ingreso",
+				amount: 250.5,
+				date: "2026-11-28",
+				category: "Anticipo",
+				concept: "Anticipo corregido",
+				projectId: undefined,
+			},
+		]);
 		expect(credits).toHaveLength(0);
 	});
 
-	it("rechaza movimientos automáticos", () => {
-		const { useCase, saved } = setup();
+	it("usa la categoría como concepto si no se escribió uno", async () => {
+		const { repository, creditRepository, created } = createFakeTransactionRepositories();
 
-		expect(() => useCase.execute(form, { ...current, automatic: true })).toThrow();
-		expect(saved).toHaveLength(0);
+		await new SaveTransactionUseCase(repository, creditRepository).execute({ ...form, concept: " ", projectId: "p1" });
+
+		expect(created[0]).toMatchObject({ concept: "Anticipo", projectId: "p1" });
+	});
+
+	it("al editar actualiza por id, sin crear un crédito aunque el formulario diga crédito", async () => {
+		const { repository, creditRepository, updated, created, credits } = createFakeTransactionRepositories();
+
+		await new SaveTransactionUseCase(repository, creditRepository).execute({ ...form, origin: "credit" }, current);
+
+		expect(updated).toHaveLength(1);
+		expect(updated[0]).toMatchObject({ id: "mov-4", input: { amount: 250.5 } });
+		expect(created).toHaveLength(0);
+		expect(credits).toHaveLength(0);
+	});
+
+	it("rechaza movimientos automáticos sin llamar a la API", async () => {
+		const { repository, creditRepository, updated } = createFakeTransactionRepositories();
+
+		await expect(
+			new SaveTransactionUseCase(repository, creditRepository).execute(form, { ...current, automatic: true }),
+		).rejects.toThrow();
+		expect(updated).toHaveLength(0);
 	});
 });
 
-describe("guardar movimientos", () => {
-	it("crea el pasivo junto con el ingreso por crédito", () => {
-		const saved: Transaction[] = [];
-		const credits: CreditRequest[] = [];
-		new SaveTransactionUseCase(
-			{
-				getTransactions: () => saved,
-				saveTransaction: (item) => saved.push(item),
-				deleteTransaction: () => {},
-			},
-			{ saveCreditRequest: (item) => credits.push(item) },
-		).execute({ ...form, origin: "credit", lender: "Financiera Ejemplo" });
+describe("ingreso por crédito", () => {
+	it("da de alta el crédito y no crea un movimiento a mano: la API registra el ingreso", async () => {
+		const { repository, creditRepository, created, credits } = createFakeTransactionRepositories();
 
-		expect(saved[0]).toMatchObject({ category: "Crédito recibido", automatic: true });
-		expect(credits[0]).toMatchObject({ amount: 250, termMonths: 12, transactionId: saved[0].id });
+		await new SaveTransactionUseCase(repository, creditRepository).execute({ ...form, origin: "credit", lender: " Financiera Ejemplo " });
+
+		expect(credits).toEqual([
+			{ lender: "Financiera Ejemplo", amount: 250.5, date: "2026-11-28", annualRate: 12.5, termMonths: 12 },
+		]);
+		expect(created).toHaveLength(0);
 	});
 });

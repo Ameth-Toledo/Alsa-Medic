@@ -1,9 +1,6 @@
 import { getProjectHref, getSupplierHref } from "../../core/lib/routes";
 import type { SystemSnapshotRepository } from "../../features/assistant/domain/repositories/system-snapshot-repository";
-import {
-	getBankOverviewUseCase,
-	getInventoryCostUseCase,
-} from "../../features/bank/di/bank-use-cases";
+import { getBankOverviewUseCase } from "../../features/bank/di/bank-use-cases";
 import {
 	getProjectDetailUseCase,
 	getProjectsOverviewUseCase,
@@ -17,14 +14,22 @@ import { getSaleStatus } from "../../features/sales/domain/sale-status-rules";
 import { getSuppliersOverviewUseCase } from "../../features/suppliers/di/supplier-use-cases";
 import { getTransactionsUseCase } from "../../features/transactions/di/transaction-use-cases";
 
-/** Traduce los datos de cada módulo a lo que el asistente sabe leer. */
+/** Traduce los datos de cada módulo (todos vienen de la API) a lo que el asistente sabe leer. */
 export const localSystemSnapshotRepository: SystemSnapshotRepository = {
-	getSnapshot: () => {
-		const bank = getBankOverviewUseCase.execute(new Date());
-		const suppliers = getSuppliersOverviewUseCase.execute();
+	getSnapshot: async () => {
+		const [bank, suppliers, sales, projectsOverview, transactions] = await Promise.all([
+			getBankOverviewUseCase.execute(new Date()),
+			getSuppliersOverviewUseCase.execute(),
+			getSalesUseCase.execute(),
+			getProjectsOverviewUseCase.execute(),
+			getTransactionsUseCase.execute(),
+		]);
+		const details = await Promise.all(
+			projectsOverview.projects.map((project) => getProjectDetailUseCase.execute(project.id)),
+		);
 
 		return {
-			sales: getSalesUseCase.execute().map((sale) => ({
+			sales: sales.map((sale) => ({
 				folio: sale.folio,
 				client: sale.client,
 				total: sale.total,
@@ -32,8 +37,8 @@ export const localSystemSnapshotRepository: SystemSnapshotRepository = {
 				balance: getSaleBalanceUseCase.execute(sale),
 				status: getSaleStatus(sale),
 			})),
-			projects: getProjectsOverviewUseCase.execute().projects.flatMap((project) => {
-				const detail = getProjectDetailUseCase.execute(project.id);
+			projects: projectsOverview.projects.flatMap((project, index) => {
+				const detail = details[index];
 				if (!detail) return [];
 
 				return {
@@ -53,12 +58,10 @@ export const localSystemSnapshotRepository: SystemSnapshotRepository = {
 				href: getSupplierHref(supplier.id),
 				...suppliers.balances[supplier.id],
 			})),
-			movements: getTransactionsUseCase
-				.execute()
-				.map(({ date, type, amount }) => ({ date, type, amount })),
+			movements: transactions.map(({ date, type, amount }) => ({ date, type, amount })),
 			creditIncome: bank.creditIncome,
 			creditPayments: bank.creditPayments,
-			inventoryCost: getInventoryCostUseCase.execute(),
+			inventoryCost: bank.inventoryCost,
 		};
 	},
 };

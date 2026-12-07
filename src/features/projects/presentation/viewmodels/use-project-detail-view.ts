@@ -17,7 +17,7 @@ export function useProjectDetailView() {
 
 	return {
 		detail,
-		clients: data?.clients ?? [],
+		clients: detail?.clients ?? [],
 		error,
 		isLoading: isLoading || projectId === undefined,
 		retry,
@@ -26,9 +26,9 @@ export function useProjectDetailView() {
 		modal,
 		openModal: setModal,
 		closeModal: () => setModal(null),
-		confirmDelete: () => {
+		confirmDelete: async () => {
 			if (!detail) return;
-			deleteProject(detail.project);
+			await deleteProject(detail.project);
 			window.location.assign("/proyectos");
 		},
 	};

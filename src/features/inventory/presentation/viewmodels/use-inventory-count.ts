@@ -8,16 +8,26 @@ export function useInventoryCount() {
 	const [count, setCount] = useState<number | null>(null);
 
 	useEffect(() => {
+		let cancelled = false;
+
 		const update = () => {
-			try {
-				setCount(getInventoryOverviewUseCase.execute().summary.lowStock);
-			} catch {
-				setCount(null);
-			}
+			getInventoryOverviewUseCase
+				.execute()
+				.then((overview) => {
+					if (!cancelled) setCount(overview.summary.lowStock);
+				})
+				.catch(() => {
+					if (!cancelled) setCount(null);
+				});
 		};
 
 		update();
-		return subscribeToDataChanges(update);
+		const unsubscribe = subscribeToDataChanges(update);
+
+		return () => {
+			cancelled = true;
+			unsubscribe();
+		};
 	}, []);
 
 	return count;

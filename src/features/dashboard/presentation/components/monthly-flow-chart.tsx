@@ -11,7 +11,7 @@ import {
 	XAxis,
 	YAxis,
 } from "recharts";
-import { getMonthlyFlow } from "../viewmodels/use-monthly-flow";
+import type { MonthlyFlow } from "../../domain/models/monthly-flow";
 
 const INCOME_COLOR = "#2A78D6";
 const EXPENSE_COLOR = "#EB6834";
@@ -43,8 +43,7 @@ function FlowTooltip({
 	);
 }
 
-export default function MonthlyFlowChart() {
-	const flow = getMonthlyFlow();
+export default function MonthlyFlowChart({ flow }: { flow: MonthlyFlow[] }) {
 
 	return (
 		<section className="rounded-xl border border-border bg-background p-5">

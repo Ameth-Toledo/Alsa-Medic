@@ -4,7 +4,7 @@ import type { SaleFormOptionsRepository } from "../repositories/sale-form-option
 export class GetSaleFormOptionsUseCase {
 	constructor(private readonly repository: SaleFormOptionsRepository) {}
 
-	execute(): SaleFormOptions {
+	execute(): Promise<SaleFormOptions> {
 		return this.repository.getFormOptions();
 	}
 }

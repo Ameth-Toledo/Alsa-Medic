@@ -51,7 +51,7 @@ describe("formulario de venta", () => {
 		expect(findSaleProject(projects, undefined)).toBeUndefined();
 	});
 
-	it("arma la venta con nombres y números", () => {
+	it("arma la venta con ids, nombres y números", () => {
 		expect(
 			buildCreateSaleInput(
 				form(),
@@ -60,10 +60,22 @@ describe("formulario de venta", () => {
 			),
 		).toEqual({
 			client: "Hospital General",
+			clientId: "cli-1",
 			project: "Clínica Norte",
+			projectId: "pro-1",
 			date: "2026-12-01",
 			notes: undefined,
 			concepts: [{ description: "Guantes", type: "Producto", quantity: 2, unitPrice: 50.5 }],
 		});
+	});
+
+	it("manda el producto del inventario solo en los renglones elegidos del catálogo", () => {
+		const input = buildCreateSaleInput(
+			form({ lines: [line({ key: 1, catalogId: "prod-uuid" }), line({ key: 2, catalogId: "manual" })] }),
+			[{ id: "cli-1", name: "Hospital General" }],
+			[],
+		);
+
+		expect(input.concepts.map((concept) => concept.productId)).toEqual(["prod-uuid", undefined]);
 	});
 });

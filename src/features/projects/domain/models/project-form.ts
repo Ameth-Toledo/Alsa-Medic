@@ -6,6 +6,7 @@ export interface ProjectForm {
 	name: string;
 	kind: ProjectKind | "";
 	status: ProjectStatus;
+	/** Id del cliente principal; vacío si no hay. */
 	client: string;
 	incomeGoal: string;
 	startDate: string;

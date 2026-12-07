@@ -9,7 +9,7 @@ import {
 	type TooltipContentProps,
 } from "recharts";
 import type { RevenueMixCategory } from "../../domain/models/revenue-mix-category";
-import { getRevenueMix } from "../viewmodels/use-revenue-mix";
+import type { RevenueMixItem } from "../../domain/models/revenue-mix-item";
 
 const MIX_COLORS: Record<RevenueMixCategory, string> = {
 	Productos: "#2A78D6",
@@ -31,8 +31,7 @@ function MixTooltip({ active, payload }: TooltipContentProps) {
 	);
 }
 
-export default function RevenueMixChart() {
-	const mix = getRevenueMix();
+export default function RevenueMixChart({ mix }: { mix: RevenueMixItem[] }) {
 
 	return (
 		<section className="rounded-xl border border-border bg-background p-5">

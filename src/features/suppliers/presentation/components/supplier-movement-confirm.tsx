@@ -20,7 +20,7 @@ export default function SupplierMovementConfirm({
 				blocked
 					? "Los pagos registrados superarían lo comprado. Elimina primero el pago correspondiente."
 					: isPurchase
-						? "Bajarán lo invertido y el saldo. La existencia en Inventario no cambia automáticamente."
+						? "Bajarán lo invertido y el saldo, y se descontará de Inventario lo que esta compra había sumado."
 						: "El saldo por pagar subirá y también se eliminará su egreso en Ingresos y Egresos."
 			}
 			blocked={blocked}

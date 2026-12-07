@@ -11,15 +11,14 @@ export class GetSuppliersOverviewUseCase {
 		private readonly ledger: SupplierLedgerRepository,
 	) {}
 
-	/** Calcula cada saldo una vez; el resumen y las filas lo reutilizan. */
-	execute(): SuppliersOverview {
-		const suppliers = this.repository.getSuppliers();
-		const purchases = this.ledger.getPurchases();
-		const payments = this.ledger.getPayments();
+	/** La API no da saldos en el listado: se lee el libro de cada proveedor y cada saldo se calcula una vez. */
+	async execute(): Promise<SuppliersOverview> {
+		const suppliers = await this.repository.getSuppliers();
+		const ledgers = await Promise.all(suppliers.map((supplier) => this.ledger.getLedger(supplier.id)));
 		const balances = Object.fromEntries(
-			suppliers.map((supplier) => [
+			suppliers.map((supplier, index) => [
 				supplier.id,
-				getSupplierBalance(supplier.id, purchases, payments),
+				getSupplierBalance(supplier.id, ledgers[index].purchases, ledgers[index].payments),
 			]),
 		);
 		const list = Object.values(balances);

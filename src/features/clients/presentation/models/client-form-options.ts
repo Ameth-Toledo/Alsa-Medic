@@ -7,5 +7,6 @@ export interface ClientFormOptions {
 	/** Cliente que se edita; sin él es un alta. */
 	client?: Client;
 	onClose: () => void;
-	onSave: (form: ClientForm, current?: Client) => void;
+	/** Debe lanzar si no se pudo guardar; el formulario muestra el mensaje y se queda abierto. */
+	onSave: (form: ClientForm, current?: Client) => Promise<void>;
 }

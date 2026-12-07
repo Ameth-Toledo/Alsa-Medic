@@ -10,16 +10,11 @@ export class GetClientsOverviewUseCase {
 		private readonly sales: ClientSalesPort,
 	) {}
 
-	execute(): ClientsOverview {
-		const clients = [...this.repository.getClients()].sort((a, b) =>
-			a.name.localeCompare(b.name, "es"),
-		);
-		const sales = this.sales.getSales();
+	async execute(): Promise<ClientsOverview> {
+		const [loaded, sales] = await Promise.all([this.repository.getClients(), this.sales.getSales()]);
+		const clients = [...loaded].sort((a, b) => a.name.localeCompare(b.name, "es"));
 		const figures = Object.fromEntries(
-			clients.map((client) => [
-				client.id,
-				getClientFigures(client.name, sales),
-			]),
+			clients.map((client) => [client.id, getClientFigures(client, sales)]),
 		);
 
 		return {

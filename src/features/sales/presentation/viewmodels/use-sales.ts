@@ -1,34 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRemoteData } from "../../../../shared/hooks/use-remote-data";
 import { createSaleUseCase, getSalesUseCase } from "../../di/sale-use-cases";
 import type { CreateSaleInput } from "../../domain/models/create-sale-input";
 import type { Sale } from "../../domain/models/sale";
 
+function loadSales() {
+	return getSalesUseCase.execute();
+}
+
 export function useSales() {
-	const [sales, setSales] = useState<Sale[]>([]);
-	const [isLoading, setIsLoading] = useState(true);
-	const [error, setError] = useState<string | null>(null);
-	const [revision, setRevision] = useState(0);
+	const { data, error, isLoading, reload, retry } = useRemoteData(loadSales, "No se pudieron cargar las ventas.");
 
-	useEffect(() => {
-		try {
-			setSales(getSalesUseCase.execute());
-			setError(null);
-		} catch {
-			setError("No se pudieron cargar las ventas.");
-		} finally {
-			setIsLoading(false);
-		}
-	}, [revision]);
-
-	const createSale = (input: CreateSaleInput) => {
-		const sale = createSaleUseCase.execute(input);
-		setRevision((value) => value + 1);
+	/** Lanza el error de la API (por ejemplo, stock insuficiente) para que el formulario lo muestre. */
+	const createSale = async (input: CreateSaleInput): Promise<Sale> => {
+		const sale = await createSaleUseCase.execute(input);
+		await reload();
 		return sale;
 	};
 
-	const retry = () => setRevision((value) => value + 1);
-
-	return { sales, isLoading, error, createSale, retry };
+	return { sales: data ?? [], isLoading, error, createSale, retry };
 }

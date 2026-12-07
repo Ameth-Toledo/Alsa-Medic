@@ -3,7 +3,7 @@ import type { DocumentBrand } from "./models/document-brand";
 
 const SETTINGS_KEY = "alsa-medic-settings";
 
-/** Lee los datos de la empresa guardados en Configuración; si faltan, usa los de Alsa Medic. */
+/** Lee los datos de la empresa de Configuración (copia local que deja la pantalla de Configuración y el shell de la app); si faltan, usa los de Alsa Medic. */
 export function readDocumentBrand(): DocumentBrand {
 	if (typeof localStorage === "undefined") return defaultDocumentBrand;
 

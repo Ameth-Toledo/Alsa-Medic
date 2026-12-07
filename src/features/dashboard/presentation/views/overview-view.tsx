@@ -11,6 +11,7 @@ import {
 	Wallet,
 } from "lucide-react";
 import { formatAmount } from "@/core/lib/format-amount";
+import { ErrorState, LoadingState } from "@/shared/components/kit/data-states";
 import AccountsReceivablePanel from "../components/accounts-receivable-panel";
 import FinancialCard from "../components/financial-card";
 import type { OverviewViewProps } from "../models/overview-view-props";
@@ -18,7 +19,8 @@ import LowStockPanel from "../components/low-stock-panel";
 import MonthlyFlowChart from "../components/monthly-flow-chart";
 import RecentSalesTable from "../components/recent-sales-table";
 import RevenueMixChart from "../components/revenue-mix-chart";
-import { getFinancialOverview } from "../viewmodels/use-financial-overview";
+import type { DashboardOverview } from "../../domain/models/dashboard-overview";
+import { useDashboard } from "../viewmodels/use-dashboard";
 
 const name = "Sara";
 
@@ -50,32 +52,12 @@ function SectionHeading({
 	);
 }
 
-export default function OverviewView({ commandDock }: OverviewViewProps) {
-	const overview = getFinancialOverview();
+function Metrics({ data }: { data: DashboardOverview }) {
+	const { overview } = data;
 	const money = (value: number) => formatAmount(value);
 
 	return (
-		<section className="space-y-8">
-			<div>
-				<p className="aether-eyebrow text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-					Dashboard
-				</p>
-				<h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
-					¡Hola! {name},{" "}
-					<span className="aether-gradient-text">este es tu resumen general</span>
-				</h1>
-				<p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-					Métricas clave de Alsa Medic para el periodo actual.
-				</p>
-			</div>
-
-			<p role="note" className="rounded-xl border border-border p-3 text-xs text-muted-foreground">
-				Las cifras del Tablero son de ejemplo y todavía no se calculan con los
-				módulos: pueden no coincidir con Bancos, Ventas o el asistente.
-			</p>
-
-			{commandDock}
-
+		<>
 			<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
 				<FinancialCard
 					label="Balance general"
@@ -224,17 +206,44 @@ export default function OverviewView({ commandDock }: OverviewViewProps) {
 			</div>
 
 			<div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(240px,1fr)]">
-				<MonthlyFlowChart />
-				<RevenueMixChart />
+				<MonthlyFlowChart flow={data.monthlyFlow} />
+				<RevenueMixChart mix={data.revenueMix} />
 			</div>
 
 			<div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(240px,1fr)]">
-				<RecentSalesTable />
+				<RecentSalesTable sales={data.recentSales} />
 				<div className="space-y-4">
-					<AccountsReceivablePanel />
-					<LowStockPanel />
+					<AccountsReceivablePanel accounts={data.accountsReceivable} />
+					<LowStockPanel items={data.lowStock} />
 				</div>
 			</div>
+		</>
+	);
+}
+
+export default function OverviewView({ commandDock }: OverviewViewProps) {
+	const { data, error, isLoading, retry } = useDashboard();
+
+	return (
+		<section className="space-y-8">
+			<div>
+				<p className="aether-eyebrow text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+					Dashboard
+				</p>
+				<h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
+					¡Hola! {name},{" "}
+					<span className="aether-gradient-text">este es tu resumen general</span>
+				</h1>
+				<p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
+					Métricas clave de Alsa Medic para el periodo actual.
+				</p>
+			</div>
+
+			{commandDock}
+
+			{isLoading && <LoadingState label="Cargando tablero…" />}
+			{error && <ErrorState message={error} onRetry={retry} />}
+			{data && <Metrics data={data} />}
 		</section>
 	);
 }

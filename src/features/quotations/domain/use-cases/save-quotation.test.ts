@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Quotation } from "../models/quotation";
 import type { SaveQuotationInput } from "../models/save-quotation-input";
-import type { QuotationRepository } from "../repositories/quotation-repository";
+import { createFakeQuotationRepository } from "./fake-quotation-repository";
 import { SaveQuotationUseCase } from "./save-quotation";
 
 const input: SaveQuotationInput = {
@@ -13,33 +13,23 @@ const input: SaveQuotationInput = {
 	lines: [{ description: "Jeringas", quantity: 1, unitPrice: 180 }],
 };
 
-function repository(initial: Quotation[]) {
-	const saved: Quotation[] = [];
-	const repo: QuotationRepository = {
-		getQuotations: () => initial,
-		saveQuotation: (quotation) => saved.push(quotation),
-		deleteQuotation: () => {},
-	};
-	return { repo, saved };
-}
-
 describe("guardar cotización", () => {
-	it("asigna el siguiente folio al crear", () => {
-		const { repo, saved } = repository([{ ...input, id: "x", folio: "COT-07" }]);
-		const quotation = new SaveQuotationUseCase(repo).execute(input);
+	it("crea con la API, que es quien asigna id y folio", async () => {
+		const { repository, calls } = createFakeQuotationRepository();
 
-		expect(quotation.folio).toBe("COT-08");
-		expect(saved).toEqual([quotation]);
+		const quotation = await new SaveQuotationUseCase(repository).execute(input);
+
+		expect(quotation.folio).toBe("COT-01");
+		expect(calls).toEqual(["create"]);
 	});
 
-	it("conserva id, folio y venta al editar", () => {
+	it("actualiza por id y conserva folio y venta al editar", async () => {
 		const current: Quotation = { ...input, id: "x", folio: "COT-02", saleFolio: "VTA-0001" };
-		const { repo } = repository([current]);
-		const quotation = new SaveQuotationUseCase(repo).execute(
-			{ ...input, status: "Aceptada" },
-			current,
-		);
+		const { repository, calls } = createFakeQuotationRepository([current]);
 
+		const quotation = await new SaveQuotationUseCase(repository).execute({ ...input, status: "Aceptada" }, current);
+
+		expect(calls).toEqual(["update"]);
 		expect(quotation).toMatchObject({ id: "x", folio: "COT-02", saleFolio: "VTA-0001", status: "Aceptada" });
 	});
 });

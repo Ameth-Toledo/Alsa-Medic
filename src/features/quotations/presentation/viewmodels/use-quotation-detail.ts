@@ -2,9 +2,10 @@
 
 import { useCallback } from "react";
 import { notifyDataChanged } from "../../../../shared/hooks/data-events";
-import { useLocalData } from "../../../../shared/hooks/use-local-data";
+import { useRemoteData } from "../../../../shared/hooks/use-remote-data";
 import {
 	changeQuotationStatusUseCase,
+	convertQuotationToSaleUseCase,
 	deleteQuotationUseCase,
 	getQuotationByIdUseCase,
 	getQuotationClientStatementUseCase,
@@ -14,20 +15,17 @@ import type { Quotation } from "../../domain/models/quotation";
 import type { QuotationStatus } from "../../domain/models/quotation-status";
 import type { SaveQuotationInput } from "../../domain/models/save-quotation-input";
 
-/** Datos del detalle: la cotización por id y sus acciones. */
+/** Datos del detalle: la cotización por id y sus acciones (todas lanzan el error de la API). */
 export function useQuotationDetail(id: string | null | undefined) {
-	// `null` mientras no se lee el id: useLocalData lo toma como "cargando".
+	// Mientras `id` es `undefined` (aún no se lee de la URL) la vista sigue en "cargando".
 	const load = useCallback(
-		() => (id === undefined ? null : { quotation: id ? getQuotationByIdUseCase.execute(id) : undefined }),
+		async () => ({ quotation: id ? await getQuotationByIdUseCase.execute(id) : undefined }),
 		[id],
 	);
-	const { data, error, isLoading, reload, retry } = useLocalData(
-		load,
-		"No se pudo cargar la cotización.",
-	);
+	const { data, error, isLoading, reload, retry } = useRemoteData(load, "No se pudo cargar la cotización.");
 
-	const afterChange = () => {
-		reload();
+	const afterChange = async () => {
+		await reload();
 		notifyDataChanged();
 	};
 
@@ -36,19 +34,23 @@ export function useQuotationDetail(id: string | null | undefined) {
 		error,
 		isLoading,
 		retry,
-		changeStatus: (quotation: Quotation, status: QuotationStatus) => {
-			changeQuotationStatusUseCase.execute(quotation, status);
-			afterChange();
+		changeStatus: async (quotation: Quotation, status: QuotationStatus) => {
+			await changeQuotationStatusUseCase.execute(quotation, status);
+			await afterChange();
 		},
-		saveQuotation: (input: SaveQuotationInput, current?: Quotation) => {
-			saveQuotationUseCase.execute(input, current);
-			afterChange();
+		saveQuotation: async (input: SaveQuotationInput, current?: Quotation) => {
+			await saveQuotationUseCase.execute(input, current);
+			await afterChange();
 		},
-		deleteQuotation: (quotation: Quotation) => {
-			deleteQuotationUseCase.execute(quotation.id);
+		deleteQuotation: async (quotation: Quotation) => {
+			await deleteQuotationUseCase.execute(quotation.id);
 			notifyDataChanged();
 		},
-		getClientStatement: (clientName: string) =>
-			getQuotationClientStatementUseCase.execute(clientName),
+		convertToSale: async (quotation: Quotation) => {
+			await convertQuotationToSaleUseCase.execute(quotation);
+			await afterChange();
+		},
+		getClientStatement: (clientName: string, clientId?: string) =>
+			getQuotationClientStatementUseCase.execute(clientName, clientId),
 	};
 }

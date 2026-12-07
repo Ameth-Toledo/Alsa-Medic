@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { answerQuestion } from "../../features/assistant/domain/answer-question";
-import { localSystemSnapshotRepository } from "./local-system-snapshot-repository";
+import { assistantSnapshotFixture } from "./assistant-snapshot.fixture";
 
-/** Sin navegador, los repositorios entregan los datos de ejemplo. */
+/** Se prueba contra una foto fija del sistema; no hace falta servidor. */
 const ask = (question: string) =>
-	answerQuestion(question, localSystemSnapshotRepository.getSnapshot(), "2026-11-28");
+	answerQuestion(question, assistantSnapshotFixture, "2026-11-28");
 
 describe("asistente de demostración", () => {
 	it("separa lo que me deben de lo que debo", () => {
