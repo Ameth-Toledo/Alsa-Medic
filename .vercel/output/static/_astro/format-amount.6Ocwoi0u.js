@@ -1,1 +1,0 @@
-function e(e){return Math.round((e+2**-52)*100)/100}var t=new Intl.NumberFormat(`es-MX`,{minimumFractionDigits:2,maximumFractionDigits:2});function n(n){let r=e(n);return`${r<=-.005?`-`:``}$${t.format(Math.abs(r))}`}export{e as n,n as t};
