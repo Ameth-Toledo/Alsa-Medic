@@ -1,7 +1,7 @@
 // @ts-check
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, envField, fontProviders } from 'astro/config';
-import node from '@astrojs/node';
+import vercel from '@astrojs/vercel';
 
 import tailwindcss from '@tailwindcss/vite';
 
@@ -10,7 +10,7 @@ import react from '@astrojs/react';
 // https://astro.build/config
 export default defineConfig({
   // Las páginas siguen siendo estáticas; solo /api/assistant corre en el servidor.
-  adapter: node({ mode: 'standalone' }),
+  adapter: vercel(),
 
   env: {
     schema: {
