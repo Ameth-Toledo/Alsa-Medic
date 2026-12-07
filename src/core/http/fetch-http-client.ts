@@ -7,9 +7,9 @@ interface ErrorBody {
 }
 
 export interface FetchHttpClientAuth {
-	/** JWT a enviar; si es `null` la petición va sin `Authorization`. */
-	getToken: () => string | null;
-	/** Se llama cuando la API responde 401 a una petición que sí llevaba token. */
+	/** Hay una sesión vigente en el navegador (la cookie HttpOnly no es legible desde JavaScript). */
+	hasSession: () => boolean;
+	/** Se llama cuando la API responde 401 a una petición hecha con sesión. */
 	onUnauthorized: () => void;
 }
 
@@ -45,10 +45,11 @@ export class FetchHttpClient implements HttpClient {
 		body?: unknown,
 	): Promise<HttpResponse<TResponse>> {
 		const headers: Record<string, string> = { "Content-Type": "application/json" };
-		const token = this.auth?.getToken() ?? null;
-		if (token) headers.Authorization = `Bearer ${token}`;
+		const hadSession = this.auth?.hasSession() ?? false;
 
-		const init: RequestInit = { method, headers };
+		// La sesión viaja en la cookie HttpOnly de la API: `include` la manda y la acepta
+		// también cuando el front y la API están en puertos o dominios distintos (desarrollo).
+		const init: RequestInit = { method, headers, credentials: "include" };
 		if (body !== undefined) init.body = JSON.stringify(body);
 
 		let response: Response;
@@ -58,7 +59,7 @@ export class FetchHttpClient implements HttpClient {
 			throw new ApiError(0, "No se pudo conectar con el servidor.");
 		}
 
-		if (response.status === 401 && token) this.auth?.onUnauthorized();
+		if (response.status === 401 && hadSession) this.auth?.onUnauthorized();
 
 		const parsed = (await response.json().catch(() => null)) as TResponse | null;
 		const result: HttpResponse<TResponse> = { status: response.status, ok: response.ok, body: parsed };

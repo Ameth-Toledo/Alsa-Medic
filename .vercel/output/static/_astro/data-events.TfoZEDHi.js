@@ -1,0 +1,1 @@
+var e=`alsa-medic:data-changed`;function t(){window.dispatchEvent(new Event(e))}function n(t){let n=e=>{(e.key===null||e.key.startsWith(`alsa-medic`))&&t()};return window.addEventListener(e,t),window.addEventListener(`storage`,n),()=>{window.removeEventListener(e,t),window.removeEventListener(`storage`,n)}}export{n,t};

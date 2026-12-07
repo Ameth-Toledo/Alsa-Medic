@@ -1,0 +1,1 @@
+function e(e){return`PRY-${String(e).padStart(3,`0`)}`}export{e as t};

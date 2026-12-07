@@ -1,0 +1,1 @@
+var e=[`ene`,`feb`,`mar`,`abr`,`may`,`jun`,`jul`,`ago`,`sep`,`oct`,`nov`,`dic`];function t(t){let[n,r,i]=t.split(`-`).map(Number);return!n||!r||!i?`—`:`${i} ${e[r-1]} ${n}`}function n(e){let t=String(e.getMonth()+1).padStart(2,`0`),n=String(e.getDate()).padStart(2,`0`);return`${e.getFullYear()}-${t}-${n}`}export{n,t};

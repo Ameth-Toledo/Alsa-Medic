@@ -59,12 +59,7 @@ const {
 					// 1. Sesión guardada al iniciar sesión contra la API (ver LoginUseCase).
 					const session = JSON.parse(localStorage.getItem("alsa-medic-session") || "null");
 					// 2. Sesión vigente (tiene token y no ha vencido): se deja ver la página.
-					if (
-						session &&
-						typeof session.token === "string" &&
-						typeof session.expiresAt === "number" &&
-						session.expiresAt > Date.now()
-					)
+					if (session && typeof session.expiresAt === "number" && session.expiresAt > Date.now())
 						return;
 				} catch {
 					// El dato guardado no es JSON válido: se trata como si no hubiera sesión.

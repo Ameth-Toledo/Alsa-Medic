@@ -17,7 +17,7 @@ export class HttpLoginRepository implements LoginRepository {
 
 		const data = response.body;
 		const expiresAt = data?.expires_at ? Date.parse(data.expires_at) : Number.NaN;
-		if (!data?.token || !data.user?.id || !data.user.email || Number.isNaN(expiresAt)) {
+		if (!data?.user?.id || !data.user.email || Number.isNaN(expiresAt)) {
 			throw new Error("La respuesta de autenticación no es válida.");
 		}
 
@@ -25,8 +25,12 @@ export class HttpLoginRepository implements LoginRepository {
 			id: data.user.id,
 			name: data.user.name?.trim() || data.user.email,
 			email: data.user.email,
-			token: data.token,
 			expiresAt,
 		};
+	}
+
+	async logout(): Promise<void> {
+		const response = await this.http.post("/api/v1/auth/logout");
+		if (!response.ok) throw new Error("No se pudo cerrar la sesión.");
 	}
 }

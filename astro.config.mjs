@@ -15,6 +15,8 @@ export default defineConfig({
   env: {
     schema: {
       GROQ_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // URL de la API para validar la sesión desde el servidor (no es secreta, pero no se expone al navegador).
+      API_URL: envField.string({ context: 'server', access: 'public', default: 'http://localhost:8080' }),
       GROQ_MODEL: envField.string({ context: 'server', access: 'secret', default: 'openai/gpt-oss-120b' }),
     },
   },

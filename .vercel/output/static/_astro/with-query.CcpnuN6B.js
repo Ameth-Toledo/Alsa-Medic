@@ -1,0 +1,1 @@
+function e(e,t){let n=new URLSearchParams;for(let[e,r]of Object.entries(t))r!=null&&r!==``&&n.set(e,String(r));let r=n.toString();return r?`${e}?${r}`:e}export{e as t};

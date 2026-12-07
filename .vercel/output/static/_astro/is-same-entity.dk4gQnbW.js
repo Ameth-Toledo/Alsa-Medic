@@ -1,0 +1,1 @@
+import{t as e}from"./text.Dg8MfTP8.js";function t(t,n){return n.id?n.id===t.id:e(n.name,t.name)}export{t};

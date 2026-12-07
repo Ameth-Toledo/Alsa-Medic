@@ -5,4 +5,4 @@ import { loginRepository, sessionRepository } from "./auth-repositories";
 
 export const loginUseCase = new LoginUseCase(loginRepository, sessionRepository);
 export const getCurrentSessionUseCase = new GetCurrentSessionUseCase(sessionRepository);
-export const logoutUseCase = new LogoutUseCase(sessionRepository);
+export const logoutUseCase = new LogoutUseCase(loginRepository, sessionRepository);
