@@ -9,6 +9,7 @@ import { navigationSections } from "@/shared/navigation/domain/models/navigation
 import BlobatarAvatar from "@/shared/components/kit/blobatar-avatar";
 import { getNavigationItemsForReact } from "@/shared/navigation/presentation/viewmodels/use-navigation-react";
 import NotificationsPanel from "@/shared/notifications/presentation/components/notifications-panel";
+import { useNotifications } from "@/shared/notifications/presentation/viewmodels/use-notifications";
 import {
 	AnimatedSidebar,
 	AnimatedSidebarClose,
@@ -47,6 +48,7 @@ export default function DashboardShell({
 }: DashboardShellProps) {
 	const [theme, setTheme] = useState<"dark" | "light">("dark");
 	const [notificationsOpen, setNotificationsOpen] = useState(false);
+	const notifications = useNotifications();
 	const breadcrumb = useCurrentBreadcrumb();
 	const todayLabel = useTodayLabel();
 	useVisualViewport();
@@ -194,9 +196,17 @@ export default function DashboardShell({
 							aria-expanded={notificationsOpen}
 							aria-controls="notifications-panel"
 							title="Notificaciones"
-							className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+							className="relative inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
 						>
 							<Bell aria-hidden="true" className="size-4" />
+							{notifications.unread > 0 && (
+								<span
+									aria-label={`${notifications.unread} sin leer`}
+									className="absolute right-1 top-1 inline-flex min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-4 text-white"
+								>
+									{notifications.unread > 9 ? "9+" : notifications.unread}
+								</span>
+							)}
 						</button>
 						<a
 							href="/configuracion"
@@ -240,6 +250,7 @@ export default function DashboardShell({
 			<NotificationsPanel
 				open={notificationsOpen}
 				onClose={() => setNotificationsOpen(false)}
+				notifications={notifications}
 			/>
 		</AnimatedSidebarProvider>
 	);
