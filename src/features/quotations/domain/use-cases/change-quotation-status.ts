@@ -5,9 +5,7 @@ import type { QuotationRepository } from "../repositories/quotation-repository";
 export class ChangeQuotationStatusUseCase {
 	constructor(private readonly repository: QuotationRepository) {}
 
-	execute(quotation: Quotation, status: QuotationStatus): Quotation {
-		const updated = { ...quotation, status };
-		this.repository.saveQuotation(updated);
-		return updated;
+	execute(quotation: Quotation, status: QuotationStatus): Promise<Quotation> {
+		return this.repository.changeStatus(quotation.id, status);
 	}
 }

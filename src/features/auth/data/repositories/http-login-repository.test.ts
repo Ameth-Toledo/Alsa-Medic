@@ -1,16 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { HttpClient } from "../../../../core/http/http-client";
 import type { HttpResponse } from "../../../../core/http/http-response";
+import { createRecordingHttpClient } from "../../../../core/http/recording-http-client";
 import { HttpLoginRepository } from "./http-login-repository";
 
 function setup(response: HttpResponse<unknown>) {
-	const calls: { path: string; body: unknown }[] = [];
-	const http: HttpClient = {
-		async post<TResponse>(path: string, body: unknown): Promise<HttpResponse<TResponse>> {
-			calls.push({ path, body });
-			return response as HttpResponse<TResponse>;
-		},
-	};
+	const { http, calls } = createRecordingHttpClient(() => response);
 
 	return { repository: new HttpLoginRepository(http), calls };
 }
@@ -35,7 +29,7 @@ describe("HttpLoginRepository", () => {
 			token: "jwt",
 			expiresAt: Date.parse("2026-12-02T12:00:00Z"),
 		});
-		expect(calls).toEqual([{ path: "/api/v1/auth/login", body: credentials }]);
+		expect(calls).toEqual([{ method: "POST", path: "/api/v1/auth/login", body: credentials }]);
 	});
 
 	it("usa el correo como nombre cuando la API no lo envía", async () => {

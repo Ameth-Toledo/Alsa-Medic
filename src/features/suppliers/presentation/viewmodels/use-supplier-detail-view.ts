@@ -5,13 +5,12 @@ import { useQueryParam } from "../../../../shared/hooks/use-query-param";
 import { useBreadcrumb } from "../../../../shared/navigation/presentation/breadcrumb-store";
 import type { SupplierMovement } from "../../domain/models/supplier-movement";
 import type { SupplierDetailModalState } from "../models/supplier-detail-modal-state";
-import type { SupplierLedgerActions } from "../models/supplier-ledger-actions";
 import { useSupplierDetail } from "./use-supplier-detail";
 
 /** Estado de la pantalla: qué proveedor se ve y qué modal está abierta. */
-export function useSupplierDetailView(actions: SupplierLedgerActions) {
+export function useSupplierDetailView() {
 	const supplierId = useQueryParam("id");
-	const supplierDetail = useSupplierDetail(supplierId, actions);
+	const supplierDetail = useSupplierDetail(supplierId);
 	const [modal, setModal] = useState<SupplierDetailModalState>(null);
 	const detail = supplierDetail.data?.detail;
 	useBreadcrumb("Proveedores", "/proveedores", detail?.supplier.name ?? null);
@@ -31,16 +30,15 @@ export function useSupplierDetailView(actions: SupplierLedgerActions) {
 		closeModal,
 		askDeleteMovement: (movement: SupplierMovement) =>
 			setModal({ kind: "delete-movement", movement }),
-		confirmDeleteMovement: (movement: SupplierMovement) => {
-			if (movement.canDelete || movement.kind === "payment") {
-				if (movement.kind === "purchase") supplierDetail.deletePurchase(movement.record);
-				else supplierDetail.deletePayment(movement.record);
-			}
+		/** Lanza el error de la API (p. ej. un pago que dejaría la compra sin cubrir) para que el diálogo lo muestre. */
+		confirmDeleteMovement: async (movement: SupplierMovement) => {
+			if (movement.kind === "purchase") await supplierDetail.deletePurchase(movement.record);
+			else await supplierDetail.deletePayment(movement.record);
 			closeModal();
 		},
-		confirmDeleteSupplier: () => {
+		confirmDeleteSupplier: async () => {
 			if (!detail) return;
-			supplierDetail.deleteSupplier(detail.supplier.id);
+			await supplierDetail.deleteSupplier(detail.supplier.id);
 			window.location.assign("/proveedores");
 		},
 	};

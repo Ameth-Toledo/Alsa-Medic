@@ -4,7 +4,7 @@ import type { SaleRepository } from "../repositories/sale-repository";
 export class GetSalesUseCase {
 	constructor(private readonly repository: SaleRepository) {}
 
-	execute(): Sale[] {
+	execute(): Promise<Sale[]> {
 		return this.repository.getSales();
 	}
 }

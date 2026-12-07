@@ -1,20 +1,31 @@
+import { isSameEntity } from "../../../../core/lib/is-same-entity";
 import type { QuotationClientSale } from "../../domain/models/quotation-client-sale";
 import type { QuotationClientSalesPort } from "../../domain/repositories/quotation-client-sales-port";
-import type { SaleRecord } from "../models/sale-record";
-import type { SalesSource } from "../models/sales-source";
 
-export class QuotationClientSalesAdapter<T extends SaleRecord>
-	implements QuotationClientSalesPort
-{
+interface SaleSummary {
+	folio: string;
+	date: string;
+	client: string;
+	clientId?: string;
+	total: number;
+	paid: number;
+}
+
+interface SalesSource {
+	getSales(): Promise<SaleSummary[]>;
+}
+
+export class QuotationClientSalesAdapter implements QuotationClientSalesPort {
 	constructor(
-		private readonly source: SalesSource<T>,
-		private readonly getBalance: (sale: T) => number,
+		private readonly source: SalesSource,
+		private readonly getBalance: (sale: SaleSummary) => number,
 	) {}
 
-	getSalesByClient(clientName: string): QuotationClientSale[] {
-		return this.source
-			.getSales()
-			.filter((sale) => sale.client === clientName)
+	async getSalesByClient(clientName: string, clientId?: string): Promise<QuotationClientSale[]> {
+		const target = { id: clientId ?? "", name: clientName };
+
+		return (await this.source.getSales())
+			.filter((sale) => isSameEntity(target, { id: sale.clientId, name: sale.client }))
 			.map((sale) => ({
 				folio: sale.folio,
 				date: sale.date,

@@ -40,6 +40,12 @@ export default function NewSaleModal(props: NewSaleModalProps) {
 				</>
 			}
 		>
+			{(sale.optionsError || sale.submitError) && (
+				<p role="alert" className="mb-4 text-xs text-red-600 dark:text-red-400">
+					{sale.submitError || sale.optionsError}
+				</p>
+			)}
+
 			<div className="grid gap-4 @sm:grid-cols-2">
 				<div className="space-y-1">
 					<label htmlFor="sale-client" className="text-xs text-muted-foreground">

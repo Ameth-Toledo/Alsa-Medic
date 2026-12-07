@@ -1,6 +1,4 @@
 import { GetTaxesOverviewUseCase } from "../domain/use-cases/get-taxes-overview";
-import { taxPurchaseRepository } from "./tax-repository";
+import { taxesRepository } from "./taxes-repository";
 
-export const getTaxesOverviewUseCase = new GetTaxesOverviewUseCase(
-	taxPurchaseRepository,
-);
+export const getTaxesOverviewUseCase = new GetTaxesOverviewUseCase(taxesRepository);

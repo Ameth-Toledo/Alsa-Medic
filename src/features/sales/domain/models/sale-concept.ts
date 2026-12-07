@@ -5,4 +5,6 @@ export interface SaleConcept {
 	type: SaleConceptType;
 	quantity: number;
 	unitPrice: number;
+	/** Producto del inventario del que sale la mercancía; sin él la línea es libre. */
+	productId?: string;
 }

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { filterQuotations } from "./filter-quotations";
-import { getNextQuotationFolio } from "./get-next-quotation-folio";
 import { getQuotationTotals } from "./get-quotation-totals";
 import { getQuotationValidUntil } from "./get-quotation-valid-until";
 import { getQuotationsSummary } from "./get-quotations-summary";
@@ -58,12 +57,6 @@ describe("reglas de cotizaciones", () => {
 
 	it("ordena de la más reciente a la más antigua", () => {
 		expect(sortQuotations(quotations).map((item) => item.id)).toEqual(["c", "d", "b", "a"]);
-	});
-
-	it("genera el folio consecutivo", () => {
-		expect(getNextQuotationFolio([])).toBe("COT-01");
-		expect(getNextQuotationFolio(quotations)).toBe("COT-05");
-		expect(getNextQuotationFolio([{ folio: "COT-999" }])).toBe("COT-1000");
 	});
 
 	it("vigente hasta = fecha + días de vigencia", () => {

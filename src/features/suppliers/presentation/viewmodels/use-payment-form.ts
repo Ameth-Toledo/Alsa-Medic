@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "../../../../core/http/api-error";
 import { useRef, useState } from "react";
 import { toIsoDate } from "../../../../core/lib/format-date";
 import type { PaymentForm } from "../../domain/models/payment-form";
@@ -23,7 +24,7 @@ export function usePaymentForm({ balance, onClose, onSave }: PaymentFormOptions)
 		setForm((current) => ({ ...current, ...patch }));
 	};
 
-	const submit = () => {
+	const submit = async () => {
 		if (savingRef.current) return;
 
 		const nextErrors = validatePayment(form, balance);
@@ -33,10 +34,10 @@ export function usePaymentForm({ balance, onClose, onSave }: PaymentFormOptions)
 		savingRef.current = true;
 		setIsSaving(true);
 		try {
-			onSave(form);
+			await onSave(form);
 			onClose();
-		} catch {
-			setSaveError("No se pudo registrar el pago. Inténtalo de nuevo.");
+		} catch (error) {
+			setSaveError(getErrorMessage(error, "No se pudo registrar el pago. Inténtalo de nuevo."));
 			savingRef.current = false;
 			setIsSaving(false);
 		}

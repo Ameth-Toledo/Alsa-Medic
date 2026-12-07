@@ -101,9 +101,9 @@ export function useInventoryView() {
 		setIsMovementOpen(true);
 	};
 
-	const confirmDelete = () => {
+	const confirmDelete = async () => {
 		if (!deleteModal) return;
-		deleteProduct(deleteModal.product.id);
+		await deleteProduct(deleteModal.product.id);
 		setDeleteModal(null);
 	};
 

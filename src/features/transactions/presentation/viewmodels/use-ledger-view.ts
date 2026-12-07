@@ -31,6 +31,7 @@ export function useLedgerView() {
 	const today = toIsoDate(new Date());
 	const transactions = data?.transactions;
 	const projects = data?.projects;
+	const allCategories = data?.categories;
 
 	const filtered = useMemo(
 		() => (transactions ? filterTransactions(transactions, filters, today) : []),
@@ -38,8 +39,8 @@ export function useLedgerView() {
 	);
 	const totals = useMemo(() => getTransactionTotals(filtered), [filtered]);
 	const categories = useMemo(
-		() => (transactions ? getFilterCategories(transactions, filters.type) : []),
-		[transactions, filters.type],
+		() => (transactions && allCategories ? getFilterCategories(allCategories, transactions, filters.type) : []),
+		[transactions, allCategories, filters.type],
 	);
 
 	const currentPage = Math.min(
@@ -71,6 +72,7 @@ export function useLedgerView() {
 		retry,
 		isEmpty: !transactions || transactions.length === 0,
 		projects: projects ?? [],
+		formCategories: allCategories ?? [],
 		categories,
 		filters,
 		hasFilters: JSON.stringify(filters) !== JSON.stringify(emptyTransactionFilters),
@@ -94,8 +96,9 @@ export function useLedgerView() {
 			saveTransaction(form, modal?.transaction),
 		askDelete: setToDelete,
 		cancelDelete: () => setToDelete(null),
-		confirmDelete: () => {
-			if (toDelete) deleteTransaction(toDelete);
+		confirmDelete: async () => {
+			if (!toDelete) return;
+			await deleteTransaction(toDelete);
 			setToDelete(null);
 		},
 	};

@@ -5,13 +5,13 @@ import type { InventoryRepository } from "../repositories/inventory-repository";
 export class GetInventoryOverviewUseCase {
 	constructor(private readonly repository: InventoryRepository) {}
 
-	execute(): InventoryOverview {
-		const products = [...this.repository.getProducts()].sort(
-			(a, b) => a.number - b.number,
-		);
-		const movements = [...this.repository.getMovements()].sort(
-			(a, b) => b.date.localeCompare(a.date) || b.number - a.number,
-		);
+	async execute(): Promise<InventoryOverview> {
+		const [loadedProducts, loadedMovements] = await Promise.all([
+			this.repository.getProducts(),
+			this.repository.getMovements(),
+		]);
+		const products = [...loadedProducts].sort((a, b) => a.number - b.number);
+		const movements = [...loadedMovements].sort((a, b) => b.date.localeCompare(a.date) || b.number - a.number);
 
 		return { products, movements, summary: getInventorySummary(products) };
 	}

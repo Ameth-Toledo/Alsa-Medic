@@ -1,13 +1,14 @@
 import type { QuotationProduct } from "../../domain/models/quotation-product";
 import type { QuotationProductsPort } from "../../domain/repositories/quotation-products-port";
-import type { ProductsSource } from "../models/products-source";
+
+interface ProductsSource {
+	getProducts(): Promise<{ id: string; name: string; price: number }[]>;
+}
 
 export class QuotationProductsAdapter implements QuotationProductsPort {
 	constructor(private readonly source: ProductsSource) {}
 
-	getProducts(): QuotationProduct[] {
-		return this.source
-			.getProducts()
-			.map(({ id, name, price }) => ({ id, name, price }));
+	async getProducts(): Promise<QuotationProduct[]> {
+		return (await this.source.getProducts()).map(({ id, name, price }) => ({ id, name, price }));
 	}
 }

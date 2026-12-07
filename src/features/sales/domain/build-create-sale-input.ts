@@ -9,11 +9,16 @@ export function buildCreateSaleInput(
 	clients: SaleClient[],
 	projects: SaleProject[],
 ): CreateSaleInput {
+	const client = clients.find((item) => item.id === form.client);
+	const project = form.project
+		? projects.find((item) => item.id === form.project)
+		: undefined;
+
 	return {
-		client: clients.find((item) => item.id === form.client)?.name ?? form.client,
-		project: form.project
-			? projects.find((item) => item.id === form.project)?.name
-			: undefined,
+		client: client?.name ?? form.client,
+		clientId: client?.id,
+		project: project?.name,
+		projectId: project?.id,
 		date: form.date,
 		notes: form.notes.trim() || undefined,
 		concepts: form.lines.map((line) => ({
@@ -21,6 +26,7 @@ export function buildCreateSaleInput(
 			type: line.type,
 			quantity: Number(line.quantity),
 			unitPrice: Number(line.unitPrice),
+			productId: line.catalogId === "manual" ? undefined : line.catalogId,
 		})),
 	};
 }

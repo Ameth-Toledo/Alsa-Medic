@@ -6,18 +6,10 @@ import type { CreditRepository } from "../repositories/credit-repository";
 export class GetCreditsOverviewUseCase {
 	constructor(private readonly repository: CreditRepository) {}
 
-	execute(): CreditsOverview {
-		const credits = [...this.repository.getCredits()].sort(
-			(a, b) => b.number - a.number,
-		);
-		const figures = Object.fromEntries(
-			credits.map((credit) => [credit.id, getCreditFigures(credit)]),
-		);
+	async execute(): Promise<CreditsOverview> {
+		const credits = [...(await this.repository.getCredits())].sort((a, b) => b.number - a.number);
+		const figures = Object.fromEntries(credits.map((credit) => [credit.id, getCreditFigures(credit)]));
 
-		return {
-			credits,
-			figures,
-			summary: getCreditsSummary(Object.values(figures)),
-		};
+		return { credits, figures, summary: getCreditsSummary(Object.values(figures)) };
 	}
 }

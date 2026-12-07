@@ -1,80 +1,64 @@
 import { describe, expect, it } from "vitest";
-import type { InventoryMovement } from "../models/inventory-movement";
-import type { InventoryProductForm } from "../models/inventory-product-form";
 import type { InventoryProduct } from "../models/inventory-product";
-import type { InventoryRepository } from "../repositories/inventory-repository";
-import { SaveInventoryProductUseCase } from "./save-inventory-product";
+import type { InventoryProductForm } from "../models/inventory-product-form";
+import { createFakeInventoryRepository } from "./fake-inventory-repository";
+import { buildInventoryProductInput, SaveInventoryProductUseCase } from "./save-inventory-product";
 
 const form: InventoryProductForm = {
-	name: "Producto",
-	sku: " SKU-1 ",
-	unit: "pza",
-	stock: "10",
-	minimumStock: "2",
-	cost: "4",
-	price: "10",
+	name: "  Jeringa 10 ml ",
+	sku: " jer-10 ",
+	unit: "",
+	stock: "12",
+	minimumStock: "3",
+	cost: "10.005",
+	price: "25",
 	projectId: "",
 };
 
-function createRepository(products: InventoryProduct[] = []) {
-	const movements: InventoryMovement[] = [];
-	const repository: InventoryRepository = {
-		getProducts: () => products,
-		saveProduct: (product) => {
-			const index = products.findIndex((item) => item.id === product.id);
-			if (index >= 0) products[index] = product;
-			else products.push(product);
-		},
-		deleteProduct: (productId) => {
-			const index = products.findIndex((item) => item.id === productId);
-			if (index >= 0) products.splice(index, 1);
-		},
-		getMovements: () => movements,
-		saveMovement: (movement) => movements.push(movement),
-		deleteMovementsForProduct: () => {},
-	};
-
-	return { repository, movements };
-}
+const current: InventoryProduct = {
+	id: "prd-1",
+	number: 1,
+	name: "Jeringa",
+	unit: "pza",
+	stock: 5,
+	minimumStock: 1,
+	cost: 1,
+	price: 2,
+	createdAt: "2026-01-01",
+};
 
 describe("guardar producto de inventario", () => {
-	it("crea la existencia inicial como entrada", () => {
-		const { repository, movements } = createRepository();
-		const product = new SaveInventoryProductUseCase(repository).execute(form);
-
-		expect(product).toMatchObject({ id: "prd-1", sku: "SKU-1", stock: 10 });
-		expect(movements[0]).toMatchObject({
-			productId: "prd-1",
-			type: "Entrada",
-			quantity: 10,
-			note: "Existencia inicial",
+	it("limpia el formulario: SKU en mayúsculas, unidad por defecto y precios a centavos", () => {
+		expect(buildInventoryProductInput(form)).toEqual({
+			name: "Jeringa 10 ml",
+			sku: "JER-10",
+			unit: "pza",
+			stock: 12,
+			minimumStock: 3,
+			cost: 10.01,
+			price: 25,
+			projectId: undefined,
 		});
 	});
 
-	it("registra un ajuste al editar la existencia", () => {
-		const current: InventoryProduct = {
-			id: "prd-1",
-			number: 1,
-			name: "Producto",
-			unit: "pza",
-			stock: 10,
-			minimumStock: 2,
-			cost: 4,
-			price: 10,
-			createdAt: "2026-01-01",
-		};
-		const { repository, movements } = createRepository([current]);
+	it("crea mandando la fecha de hoy para el movimiento de existencia inicial", async () => {
+		const { repository, created } = createFakeInventoryRepository();
 
-		new SaveInventoryProductUseCase(repository).execute(
-			{ ...form, stock: "7" },
-			current,
-		);
+		await new SaveInventoryProductUseCase(repository).execute(form, undefined, new Date(2026, 11, 6));
 
-		expect(movements[0]).toMatchObject({
-			productId: "prd-1",
-			type: "Salida",
-			quantity: 3,
-			note: "Ajuste de existencia",
-		});
+		expect(created).toHaveLength(1);
+		expect(created[0].movementDate).toBe("2026-12-06");
+		expect(created[0].input).toMatchObject({ name: "Jeringa 10 ml", stock: 12 });
+	});
+
+	it("actualiza por id; el ajuste de existencia lo registra la API, no el frontend", async () => {
+		const { repository, updated, created } = createFakeInventoryRepository([current]);
+
+		const saved = await new SaveInventoryProductUseCase(repository).execute(form, current, new Date(2026, 11, 6));
+
+		expect(created).toHaveLength(0);
+		expect(updated).toHaveLength(1);
+		expect(updated[0]).toMatchObject({ id: "prd-1", movementDate: "2026-12-06" });
+		expect(saved).toMatchObject({ id: "prd-1", stock: 12 });
 	});
 });

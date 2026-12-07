@@ -1,4 +1,4 @@
-import { useLocalData } from "../../../../shared/hooks/use-local-data";
+import { useRemoteData } from "../../../../shared/hooks/use-remote-data";
 import { getReportsOverviewUseCase } from "../../di/report-use-cases";
 
 function loadReports() {
@@ -6,7 +6,7 @@ function loadReports() {
 }
 
 export function useReports() {
-	return useLocalData(
+	return useRemoteData(
 		loadReports,
 		"No se pudieron cargar los reportes.",
 	);

@@ -6,5 +6,6 @@ export interface QuotationModalProps {
 	/** Cotización a editar; sin ella, la ventana crea una nueva. */
 	quotation?: Quotation;
 	onClose: () => void;
-	onSave: (input: SaveQuotationInput, current?: Quotation) => void;
+	/** Debe lanzar si no se pudo guardar; el formulario muestra el motivo y se queda abierto. */
+	onSave: (input: SaveQuotationInput, current?: Quotation) => Promise<void>;
 }

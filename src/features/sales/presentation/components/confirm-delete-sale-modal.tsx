@@ -6,6 +6,8 @@ interface ConfirmDeleteSaleModalProps {
 	sale: Sale | undefined;
 	onClose: () => void;
 	onConfirm: () => void;
+	/** Por qué falló el borrado, si falló. */
+	error?: string;
 }
 
 export default function ConfirmDeleteSaleModal({
@@ -13,6 +15,7 @@ export default function ConfirmDeleteSaleModal({
 	sale,
 	onClose,
 	onConfirm,
+	error,
 }: ConfirmDeleteSaleModalProps) {
 	const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -49,6 +52,11 @@ export default function ConfirmDeleteSaleModal({
 				La venta se eliminará junto con sus abonos y el ingreso generado en Ingresos y
 				Egresos. Esta acción no se puede deshacer.
 			</p>
+			{error && (
+				<p role="alert" className="mt-3 text-xs text-red-600 dark:text-red-400">
+					{error}
+				</p>
+			)}
 		</SalesModal>
 	);
 }

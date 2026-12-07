@@ -1,9 +1,5 @@
-import { saleRepository } from "../../sales/di/sale-repository";
-import { getSaleBalanceUseCase } from "../../sales/di/sale-use-cases";
-import { ClientSalesAdapter } from "../data/repositories/client-sales-adapter";
+import { httpClient } from "../../../core/http/di/http-client";
+import { HttpClientSalesAdapter } from "../data/repositories/http-client-sales-adapter";
 import type { ClientSalesPort } from "../domain/repositories/client-sales-port";
 
-export const clientSalesPort: ClientSalesPort = new ClientSalesAdapter(
-	saleRepository,
-	(sale) => getSaleBalanceUseCase.execute(sale),
-);
+export const clientSalesPort: ClientSalesPort = new HttpClientSalesAdapter(httpClient);

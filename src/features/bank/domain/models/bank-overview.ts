@@ -7,6 +7,8 @@ export interface BankOverview {
 	totals: CashTotals;
 	creditIncome: number;
 	creditPayments: number;
+	/** Σ costo × existencia del inventario. */
+	inventoryCost: number;
 	cashFlow: MonthlyCashFlow[];
 	/** Resumen del mes actual frente a los anteriores. */
 	trend: MonthlyTrend;

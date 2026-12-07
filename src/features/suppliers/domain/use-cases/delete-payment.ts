@@ -1,18 +1,11 @@
 import type { SupplierPayment } from "../models/supplier-payment";
-import type { SupplierExpenseGateway } from "../repositories/supplier-expense-gateway";
 import type { SupplierLedgerRepository } from "../repositories/supplier-ledger-repository";
 
 export class DeletePaymentUseCase {
-	constructor(
-		private readonly ledger: SupplierLedgerRepository,
-		private readonly expenses: SupplierExpenseGateway,
-	) {}
+	constructor(private readonly ledger: SupplierLedgerRepository) {}
 
-	/** Al eliminar el pago también se elimina su egreso. */
-	execute(payment: SupplierPayment) {
-		if (payment.transactionId) {
-			this.expenses.removeExpense(payment.transactionId);
-		}
-		this.ledger.deletePayment(payment.id);
+	/** La API elimina también el egreso del pago. */
+	execute(payment: SupplierPayment): Promise<void> {
+		return this.ledger.deletePayment(payment.id);
 	}
 }

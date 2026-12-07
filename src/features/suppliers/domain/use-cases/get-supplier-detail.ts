@@ -13,20 +13,22 @@ export class GetSupplierDetailUseCase {
 	) {}
 
 	/** `undefined` si el proveedor no existe. */
-	execute(id: string): SupplierDetail | undefined {
-		const supplier = this.suppliers.getSuppliers().find((item) => item.id === id);
+	async execute(id: string): Promise<SupplierDetail | undefined> {
+		const supplier = await this.suppliers.getSupplier(id);
 		if (!supplier) return undefined;
 
-		const purchases = this.ledger.getPurchases().filter((item) => item.supplierId === id);
-		const payments = this.ledger.getPayments().filter((item) => item.supplierId === id);
+		const [{ purchases, payments }, products] = await Promise.all([
+			this.ledger.getLedger(supplier.id),
+			this.inventory.getProducts(),
+		]);
 
 		return {
 			supplier,
 			purchases,
 			payments,
 			movements: getSupplierMovements(purchases, payments),
-			balance: getSupplierBalance(id, purchases, payments),
-			products: this.inventory.getProducts(),
+			balance: getSupplierBalance(supplier.id, purchases, payments),
+			products,
 		};
 	}
 }

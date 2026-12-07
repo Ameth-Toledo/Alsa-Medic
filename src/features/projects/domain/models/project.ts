@@ -7,7 +7,9 @@ export interface Project {
 	name: string;
 	kind: ProjectKind;
 	status: ProjectStatus;
+	/** Nombre del cliente principal, para mostrarlo. */
 	client?: string;
+	clientId?: string;
 	incomeGoal: number;
 	startDate?: string;
 	targetDate?: string;

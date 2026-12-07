@@ -5,5 +5,6 @@ import type { PurchaseForm } from "../../domain/models/purchase-form";
 export interface PurchaseFormOptions {
 	products: InventoryProduct[];
 	onClose: () => void;
-	onSave: (form: PurchaseForm) => void;
+	/** Debe lanzar si no se pudo registrar; el formulario muestra el motivo y se queda abierto. */
+	onSave: (form: PurchaseForm) => Promise<void>;
 }

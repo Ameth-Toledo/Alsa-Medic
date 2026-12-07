@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import type { TaxPeriod } from "../../domain/models/tax-period";
-import { useLocalData } from "../../../../shared/hooks/use-local-data";
+import { useRemoteData } from "../../../../shared/hooks/use-remote-data";
 import { getTaxesOverviewUseCase } from "../../di/tax-use-cases";
 import { downloadTaxesCsv } from "../lib/download-taxes-csv";
 
@@ -12,7 +12,7 @@ export function useTaxes() {
 		() => getTaxesOverviewUseCase.execute(period),
 		[period],
 	);
-	const { data, error, isLoading, retry } = useLocalData(
+	const { data, error, isLoading, retry } = useRemoteData(
 		loadTaxes,
 		"No se pudieron cargar los impuestos.",
 	);

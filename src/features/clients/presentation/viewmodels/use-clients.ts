@@ -1,7 +1,7 @@
 "use client";
 
 import { notifyDataChanged } from "../../../../shared/hooks/data-events";
-import { useLocalData } from "../../../../shared/hooks/use-local-data";
+import { useRemoteData } from "../../../../shared/hooks/use-remote-data";
 import {
 	getClientsOverviewUseCase,
 	saveClientUseCase,
@@ -15,14 +15,15 @@ function loadClients() {
 
 /** Datos de Clientes: carga y guardado. */
 export function useClients() {
-	const { data, error, isLoading, reload, retry } = useLocalData(
+	const { data, error, isLoading, reload, retry } = useRemoteData(
 		loadClients,
 		"No se pudieron cargar los clientes.",
 	);
 
-	const saveClient = (form: ClientForm, current?: Client) => {
-		saveClientUseCase.execute(form, current);
-		reload();
+	/** Lanza el error de la API (por ejemplo, un nombre repetido) para que el formulario lo muestre. */
+	const saveClient = async (form: ClientForm, current?: Client) => {
+		await saveClientUseCase.execute(form, current);
+		await reload();
 		notifyDataChanged();
 	};
 

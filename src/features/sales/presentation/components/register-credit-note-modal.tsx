@@ -15,7 +15,7 @@ interface RegisterCreditNoteModalProps {
 	open: boolean;
 	sale: Sale | undefined;
 	onClose: () => void;
-	onApply: (input: RegisterCreditNoteInput) => RegisterPaymentResult;
+	onApply: (input: RegisterCreditNoteInput) => Promise<RegisterPaymentResult>;
 }
 
 interface CreditNoteErrors {
@@ -64,7 +64,7 @@ export default function RegisterCreditNoteModal({
 		setIsSaving(false);
 	}, [open, sale]);
 
-	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		if (!sale || isSaving) return;
 
@@ -84,7 +84,7 @@ export default function RegisterCreditNoteModal({
 
 		setIsSaving(true);
 		try {
-			const result = onApply({
+			const result = await onApply({
 				folio: sale.folio,
 				amount: value,
 				date,

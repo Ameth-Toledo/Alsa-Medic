@@ -5,9 +5,9 @@ import type { ProjectRepository } from "../repositories/project-repository";
 export class GetProjectOptionsUseCase {
 	constructor(private readonly repository: ProjectRepository) {}
 
-	execute(): ProjectOption[] {
-		return [...this.repository.getProjects()]
-			.sort((a, b) => a.number - b.number)
-			.map(({ id, name }) => ({ id, name }));
+	async execute(): Promise<ProjectOption[]> {
+		const projects = await this.repository.getProjects();
+
+		return [...projects].sort((a, b) => a.number - b.number).map(({ id, name }) => ({ id, name }));
 	}
 }

@@ -2,25 +2,19 @@
 
 import { useMemo, useState } from "react";
 import { getAxisTicks, getMonthLabel } from "../../../../core/lib/chart-axis";
-import { useLocalData } from "../../../../shared/hooks/use-local-data";
-import {
-	getBankOverviewUseCase,
-	getInventoryCostUseCase,
-} from "../../di/bank-use-cases";
+import { useRemoteData } from "../../../../shared/hooks/use-remote-data";
+import { getBankOverviewUseCase } from "../../di/bank-use-cases";
 import type { CashFlowPoint } from "../models/cash-flow-point";
 import type { TrendBar } from "../models/trend-bar";
 import { getSparklineBars } from "../sparkline-bars";
 
 function loadBank() {
-	return {
-		...getBankOverviewUseCase.execute(new Date()),
-		inventoryCost: getInventoryCostUseCase.execute(),
-	};
+	return getBankOverviewUseCase.execute(new Date());
 }
 
 /** Estado de la pantalla: datos, gráfica lista para pintar y modal. */
 export function useBankView() {
-	const { data, error, isLoading, reload, retry } = useLocalData(
+	const { data, error, isLoading, reload, retry } = useRemoteData(
 		loadBank,
 		"No se pudo cargar Bancos.",
 	);

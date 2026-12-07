@@ -1,7 +1,6 @@
-import { getLowStock } from "../viewmodels/use-low-stock";
+import type { LowStockItem } from "../../domain/models/low-stock-item";
 
-export default function LowStockPanel() {
-	const items = getLowStock();
+export default function LowStockPanel({ items }: { items: LowStockItem[] }) {
 
 	return (
 		<section className="rounded-xl border border-border bg-background p-5">

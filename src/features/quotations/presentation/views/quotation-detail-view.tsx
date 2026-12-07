@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ExternalLink, FileDown, FileText, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, ReceiptText, FileDown, FileText, Pencil, Trash2 } from "lucide-react";
 import Badge from "../../../../shared/components/kit/badge";
 import ConfirmDialog from "../../../../shared/components/kit/confirm-dialog";
 import {
@@ -65,6 +65,12 @@ export default function QuotationDetailView() {
 							<FileText aria-hidden="true" className="size-4" />
 							Estado de cuenta
 						</button>
+						{view.canConvert && (
+							<button type="button" onClick={view.openConvert} className={buttonStyles.secondary}>
+								<ReceiptText aria-hidden="true" className="size-4" />
+								Convertir en venta
+							</button>
+						)}
 						{view.isConverted && view.saleHref && (
 							<a href={view.saleHref} className={buttonStyles.secondary}>
 								<ExternalLink aria-hidden="true" className="size-4" />
@@ -98,6 +104,12 @@ export default function QuotationDetailView() {
 					<Badge tone="amber">{view.validUntilLabel}</Badge>
 				</div>
 			</ViewHeader>
+
+			{view.convertError && (
+				<p role="alert" className="rounded-lg bg-red-500/10 p-3 text-xs text-red-700 dark:text-red-300">
+					{view.convertError}
+				</p>
+			)}
 
 			<DetailLayout
 				aside={
@@ -143,6 +155,16 @@ export default function QuotationDetailView() {
 				onClose={view.closeModal}
 				onSave={view.saveQuotation}
 			/>
+			{view.modal === "convert" && (
+				<ConfirmDialog
+					title={`Convertir ${quotation.folio} en venta`}
+					message={`Se creará una venta para ${quotation.clientName} con los conceptos de esta cotización y quedará pendiente de cobro.`}
+					onCancel={view.closeModal}
+					confirmLabel="Convertir"
+					tone="primary"
+					onConfirm={view.confirmConvert}
+				/>
+			)}
 			{view.modal === "delete" && (
 				<ConfirmDialog
 					title={`Eliminar ${quotation.folio}`}

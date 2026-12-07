@@ -1,8 +1,7 @@
 import { formatAmount } from "@/core/lib/format-amount";
-import { getAccountsReceivable } from "../viewmodels/use-accounts-receivable";
+import type { AccountReceivable } from "../../domain/models/account-receivable";
 
-export default function AccountsReceivablePanel() {
-	const accounts = getAccountsReceivable();
+export default function AccountsReceivablePanel({ accounts }: { accounts: AccountReceivable[] }) {
 
 	return (
 		<section className="rounded-xl border border-border bg-background p-5">

@@ -1,6 +1,6 @@
 import { formatAmount } from "@/core/lib/format-amount";
 import type { RecentSaleStatus } from "../../domain/models/recent-sale-status";
-import { getRecentSales } from "../viewmodels/use-recent-sales";
+import type { RecentSale } from "../../domain/models/recent-sale";
 
 function statusClass(status: RecentSaleStatus) {
 	return status === "Pagado"
@@ -8,8 +8,7 @@ function statusClass(status: RecentSaleStatus) {
 		: "text-amber-600 dark:text-amber-400";
 }
 
-export default function RecentSalesTable() {
-	const sales = getRecentSales();
+export default function RecentSalesTable({ sales }: { sales: RecentSale[] }) {
 
 	return (
 		<section className="rounded-xl border border-border bg-background p-5">

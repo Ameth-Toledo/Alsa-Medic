@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "../../../../core/http/api-error";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { toIsoDate } from "../../../../core/lib/format-date";
 import { parseAmount } from "../../../../core/lib/text";
@@ -43,7 +44,7 @@ export function useCreditPaymentForm(options: CreditPaymentFormOptions) {
 		setForm((current) => ({ ...current, ...patch }));
 	};
 
-	const submit = (event?: FormEvent<HTMLFormElement>) => {
+	const submit = async (event?: FormEvent<HTMLFormElement>) => {
 		event?.preventDefault();
 		if (savingRef.current) return;
 
@@ -54,10 +55,10 @@ export function useCreditPaymentForm(options: CreditPaymentFormOptions) {
 		savingRef.current = true;
 		setIsSaving(true);
 		try {
-			onSave(form, credit);
+			await onSave(form, credit);
 			onClose();
-		} catch {
-			setSaveError("No se pudo registrar el pago. Inténtalo de nuevo.");
+		} catch (error) {
+			setSaveError(getErrorMessage(error, "No se pudo registrar el pago. Inténtalo de nuevo."));
 			savingRef.current = false;
 			setIsSaving(false);
 		}

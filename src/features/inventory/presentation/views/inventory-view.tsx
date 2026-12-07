@@ -214,8 +214,8 @@ export default function InventoryView() {
 				product={movementModal?.product}
 				initialType={movementModal?.type ?? "Entrada"}
 				onClose={closeMovementModal}
-				onSave={(form) => {
-					if (movementModal) registerMovement(movementModal.product, form);
+				onSave={async (form) => {
+					if (movementModal) await registerMovement(movementModal.product, form);
 				}}
 			/>
 			{deleteModal && (

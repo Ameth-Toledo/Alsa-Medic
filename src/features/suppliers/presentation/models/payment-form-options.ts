@@ -4,5 +4,6 @@ import type { PaymentForm } from "../../domain/models/payment-form";
 export interface PaymentFormOptions {
 	balance: number;
 	onClose: () => void;
-	onSave: (form: PaymentForm) => void;
+	/** Debe lanzar si no se pudo registrar; el formulario muestra el motivo y se queda abierto. */
+	onSave: (form: PaymentForm) => Promise<void>;
 }

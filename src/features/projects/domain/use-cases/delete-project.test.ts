@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Project } from "../models/project";
 import { DeleteProjectUseCase } from "./delete-project";
+import { createFakeProjectRepository } from "./fake-project-repository";
 
 const project: Project = {
 	id: "pro-1",
@@ -13,29 +14,11 @@ const project: Project = {
 };
 
 describe("eliminar proyecto", () => {
-	it("desliga ventas y movimientos antes de borrar el proyecto", () => {
-		const calls: string[] = [];
-		new DeleteProjectUseCase(
-			{
-				getProjects: () => [project],
-				saveProject: () => {},
-				deleteProject: (id) => calls.push(`proyecto ${id}`),
-			},
-			{
-				getSales: () => [],
-				renameProjectSales: () => {},
-				clearProjectSales: (name) => calls.push(`ventas ${name}`),
-			},
-			{
-				getMovements: () => [],
-				unlinkProject: (id, name) => calls.push(`movimientos ${id} ${name}`),
-			},
-		).execute(project);
+	it("pide a la API eliminar el proyecto por su id; ventas y movimientos quedan sin proyecto por la base de datos", async () => {
+		const { repository, calls } = createFakeProjectRepository([project]);
 
-		expect(calls).toEqual([
-			"ventas Clínica Norte",
-			"movimientos pro-1 Clínica Norte",
-			"proyecto pro-1",
-		]);
+		await new DeleteProjectUseCase(repository).execute(project);
+
+		expect(calls).toEqual(["eliminar pro-1"]);
 	});
 });

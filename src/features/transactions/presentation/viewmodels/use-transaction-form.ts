@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { getErrorMessage } from "../../../../core/http/api-error";
 import { toIsoDate } from "../../../../core/lib/format-date";
 import { getCategories } from "../../domain/get-categories";
 import { isCreditIncome } from "../../domain/is-credit-income";
@@ -17,6 +18,7 @@ export function useTransactionForm({
 	initialType,
 	transaction,
 	initialProjectId = "",
+	categories: allCategories,
 	onClose,
 	onSave,
 }: TransactionFormOptions) {
@@ -24,7 +26,7 @@ export function useTransactionForm({
 		type: transaction?.type ?? initialType,
 		amount: transaction ? String(transaction.amount) : "",
 		date: transaction?.date ?? toIsoDate(new Date()),
-		category: transaction?.category ?? getCategories(initialType)[0],
+		category: transaction?.category ?? getCategories(allCategories, initialType)[0] ?? "",
 		projectId: transaction?.projectId ?? initialProjectId,
 		concept: transaction?.concept ?? "",
 		origin: "normal",
@@ -44,11 +46,11 @@ export function useTransactionForm({
 	};
 
 	const changeType = (type: TransactionType) => {
-		update({ type, category: getCategories(type)[0], origin: "normal" });
+		update({ type, category: getCategories(allCategories, type)[0] ?? "", origin: "normal" });
 		setErrors({});
 	};
 
-	const submit = () => {
+	const submit = async () => {
 		if (savingRef.current) return;
 
 		const nextErrors = validateTransaction(form);
@@ -58,10 +60,10 @@ export function useTransactionForm({
 		savingRef.current = true;
 		setIsSaving(true);
 		try {
-			onSave(form);
+			await onSave(form);
 			onClose();
-		} catch {
-			setSaveError("No se pudo guardar el movimiento. Inténtalo de nuevo.");
+		} catch (error) {
+			setSaveError(getErrorMessage(error, "No se pudo guardar el movimiento. Inténtalo de nuevo."));
 			savingRef.current = false;
 			setIsSaving(false);
 		}
@@ -76,7 +78,7 @@ export function useTransactionForm({
 		isEditing: Boolean(transaction),
 		noun: form.type === "Ingreso" ? "ingreso" : "egreso",
 		category: isCredit ? creditIncomeCategory : form.category,
-		categories: isCredit ? [creditIncomeCategory] : getCategories(form.type),
+		categories: isCredit ? [creditIncomeCategory] : getCategories(allCategories, form.type),
 		update,
 		changeType,
 		submit,

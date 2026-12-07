@@ -5,9 +5,9 @@ import {
 	parseAssistantRequest,
 	parseModelReply,
 } from "../../features/assistant/domain/assistant-prompt";
-import { localSystemSnapshotRepository } from "./local-system-snapshot-repository";
+import { assistantSnapshotFixture } from "./assistant-snapshot.fixture";
 
-const snapshot = localSystemSnapshotRepository.getSnapshot();
+const snapshot = assistantSnapshotFixture;
 const today = "2026-11-28";
 
 describe("contexto del asistente con IA", () => {

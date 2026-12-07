@@ -40,13 +40,11 @@ export function useCreditsView() {
 		[data],
 	);
 
-	const savePayment = (form: CreditPaymentForm, credit: Credit) => {
-		registerPayment(credit.id, form);
-	};
+	const savePayment = (form: CreditPaymentForm, credit: Credit) => registerPayment(credit.id, form);
 
-	const confirmDelete = () => {
+	const confirmDelete = async () => {
 		if (!modal.deleteCredit) return;
-		removeCredit(modal.deleteCredit.id);
+		await removeCredit(modal.deleteCredit.id);
 		setModal((current) => ({ ...current, deleteCredit: null }));
 	};
 

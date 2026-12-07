@@ -1,10 +1,16 @@
 import { roundMoney } from "../../../core/lib/round-money";
-import { isSameName } from "../../../core/lib/text";
+import { isSameEntity } from "../../../core/lib/is-same-entity";
 import type { ClientFigures } from "./models/client-figures";
+import type { Client } from "./models/client";
 import type { ClientSale } from "./models/client-sale";
 
-export function getClientFigures(clientName: string, sales: ClientSale[]): ClientFigures {
-	const own = sales.filter((sale) => isSameName(clientName, sale.clientName));
+export function getClientFigures(
+	client: Pick<Client, "id" | "name">,
+	sales: ClientSale[],
+): ClientFigures {
+	const own = sales.filter((sale) =>
+		isSameEntity(client, { id: sale.clientId, name: sale.clientName }),
+	);
 
 	return {
 		saleCount: own.length,

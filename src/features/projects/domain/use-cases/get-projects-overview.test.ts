@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Project } from "../models/project";
+import { createFakeProjectRepository } from "./fake-project-repository";
 import { GetProjectsOverviewUseCase } from "./get-projects-overview";
 
 const project: Project = {
@@ -15,20 +16,22 @@ const project: Project = {
 const sale = { folio: "VTA-1", date: "2026-11-01", client: "Cliente" };
 
 describe("resumen de proyectos", () => {
-	it("relaciona ventas por nombre normalizado y suma las cifras", () => {
-		const overview = new GetProjectsOverviewUseCase(
-			{ getProjects: () => [project], saveProject: () => {}, deleteProject: () => {} },
+	it("relaciona ventas por id y suma las cifras", async () => {
+		const { repository } = createFakeProjectRepository([project]);
+
+		const overview = await new GetProjectsOverviewUseCase(
+			repository,
 			{
-				getSales: () => [
-					{ ...sale, projectName: " clinica  NORTE ", total: 100, paid: 60, balance: 40 },
-					{ ...sale, projectName: "Otro", total: 900, paid: 0, balance: 900 },
+				getSales: async () => [
+					{ ...sale, projectId: "pro-1", projectName: "Clínica Norte", total: 100, paid: 60, balance: 40 },
+					{ ...sale, projectId: "pro-2", projectName: "Otro", total: 900, paid: 0, balance: 900 },
 				],
-				renameProjectSales: () => {},
-				clearProjectSales: () => {},
 			},
+			{ getClients: async () => [{ id: "c1", name: "Cliente" }] },
 		).execute();
 
 		expect(overview.figures["pro-1"]).toEqual({ saleCount: 1, billed: 100, due: 40 });
+		expect(overview.clients).toEqual([{ id: "c1", name: "Cliente" }]);
 		expect(overview.summary).toEqual({
 			total: 1,
 			active: 1,

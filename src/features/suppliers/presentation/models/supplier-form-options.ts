@@ -6,5 +6,6 @@ export interface SupplierFormOptions {
 	/** Proveedor que se edita; sin él es un alta. */
 	supplier?: Supplier;
 	onClose: () => void;
-	onSave: (form: SupplierForm, current?: Supplier) => void;
+	/** Debe lanzar si no se pudo guardar; el formulario muestra el motivo y se queda abierto. */
+	onSave: (form: SupplierForm, current?: Supplier) => Promise<void>;
 }

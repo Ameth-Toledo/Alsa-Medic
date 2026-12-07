@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "../../../../core/http/api-error";
 import { useRef, useState } from "react";
 import { toIsoDate } from "../../../../core/lib/format-date";
 import { getPurchaseFormTotals } from "../../domain/get-purchase-form-totals";
@@ -52,7 +53,7 @@ export function usePurchaseForm({ products, onClose, onSave }: PurchaseFormOptio
 		);
 	};
 
-	const submit = () => {
+	const submit = async () => {
 		if (savingRef.current) return;
 
 		const nextErrors = validatePurchase(form);
@@ -62,10 +63,10 @@ export function usePurchaseForm({ products, onClose, onSave }: PurchaseFormOptio
 		savingRef.current = true;
 		setIsSaving(true);
 		try {
-			onSave(form);
+			await onSave(form);
 			onClose();
-		} catch {
-			setSaveError("No se pudo guardar la compra. Inténtalo de nuevo.");
+		} catch (error) {
+			setSaveError(getErrorMessage(error, "No se pudo guardar la compra. Inténtalo de nuevo."));
 			savingRef.current = false;
 			setIsSaving(false);
 		}

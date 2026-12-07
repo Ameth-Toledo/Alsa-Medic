@@ -1,7 +1,7 @@
 "use client";
 
 import { notifyDataChanged } from "../../../../shared/hooks/data-events";
-import { useLocalData } from "../../../../shared/hooks/use-local-data";
+import { useRemoteData } from "../../../../shared/hooks/use-remote-data";
 import {
 	createCreditUseCase,
 	deleteCreditUseCase,
@@ -16,36 +16,28 @@ function loadCredits() {
 }
 
 export function useCredits() {
-	const { data, error, isLoading, reload, retry } = useLocalData(
-		loadCredits,
-		"No se pudieron cargar los créditos.",
-	);
+	const { data, error, isLoading, reload, retry } = useRemoteData(loadCredits, "No se pudieron cargar los créditos.");
 
-	const createCredit = (form: CreditForm) => {
-		createCreditUseCase.execute(form);
-		reload();
+	/** Las tres acciones lanzan el error de la API para que el formulario o el diálogo lo muestren. */
+	const refresh = async () => {
+		await reload();
 		notifyDataChanged();
 	};
 
-	const registerPayment = (creditId: string, form: CreditPaymentForm) => {
-		registerCreditPaymentUseCase.execute(creditId, form);
-		reload();
-		notifyDataChanged();
+	const createCredit = async (form: CreditForm) => {
+		await createCreditUseCase.execute(form);
+		await refresh();
 	};
 
-	const removeCredit = (creditId: string) => {
-		deleteCreditUseCase.execute(creditId);
-		reload();
-		notifyDataChanged();
+	const registerPayment = async (creditId: string, form: CreditPaymentForm) => {
+		await registerCreditPaymentUseCase.execute(creditId, form);
+		await refresh();
 	};
 
-	return {
-		data,
-		error,
-		isLoading,
-		retry,
-		createCredit,
-		registerPayment,
-		removeCredit,
+	const removeCredit = async (creditId: string) => {
+		await deleteCreditUseCase.execute(creditId);
+		await refresh();
 	};
+
+	return { data, error, isLoading, retry, createCredit, registerPayment, removeCredit };
 }

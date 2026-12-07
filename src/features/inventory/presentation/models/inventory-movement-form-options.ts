@@ -7,5 +7,6 @@ export interface InventoryMovementFormOptions {
 	product?: InventoryProduct;
 	initialType: InventoryMovementType;
 	onClose: () => void;
-	onSave: (form: InventoryMovementForm) => void;
+	/** Debe lanzar si no se pudo registrar; el formulario muestra el mensaje y se queda abierto. */
+	onSave: (form: InventoryMovementForm) => Promise<void>;
 }

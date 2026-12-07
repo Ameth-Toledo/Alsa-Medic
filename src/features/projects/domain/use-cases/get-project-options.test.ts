@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Project } from "../models/project";
+import { createFakeProjectRepository } from "./fake-project-repository";
 import { GetProjectOptionsUseCase } from "./get-project-options";
 
 const project = (id: string, number: number): Project => ({
@@ -13,14 +14,10 @@ const project = (id: string, number: number): Project => ({
 });
 
 describe("opciones de proyecto", () => {
-	it("entrega id y nombre en orden de folio", () => {
-		const useCase = new GetProjectOptionsUseCase({
-			getProjects: () => [project("b", 2), project("a", 1)],
-			saveProject: () => {},
-			deleteProject: () => {},
-		});
+	it("entrega id y nombre en orden de folio", async () => {
+		const { repository } = createFakeProjectRepository([project("b", 2), project("a", 1)]);
 
-		expect(useCase.execute()).toEqual([
+		await expect(new GetProjectOptionsUseCase(repository).execute()).resolves.toEqual([
 			{ id: "a", name: "A" },
 			{ id: "b", name: "B" },
 		]);

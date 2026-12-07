@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Transaction } from "../models/transaction";
 import { DeleteTransactionUseCase } from "./delete-transaction";
+import { createFakeTransactionRepositories } from "./fake-transaction-repository";
 
 const manual: Transaction = {
 	id: "mov-1",
@@ -14,22 +15,18 @@ const manual: Transaction = {
 };
 
 describe("eliminar movimientos", () => {
-	it("elimina los manuales", () => {
-		const deleted: string[] = [];
-		new DeleteTransactionUseCase({
-			getTransactions: () => [],
-			saveTransaction: () => {},
-			deleteTransaction: (id) => deleted.push(id),
-		}).execute(manual);
+	it("elimina los manuales", async () => {
+		const { repository, deleted } = createFakeTransactionRepositories();
+
+		await new DeleteTransactionUseCase(repository).execute(manual);
+
 		expect(deleted).toEqual(["mov-1"]);
 	});
 
-	it("no elimina movimientos automáticos", () => {
-		const useCase = new DeleteTransactionUseCase({
-			getTransactions: () => [],
-			saveTransaction: () => {},
-			deleteTransaction: () => {},
-		});
-		expect(() => useCase.execute({ ...manual, automatic: true })).toThrow();
+	it("no elimina movimientos automáticos ni llama a la API", async () => {
+		const { repository, deleted } = createFakeTransactionRepositories();
+
+		await expect(new DeleteTransactionUseCase(repository).execute({ ...manual, automatic: true })).rejects.toThrow();
+		expect(deleted).toHaveLength(0);
 	});
 });

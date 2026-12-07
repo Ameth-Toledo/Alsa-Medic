@@ -4,11 +4,11 @@ import type { TransactionRepository } from "../repositories/transaction-reposito
 export class DeleteTransactionUseCase {
 	constructor(private readonly repository: TransactionRepository) {}
 
-	execute(transaction: Transaction) {
+	async execute(transaction: Transaction): Promise<void> {
 		if (transaction.automatic) {
 			throw new Error("Los movimientos automáticos no se eliminan.");
 		}
 
-		this.repository.deleteTransaction(transaction.id);
+		await this.repository.deleteTransaction(transaction.id);
 	}
 }

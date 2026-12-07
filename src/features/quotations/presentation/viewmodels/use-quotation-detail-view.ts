@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { ApiError, getErrorMessage } from "../../../../core/http/api-error";
 import { getSaleHref } from "../../../../core/lib/routes";
 import { useQueryParam } from "../../../../shared/hooks/use-query-param";
 import { useBreadcrumb } from "../../../../shared/navigation/presentation/breadcrumb-store";
 import { getQuotationTotals } from "../../domain/get-quotation-totals";
 import { getQuotationValidUntil } from "../../domain/get-quotation-valid-until";
 import { quotationStatuses, type QuotationStatus } from "../../domain/models/quotation-status";
+import { QuotationConversionError } from "../../domain/use-cases/convert-quotation-to-sale";
 import { formatQuotationDate, formatQuotationLongDate } from "../format-quotation-date";
 import { printClientStatement } from "../lib/print-client-statement";
 import { printQuotation } from "../lib/print-quotation";
@@ -19,6 +21,7 @@ export function useQuotationDetailView() {
 	const id = useQueryParam("id");
 	const detail = useQuotationDetail(id);
 	const [modal, setModal] = useState<QuotationDetailModal>(null);
+	const [convertError, setConvertError] = useState<string | null>(null);
 	const { quotation } = detail;
 	useBreadcrumb("Cotizaciones", "/cotizaciones", quotation?.folio ?? null);
 
@@ -53,18 +56,46 @@ export function useQuotationDetailView() {
 		validUntilLabel: `Vigente hasta ${formatQuotationDate(validUntil)}`,
 		isConverted: quotation.status === "Convertida en venta",
 		saleHref: quotation.saleFolio ? getSaleHref(quotation.saleFolio) : undefined,
-		statusOptions: quotationStatuses,
+		// "Convertida en venta" solo se marca al convertir, no a mano.
+		statusOptions: quotationStatuses.filter(
+			(status) => status !== "Convertida en venta" || quotation.status === status,
+		),
+		canConvert: quotation.status === "Aceptada",
+		convertError,
 		modal,
 		openEdit: () => setModal("edit"),
 		askDelete: () => setModal("delete"),
+		openConvert: () => {
+			setConvertError(null);
+			setModal("convert");
+		},
 		closeModal: () => setModal(null),
+		confirmConvert: async () => {
+			try {
+				await detail.convertToSale(quotation);
+			} catch (error) {
+				setConvertError(
+					error instanceof QuotationConversionError || error instanceof ApiError
+						? error.message
+						: "No se pudo convertir la cotización. Inténtalo de nuevo.",
+				);
+			}
+			setModal(null);
+		},
 		printQuotation: () => printQuotation(quotation),
-		printStatement: () =>
-			printClientStatement(detail.getClientStatement(quotation.clientName)),
-		changeStatus: (status: QuotationStatus) => detail.changeStatus(quotation, status),
+		printStatement: async () => {
+			printClientStatement(await detail.getClientStatement(quotation.clientName, quotation.clientId));
+		},
+		changeStatus: async (status: QuotationStatus) => {
+			try {
+				await detail.changeStatus(quotation, status);
+			} catch (error) {
+				setConvertError(getErrorMessage(error, "No se pudo cambiar el estado. Inténtalo de nuevo."));
+			}
+		},
 		saveQuotation: detail.saveQuotation,
-		confirmDelete: () => {
-			detail.deleteQuotation(quotation);
+		confirmDelete: async () => {
+			await detail.deleteQuotation(quotation);
 			window.location.assign("/cotizaciones");
 		},
 	};

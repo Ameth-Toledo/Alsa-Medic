@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "../../../../core/http/api-error";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toIsoDate } from "../../../../core/lib/format-date";
 import type { InventoryMovementForm } from "../../domain/models/inventory-movement-form";
@@ -43,7 +44,7 @@ export function useInventoryMovementForm({
 		setForm((current) => ({ ...current, ...patch }));
 	};
 
-	const submit = (event?: FormEvent<HTMLFormElement>) => {
+	const submit = async (event?: FormEvent<HTMLFormElement>) => {
 		event?.preventDefault();
 		if (savingRef.current || !product) return;
 
@@ -54,10 +55,10 @@ export function useInventoryMovementForm({
 		savingRef.current = true;
 		setIsSaving(true);
 		try {
-			onSave(form);
+			await onSave(form);
 			onClose();
-		} catch {
-			setSaveError("No se pudo registrar el movimiento. Inténtalo de nuevo.");
+		} catch (error) {
+			setSaveError(getErrorMessage(error, "No se pudo registrar el movimiento. Inténtalo de nuevo."));
 			savingRef.current = false;
 			setIsSaving(false);
 		}

@@ -17,7 +17,7 @@ interface RegisterPaymentModalProps {
 	open: boolean;
 	sale: Sale | undefined;
 	onClose: () => void;
-	onApply: (input: RegisterSalePaymentInput) => RegisterPaymentResult;
+	onApply: (input: RegisterSalePaymentInput) => Promise<RegisterPaymentResult>;
 }
 
 interface PaymentErrors {
@@ -60,7 +60,7 @@ export default function RegisterPaymentModal({
 		setIsSaving(false);
 	}, [open, sale]);
 
-	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		if (!sale || isSaving) return;
 
@@ -80,7 +80,7 @@ export default function RegisterPaymentModal({
 
 		setIsSaving(true);
 		try {
-			const result = onApply({
+			const result = await onApply({
 				folio: sale.folio,
 				amount: value,
 				date,

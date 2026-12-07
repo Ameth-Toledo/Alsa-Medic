@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "../../../../core/http/api-error";
 import { useRef, useState } from "react";
 import type { Supplier } from "../../domain/models/supplier";
 import type { SupplierForm } from "../../domain/models/supplier-form";
@@ -31,7 +32,7 @@ export function useSupplierForm({ supplier, onClose, onSave }: SupplierFormOptio
 		setForm((current) => ({ ...current, ...patch }));
 	};
 
-	const submit = () => {
+	const submit = async () => {
 		if (savingRef.current) return;
 
 		const nextErrors = validateSupplier(form);
@@ -41,10 +42,10 @@ export function useSupplierForm({ supplier, onClose, onSave }: SupplierFormOptio
 		savingRef.current = true;
 		setIsSaving(true);
 		try {
-			onSave(form, supplier);
+			await onSave(form, supplier);
 			onClose();
-		} catch {
-			setSaveError("No se pudo guardar el proveedor. Inténtalo de nuevo.");
+		} catch (error) {
+			setSaveError(getErrorMessage(error, "No se pudo guardar el proveedor. Inténtalo de nuevo."));
 			savingRef.current = false;
 			setIsSaving(false);
 		}

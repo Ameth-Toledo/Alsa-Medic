@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { getErrorMessage } from "../../../../core/http/api-error";
 import { toIsoDate } from "../../../../core/lib/format-date";
 import { buildCreateSaleInput } from "../../domain/build-create-sale-input";
 import { findSaleProject } from "../../domain/find-sale-project";
 import { getSaleFormTotal } from "../../domain/get-sale-form-total";
+import type { SaleFormOptions } from "../../domain/models/sale-form-options";
 import type { SaleConceptForm } from "../../domain/models/sale-concept-form";
 import type { SaleForm } from "../../domain/models/sale-form";
 import type { SaleFormErrors } from "../../domain/models/sale-form-errors";
@@ -12,17 +14,19 @@ import { hasSaleFormErrors, validateSaleForm } from "../../domain/validate-sale-
 import type { NewSaleModalProps } from "../models/new-sale-modal-props";
 import { getSaleFormOptions } from "./use-sale-form-options";
 
+const NO_OPTIONS: SaleFormOptions = { clients: [], projects: [], catalogItems: [] };
+
 /** Estado del formulario de venta: opciones, renglones, validación y guardado. */
 export function useNewSaleForm({
 	open,
 	initialProjectId,
-	projects,
 	onClose,
 	onCreate,
 }: NewSaleModalProps) {
-	// Se vuelven a leer solo al abrir; leerlas en cada render reiniciaría el formulario.
-	const options = useMemo(() => getSaleFormOptions(), [open]);
-	const projectOptions = projects ?? options.projects;
+	// Se vuelven a pedir solo al abrir; pedirlas en cada render reiniciaría el formulario.
+	const [options, setOptions] = useState<SaleFormOptions>(NO_OPTIONS);
+	const [optionsError, setOptionsError] = useState("");
+	const projectOptions = options.projects;
 	const nextLineKey = useRef(1);
 
 	const emptyLine = (): SaleConceptForm => ({
@@ -44,6 +48,7 @@ export function useNewSaleForm({
 	const [form, setForm] = useState<SaleForm>(emptyForm);
 	const [errors, setErrors] = useState<SaleFormErrors>({ lines: {} });
 	const [isSaving, setIsSaving] = useState(false);
+	const [submitError, setSubmitError] = useState("");
 
 	useEffect(() => {
 		if (!open) return;
@@ -51,8 +56,31 @@ export function useNewSaleForm({
 		setForm(emptyForm());
 		setErrors({ lines: {} });
 		setIsSaving(false);
+		setSubmitError("");
 		// El formulario se reinicia al abrir o al cambiar el proyecto inicial.
-		}, [open, initialProjectId]);
+	}, [open, initialProjectId]);
+
+	useEffect(() => {
+		if (!open) return;
+
+		let cancelled = false;
+		setOptionsError("");
+		getSaleFormOptions()
+			.then((loaded) => {
+				if (cancelled) return;
+				setOptions(loaded);
+				// El proyecto sugerido por la URL puede ser un nombre o un id; se resuelve al llegar las opciones.
+				const project = findSaleProject(loaded.projects, initialProjectId);
+				if (project) setForm((current) => (current.project ? current : { ...current, project: project.id }));
+			})
+			.catch((error) => {
+				if (!cancelled) setOptionsError(getErrorMessage(error, "No se pudieron cargar clientes y productos."));
+			});
+
+		return () => {
+			cancelled = true;
+		};
+	}, [open, initialProjectId]);
 
 	const update = (patch: Partial<SaleForm>) => {
 		setForm((current) => ({ ...current, ...patch }));
@@ -84,7 +112,7 @@ export function useNewSaleForm({
 		});
 	};
 
-	const submit = (event: FormEvent<HTMLFormElement>) => {
+	const submit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		if (isSaving) return;
 
@@ -93,9 +121,12 @@ export function useNewSaleForm({
 		if (hasSaleFormErrors(nextErrors)) return;
 
 		setIsSaving(true);
+		setSubmitError("");
 		try {
-			onCreate(buildCreateSaleInput(form, options.clients, projectOptions));
+			await onCreate(buildCreateSaleInput(form, options.clients, projectOptions));
 			onClose();
+		} catch (error) {
+			setSubmitError(getErrorMessage(error, "No se pudo crear la venta. Inténtalo de nuevo."));
 		} finally {
 			setIsSaving(false);
 		}
@@ -105,6 +136,8 @@ export function useNewSaleForm({
 		form,
 		errors,
 		isSaving,
+		submitError,
+		optionsError,
 		clients: options.clients,
 		catalogItems: options.catalogItems,
 		projectOptions,

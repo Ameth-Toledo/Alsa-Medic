@@ -1,43 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { SaleIncomeMovement } from "./models/sale-income-movement";
+import type { RegisterCreditNoteInput } from "./models/register-credit-note-input";
+import type { RegisterSalePaymentInput } from "./models/register-sale-payment-input";
 import type { Sale } from "./models/sale";
-import type { SalePaymentIncomeRepository } from "./repositories/sale-payment-income-repository";
 import type { SaleRepository } from "./repositories/sale-repository";
 import { getClientBalance, getSaleBalance, getSaleCredit, getSaleStatus } from "./sale-status-rules";
 import { DeleteSaleUseCase } from "./use-cases/delete-sale";
 import { RegisterCreditNoteUseCase } from "./use-cases/register-credit-note";
 import { RegisterSalePaymentUseCase } from "./use-cases/register-sale-payment";
-
-function createRepositories(initial: Sale) {
-	const sales: Sale[] = [{ ...initial, payments: [], creditNotes: [] }];
-	const incomes: SaleIncomeMovement[] = [];
-
-	const saleRepository: SaleRepository = {
-		getSales: () => [...sales],
-		getSaleByFolio: (folio) => sales.find((sale) => sale.folio === folio),
-		saveSale: (sale) => {
-			const index = sales.findIndex((item) => item.folio === sale.folio);
-			if (index >= 0) sales[index] = sale;
-			else sales.unshift(sale);
-		},
-		deleteSale: (folio) => {
-			const index = sales.findIndex((item) => item.folio === folio);
-			if (index >= 0) sales.splice(index, 1);
-		},
-		getNextFolio: () => "VTA-0011",
-	};
-
-	const incomeRepository: SalePaymentIncomeRepository = {
-		getIncomes: () => [...incomes],
-		saveIncome: (income) => incomes.unshift(income),
-		deleteBySaleFolio: (folio) => {
-			const index = incomes.findIndex((income) => income.saleFolio === folio);
-			if (index >= 0) incomes.splice(index, 1);
-		},
-	};
-
-	return { sales, incomes, saleRepository, incomeRepository };
-}
 
 const sale: Sale = {
 	folio: "VTA-0010",
@@ -49,140 +18,151 @@ const sale: Sale = {
 	total: 1500,
 	paid: 0,
 	payments: [],
+	creditNotes: [],
 };
 
-describe("registro de abonos de venta", () => {
-	it("actualiza saldo, estado, historial e ingreso automático", () => {
-		const repositories = createRepositories(sale);
-		const useCase = new RegisterSalePaymentUseCase(
-			repositories.saleRepository,
-			repositories.incomeRepository,
-		);
+/** Repositorio falso: anota lo que recibe y responde la venta ya actualizada, como haría la API. */
+function setup() {
+	const received = {
+		payments: [] as RegisterSalePaymentInput[],
+		creditNotes: [] as RegisterCreditNoteInput[],
+		deleted: [] as string[],
+	};
 
-		const result = useCase.execute({
+	const unused = async () => {
+		throw new Error("no se usa");
+	};
+	const repository: SaleRepository = {
+		getSales: unused,
+		getSaleByFolio: unused,
+		createSale: unused,
+		createSaleFromQuotation: unused,
+		registerPayment: async (input) => {
+			received.payments.push(input);
+			return {
+				...sale,
+				paid: input.amount,
+				payments: [{ id: "VTA-0010-1", date: input.date, amount: input.amount, method: input.method }],
+			};
+		},
+		registerCreditNote: async (input) => {
+			received.creditNotes.push(input);
+			return {
+				...sale,
+				creditNotes: [
+					{ id: "VTA-0010-NC-1", date: input.date, amount: input.amount, reason: input.reason, note: input.note },
+				],
+			};
+		},
+		deleteSale: async (folio) => {
+			received.deleted.push(folio);
+		},
+	};
+
+	return { repository, received };
+}
+
+describe("registro de abonos de venta", () => {
+	it("manda el abono ya limpio a la API y devuelve la venta actualizada", async () => {
+		const { repository, received } = setup();
+
+		const result = await new RegisterSalePaymentUseCase(repository).execute({
 			folio: sale.folio,
-			amount: 500,
+			amount: 500.004,
 			date: "2026-11-01",
 			method: "Transferencia",
-			reference: "TRF-1001",
-			note: "Primer abono",
+			reference: "  TRF-1001 ",
+			note: "   ",
 		});
 
+		expect(received.payments).toEqual([
+			{
+				folio: "VTA-0010",
+				amount: 500,
+				date: "2026-11-01",
+				method: "Transferencia",
+				reference: "TRF-1001",
+				note: undefined,
+			},
+		]);
 		expect(result.sale.paid).toBe(500);
-		expect(result.sale.payments).toHaveLength(1);
 		expect(getSaleBalance(result.sale)).toBe(1000);
 		expect(getSaleStatus(result.sale)).toBe("Parcial");
-		expect(result.income).toMatchObject({
-			folio: "MOV-0001",
-			saleFolio: "VTA-0010",
-			amount: 500,
-			concept: "Abono VTA-0010",
-			project: "Proyecto Alpha",
-		});
-		expect(repositories.incomes).toHaveLength(1);
 	});
 
-	it("rechaza montos inválidos o mayores al saldo", () => {
-		const repositories = createRepositories(sale);
-		const useCase = new RegisterSalePaymentUseCase(
-			repositories.saleRepository,
-			repositories.incomeRepository,
-		);
+	it("rechaza montos inválidos o sin fecha sin llamar a la API", async () => {
+		const { repository, received } = setup();
+		const useCase = new RegisterSalePaymentUseCase(repository);
+		const base = { folio: sale.folio, date: "2026-11-01", method: "Efectivo" } as const;
 
-		expect(() =>
-			useCase.execute({
-				folio: sale.folio,
-				amount: 0,
-				date: "2026-11-01",
-				method: "Efectivo",
-			}),
-		).toThrow(/mayor a 0/);
-		expect(() =>
-			useCase.execute({
+		await expect(useCase.execute({ ...base, amount: 0 })).rejects.toThrow(/mayor a 0/);
+		await expect(useCase.execute({ ...base, amount: Number.NaN })).rejects.toThrow(/mayor a 0/);
+		await expect(useCase.execute({ ...base, amount: 10, date: "" })).rejects.toThrow(/fecha/);
+		expect(received.payments).toHaveLength(0);
+	});
+
+	it("deja que la API rechace un abono mayor al saldo y propaga su mensaje", async () => {
+		const { repository } = setup();
+		repository.registerPayment = async () => {
+			throw new Error("el abono no puede ser mayor al saldo pendiente");
+		};
+
+		await expect(
+			new RegisterSalePaymentUseCase(repository).execute({
 				folio: sale.folio,
 				amount: 1500.01,
 				date: "2026-11-01",
 				method: "Efectivo",
 			}),
-		).toThrow(/mayor al saldo pendiente/);
-		expect(repositories.incomes).toHaveLength(0);
+		).rejects.toThrow(/mayor al saldo pendiente/);
 	});
 
-	it("elimina la venta y su ingreso asociado", () => {
-		const repositories = createRepositories(sale);
-		const register = new RegisterSalePaymentUseCase(
-			repositories.saleRepository,
-			repositories.incomeRepository,
-		);
-		register.execute({
-			folio: sale.folio,
-			amount: 500,
-			date: "2026-11-01",
-			method: "Efectivo",
-		});
+	it("elimina la venta por su folio", async () => {
+		const { repository, received } = setup();
 
-		new DeleteSaleUseCase(
-			repositories.saleRepository,
-			repositories.incomeRepository,
-		).execute(sale.folio);
+		await new DeleteSaleUseCase(repository).execute(sale.folio);
 
-		expect(repositories.sales).toHaveLength(0);
-		expect(repositories.incomes).toHaveLength(0);
+		expect(received.deleted).toEqual(["VTA-0010"]);
 	});
 
 	it("calcula el saldo total pendiente del cliente", () => {
-		const repositories = createRepositories(sale);
-		repositories.sales.push({
-			...sale,
-			folio: "VTA-0008",
-			quotationFolio: undefined,
-			paid: 600,
-			total: 1800,
-			payments: [],
-		});
+		const other: Sale = { ...sale, folio: "VTA-0008", quotationFolio: undefined, paid: 600, total: 1800 };
 
-		expect(getClientBalance(repositories.sales, sale.client)).toBe(2700);
+		expect(getClientBalance([sale, other], sale.client)).toBe(2700);
 	});
 });
 
 describe("notas de crédito de venta", () => {
-	it("reduce el saldo sin registrar un ingreso", () => {
-		const repositories = createRepositories(sale);
-		const useCase = new RegisterCreditNoteUseCase(repositories.saleRepository);
+	it("reduce el saldo sin cambiar lo cobrado", async () => {
+		const { repository, received } = setup();
 
-		const result = useCase.execute({
+		const result = await new RegisterCreditNoteUseCase(repository).execute({
 			folio: sale.folio,
 			amount: 500,
 			date: "2026-11-29",
 			reason: "Descuento",
-			note: "Ajuste comercial",
+			note: " Ajuste comercial ",
 		});
 
-		expect(result.creditNote).toMatchObject({
-			id: "VTA-0010-NC-1",
-			amount: 500,
-			reason: "Descuento",
-		});
-		expect(result.sale.creditNotes).toHaveLength(1);
+		expect(received.creditNotes[0]).toMatchObject({ amount: 500, note: "Ajuste comercial" });
+		expect(result.creditNote).toMatchObject({ id: "VTA-0010-NC-1", amount: 500, reason: "Descuento" });
 		expect(result.sale.paid).toBe(0);
 		expect(getSaleCredit(result.sale)).toBe(500);
 		expect(getSaleBalance(result.sale)).toBe(1000);
 		expect(getSaleStatus(result.sale)).toBe("Parcial");
-		expect(repositories.incomes).toHaveLength(0);
 	});
 
-	it("rechaza montos mayores al saldo pendiente", () => {
-		const repositories = createRepositories(sale);
-		const useCase = new RegisterCreditNoteUseCase(repositories.saleRepository);
+	it("rechaza montos no positivos sin llamar a la API", async () => {
+		const { repository, received } = setup();
 
-		expect(() =>
-			useCase.execute({
+		await expect(
+			new RegisterCreditNoteUseCase(repository).execute({
 				folio: sale.folio,
-				amount: 1500.01,
+				amount: -5,
 				date: "2026-11-29",
 				reason: "Ajuste",
 			}),
-		).toThrow(/mayor al saldo pendiente/);
-		expect(repositories.sales[0].creditNotes).toHaveLength(0);
+		).rejects.toThrow(/mayor a 0/);
+		expect(received.creditNotes).toHaveLength(0);
 	});
 });

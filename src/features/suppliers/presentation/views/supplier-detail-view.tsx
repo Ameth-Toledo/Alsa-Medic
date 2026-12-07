@@ -27,11 +27,10 @@ import SupplierDetailSummary from "../components/supplier-detail-summary";
 import SupplierModal from "../components/supplier-modal";
 import SupplierMovementConfirm from "../components/supplier-movement-confirm";
 import SupplierMovementsTable from "../components/supplier-movements-table";
-import type { SupplierDetailViewProps } from "../models/supplier-detail-view-props";
 import { useSupplierDetailView } from "../viewmodels/use-supplier-detail-view";
 
-export default function SupplierDetailView({ ledgerActions }: SupplierDetailViewProps) {
-	const view = useSupplierDetailView(ledgerActions);
+export default function SupplierDetailView() {
+	const view = useSupplierDetailView();
 	const { detail, modal, openModal, closeModal } = view;
 
 	if (view.error) return <ErrorState message={view.error} onRetry={view.retry} />;

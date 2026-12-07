@@ -1,7 +1,7 @@
 "use client";
 
 import { getProjectOptionsUseCase } from "../../../projects/di/project-use-cases";
-import { useLocalData } from "../../../../shared/hooks/use-local-data";
+import { useRemoteData } from "../../../../shared/hooks/use-remote-data";
 import {
 	deleteTransactionUseCase,
 	getLedgerTransactionsUseCase,
@@ -10,27 +10,28 @@ import {
 import type { Transaction } from "../../domain/models/transaction";
 import type { TransactionForm } from "../../domain/models/transaction-form";
 
-function loadLedger() {
-	const projects = getProjectOptionsUseCase.execute();
+async function loadLedger() {
+	const [ledger, projects] = await Promise.all([
+		getLedgerTransactionsUseCase.execute(),
+		getProjectOptionsUseCase.execute(),
+	]);
 
-	return { transactions: getLedgerTransactionsUseCase.execute(projects), projects };
+	return { ...ledger, projects };
 }
 
 /** Carga el libro de movimientos y expone guardar y eliminar. */
 export function useLedger() {
-	const { data, error, isLoading, reload, retry } = useLocalData(
-		loadLedger,
-		"No se pudieron cargar los movimientos.",
-	);
+	const { data, error, isLoading, reload, retry } = useRemoteData(loadLedger, "No se pudieron cargar los movimientos.");
 
-	const saveTransaction = (form: TransactionForm, current?: Transaction) => {
-		saveTransactionUseCase.execute(form, current);
-		reload();
+	/** Lanza el error de la API para que el formulario lo muestre. */
+	const saveTransaction = async (form: TransactionForm, current?: Transaction) => {
+		await saveTransactionUseCase.execute(form, current);
+		await reload();
 	};
 
-	const deleteTransaction = (transaction: Transaction) => {
-		deleteTransactionUseCase.execute(transaction);
-		reload();
+	const deleteTransaction = async (transaction: Transaction) => {
+		await deleteTransactionUseCase.execute(transaction);
+		await reload();
 	};
 
 	return { data, error, isLoading, retry, saveTransaction, deleteTransaction };

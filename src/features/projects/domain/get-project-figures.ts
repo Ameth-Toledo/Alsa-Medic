@@ -5,7 +5,7 @@ import type { ProjectFigures } from "./models/project-figures";
 import type { ProjectSale } from "./models/project-sale";
 
 export function getProjectFigures(project: Project, sales: ProjectSale[]): ProjectFigures {
-	const own = sales.filter((sale) => isProjectSale(project.name, sale.projectName));
+	const own = sales.filter((sale) => isProjectSale(project, sale));
 
 	return {
 		saleCount: own.length,
