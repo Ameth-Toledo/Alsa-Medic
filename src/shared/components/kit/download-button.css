@@ -2,7 +2,8 @@
    From Uiverse.io by nazar-gavrylyk - https://uiverse.io/nazar-gavrylyk/evil-dragon-24
    MIT License, Copyright (c) nazar-gavrylyk (Nazar)
    Adaptado: clases con prefijo "dl-", colores por tema, teclado y estado
-   deshabilitado. Medidas reducidas a los 36 px de los demás controles.
+   deshabilitado. Medidas reducidas a los 36 px de los demás controles y
+   animación acortada de 3.9 s a 1.35 s.
    ------------------------------------------------------------------ */
 .dl-container {
 	--dl-blue: rgb(91, 91, 240);
@@ -10,6 +11,11 @@
 	--dl-text: var(--foreground);
 	--dl-dot: rgb(91, 91, 240);
 	--dl-pulse: 91, 91, 240;
+	/* Tiempos acortados: el archivo se descarga al instante y la animación
+	   no debe hacer esperar. Al cambiarlos, ajustar ANIMATION_MS. */
+	--dl-fill-time: 0.8s;
+	--dl-spin: 0.75s;
+	--dl-done: 1.05s;
 	box-sizing: border-box;
 	width: 104px;
 	height: 36px;
@@ -142,22 +148,23 @@
 
 .dl-label:not([data-state="idle"]) {
 	width: 36px;
-	animation: dl-installed 0.4s ease 3.5s forwards;
+	transition-duration: 0.25s;
+	animation: dl-installed 0.3s ease var(--dl-done) forwards;
 }
 
 .dl-label:not([data-state="idle"])::before {
-	animation: dl-rotate 3s ease-in-out 0.4s forwards;
+	animation: dl-rotate var(--dl-spin) ease-in-out 0.25s forwards;
 }
 
 .dl-label:not([data-state="idle"]) .dl-circle {
 	animation:
-		dl-pulse 1s forwards,
-		dl-circle-delete 0.2s ease 3.5s forwards;
+		dl-pulse 0.6s forwards,
+		dl-circle-delete 0.15s ease var(--dl-done) forwards;
 	rotate: 180deg;
 }
 
 .dl-label:not([data-state="idle"]) .dl-circle::before {
-	animation: dl-installing 3s ease-in-out forwards;
+	animation: dl-installing var(--dl-fill-time) ease-in-out forwards;
 }
 
 .dl-label:not([data-state="idle"]) .dl-circle .dl-icon {
@@ -176,7 +183,7 @@
 }
 
 .dl-label:not([data-state="idle"]) .dl-title:last-child {
-	animation: dl-show-message 0.4s ease 3.5s forwards;
+	animation: dl-show-message 0.3s ease var(--dl-done) forwards;
 }
 
 @keyframes dl-pulse {
