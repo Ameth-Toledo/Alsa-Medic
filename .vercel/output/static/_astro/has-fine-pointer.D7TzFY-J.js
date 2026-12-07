@@ -1,1 +1,0 @@
-function e(){return window.matchMedia(`(pointer: fine)`).matches}export{e as t};

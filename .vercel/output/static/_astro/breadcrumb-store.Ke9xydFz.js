@@ -1,1 +1,0 @@
-import{i as e,t}from"./react.D-Fs45tc.js";var n=e(t(),1),r=null,i=new Set;function a(e){r=e,i.forEach(e=>e())}function o(e){return i.add(e),()=>{i.delete(e)}}function s(){return(0,n.useSyncExternalStore)(o,()=>r,()=>null)}function c(e,t,r){(0,n.useEffect)(()=>(a(r?{parentLabel:e,parentHref:t,current:r}:null),()=>a(null)),[e,t,r])}export{s as n,c as t};
