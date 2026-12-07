@@ -1,5 +1,7 @@
-import type { Notification } from '../models/notification';
+import type { NotificationState } from '../models/notification';
 
 export interface NotificationRepository {
-	getNotifications(): Notification[];
+	getNotifications(): Promise<NotificationState>;
+	markAsRead(id: string): Promise<void>;
+	markAllAsRead(): Promise<void>;
 }
