@@ -1,7 +1,6 @@
 import { SESSION_KEY } from "./session-key";
 
 interface StoredSession {
-	token?: unknown;
 	expiresAt?: unknown;
 }
 
@@ -15,14 +14,14 @@ function readSession(): StoredSession | null {
 	}
 }
 
-/** JWT de la sesión vigente; `null` si no hay sesión o ya venció. */
-export function getSessionToken(now = Date.now()): string | null {
+/**
+ * ¿Hay una sesión vigente en el navegador? El JWT vive en una cookie HttpOnly que
+ * JavaScript no puede leer; aquí solo se guarda el vencimiento para saberlo.
+ */
+export function hasActiveSession(now = Date.now()): boolean {
 	const session = readSession();
-	if (!session || typeof session.token !== "string" || typeof session.expiresAt !== "number") {
-		return null;
-	}
 
-	return session.expiresAt > now ? session.token : null;
+	return typeof session?.expiresAt === "number" && session.expiresAt > now;
 }
 
 /** La API rechazó el token: se borra la sesión y se regresa al login. */

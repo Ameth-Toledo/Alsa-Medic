@@ -1,0 +1,1 @@
+function e(e){return e.normalize(`NFD`).replace(/[\u0300-\u036f]/g,``).toLowerCase().replace(/\s+/g,` `).trim()}function t(t,n){return!t||!n?!1:e(t)===e(n)}function n(e){let t=e.replace(/[$,\s]/g,``);return t===``?NaN:Number(t)}export{e as n,n as r,t};

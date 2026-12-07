@@ -24,6 +24,7 @@ describe("FetchHttpClient", () => {
 		expect(fetchMock).toHaveBeenCalledWith("http://api.local/login", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
+			credentials: "include",
 			body: JSON.stringify({ email: "ana@example.com" }),
 		});
 	});
@@ -40,19 +41,17 @@ describe("FetchHttpClient", () => {
 		});
 	});
 
-	it("manda el JWT en Authorization cuando hay sesión", async () => {
+	it("manda la cookie de sesión y nunca un token en Authorization", async () => {
 		const fetchMock = vi.fn().mockResolvedValue(new Response("[]", { status: 200 }));
 		vi.stubGlobal("fetch", fetchMock);
-		const client = new FetchHttpClient("http://api.local", {
-			getToken: () => "jwt-123",
-			onUnauthorized: vi.fn(),
-		});
+		const client = new FetchHttpClient("http://api.local", { hasSession: () => true, onUnauthorized: vi.fn() });
 
 		await client.get("/clients");
 
 		expect(fetchMock).toHaveBeenCalledWith("http://api.local/clients", {
 			method: "GET",
-			headers: { "Content-Type": "application/json", Authorization: "Bearer jwt-123" },
+			headers: { "Content-Type": "application/json" },
+			credentials: "include",
 		});
 	});
 
@@ -71,20 +70,20 @@ describe("FetchHttpClient", () => {
 		expect(calls[2].body).toBeUndefined();
 	});
 
-	it("llama a onUnauthorized si la API rechaza un token enviado", async () => {
+	it("llama a onUnauthorized si la API rechaza una petición hecha con sesión", async () => {
 		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 401 })));
 		const onUnauthorized = vi.fn();
-		const client = new FetchHttpClient("http://api.local", { getToken: () => "vencido", onUnauthorized });
+		const client = new FetchHttpClient("http://api.local", { hasSession: () => true, onUnauthorized });
 
 		await client.get("/clients");
 
 		expect(onUnauthorized).toHaveBeenCalledTimes(1);
 	});
 
-	it("no expulsa al usuario si el 401 llegó sin token (login fallido)", async () => {
+	it("no expulsa al usuario si el 401 llegó sin sesión (login fallido)", async () => {
 		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 401 })));
 		const onUnauthorized = vi.fn();
-		const client = new FetchHttpClient("http://api.local", { getToken: () => null, onUnauthorized });
+		const client = new FetchHttpClient("http://api.local", { hasSession: () => false, onUnauthorized });
 
 		await client.post("/auth/login", {});
 

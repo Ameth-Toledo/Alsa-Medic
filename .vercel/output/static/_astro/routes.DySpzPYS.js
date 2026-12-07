@@ -1,0 +1,1 @@
+function e(e){return`/proyectos/detalle?id=${encodeURIComponent(e)}`}function t(e){return`/proveedores/detalle?id=${encodeURIComponent(e)}`}function n(e){return`/cotizaciones/detalle?id=${encodeURIComponent(e)}`}function r(e){return`/ventas/detalle?folio=${encodeURIComponent(e)}`}export{t as i,n,r,e as t};

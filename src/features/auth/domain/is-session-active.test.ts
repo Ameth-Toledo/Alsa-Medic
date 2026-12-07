@@ -6,7 +6,6 @@ const session: AuthSession = {
 	adminId: "adm-1",
 	name: "Administrador",
 	email: "admin@alsamedic.com",
-	token: "jwt",
 	startedAt: 0,
 	expiresAt: 10,
 };

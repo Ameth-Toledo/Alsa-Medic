@@ -3,7 +3,7 @@
  * llama a Groq con la llave del servidor (nunca llega al navegador).
  */
 import type { APIRoute } from "astro";
-import { GROQ_API_KEY, GROQ_MODEL } from "astro:env/server";
+import { API_URL, GROQ_API_KEY, GROQ_MODEL } from "astro:env/server";
 import {
 	buildModelMessages,
 	parseAssistantRequest,
@@ -15,6 +15,24 @@ export const prerender = false;
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const MAX_BODY = 512 * 1024;
 const TIMEOUT = 20_000;
+const SESSION_TIMEOUT = 10_000;
+
+/** La sesión es una cookie HttpOnly: solo la API puede validarla, así que se le pregunta con la misma cookie. */
+async function hasValidSession(request: Request) {
+	const cookie = request.headers.get("cookie");
+	if (!cookie) return false;
+
+	try {
+		const response = await fetch(`${API_URL.replace(/\/+$/, "")}/api/v1/auth/me`, {
+			headers: { cookie },
+			signal: AbortSignal.timeout(SESSION_TIMEOUT),
+		});
+
+		return response.ok;
+	} catch {
+		return false;
+	}
+}
 
 const json = (body: unknown, status = 200) =>
 	new Response(JSON.stringify(body), {
@@ -23,6 +41,12 @@ const json = (body: unknown, status = 200) =>
 	});
 
 export const POST: APIRoute = async ({ request }) => {
+	// Solo la propia app puede usarlo (la cookie viaja sola en una petición de otro sitio).
+	const origin = request.headers.get("origin");
+	if (origin && origin !== new URL(request.url).origin) return json({ error: "Origen no permitido." }, 403);
+
+	if (!(await hasValidSession(request))) return json({ error: "Inicia sesión para usar el asistente." }, 401);
+
 	if (!GROQ_API_KEY) return json({ error: "El asistente con IA no está configurado." }, 503);
 
 	const raw = await request.text();

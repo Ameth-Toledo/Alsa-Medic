@@ -32,9 +32,9 @@ export function useAuthSession() {
 
 	return {
 		session,
-		logout: () => {
-			// Borra la sesión del navegador; el guardián del layout bloqueará las páginas.
-			logoutUseCase.execute();
+		logout: async () => {
+			// Pide a la API borrar la cookie y limpia la sesión del navegador.
+			await logoutUseCase.execute();
 			window.location.replace("/login");
 		},
 	};

@@ -7,7 +7,7 @@ export const localStorageSessionRepository: SessionRepository = {
 		if (typeof localStorage === "undefined") return null;
 		try {
 			const parsed = JSON.parse(localStorage.getItem(SESSION_KEY) ?? "null") as AuthSession | null;
-			return parsed && typeof parsed.expiresAt === "number" && typeof parsed.token === "string"
+			return parsed && typeof parsed.expiresAt === "number" && typeof parsed.email === "string"
 				? parsed
 				: null;
 		} catch {

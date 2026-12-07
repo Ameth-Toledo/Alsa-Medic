@@ -26,7 +26,6 @@ describe("HttpLoginRepository", () => {
 			id: "user-1",
 			name: "Ana Pérez",
 			email: "ana@example.com",
-			token: "jwt",
 			expiresAt: Date.parse("2026-12-02T12:00:00Z"),
 		});
 		expect(calls).toEqual([{ method: "POST", path: "/api/v1/auth/login", body: credentials }]);
@@ -58,5 +57,14 @@ describe("HttpLoginRepository", () => {
 		await expect(repository.login("ana@example.com", "secreta")).rejects.toThrow(
 			"La respuesta de autenticación no es válida.",
 		);
+	});
+
+	it("cierra la sesión con POST /auth/logout y falla si la API rechaza", async () => {
+		const ok = setup({ status: 204, ok: true, body: null });
+		await ok.repository.logout();
+		expect(ok.calls).toEqual([{ method: "POST", path: "/api/v1/auth/logout", body: undefined }]);
+
+		const rejected = setup({ status: 500, ok: false, body: null });
+		await expect(rejected.repository.logout()).rejects.toThrow("No se pudo cerrar la sesión.");
 	});
 });

@@ -20,7 +20,6 @@ export class LoginUseCase {
 			adminId: admin.id,
 			name: admin.name,
 			email: admin.email,
-			token: admin.token,
 			startedAt: now,
 			expiresAt: admin.expiresAt,
 		};
