@@ -39,8 +39,8 @@ export default function AppShell(props: AppShellProps) {
 			}}
 			assistant={
 				<AssistantLauncher
-					askAssistant={(question, today) =>
-						askAssistantUseCase.execute(question, today)
+					askAssistant={(question, today, history) =>
+						askAssistantUseCase.execute(question, today, history)
 					}
 				/>
 			}

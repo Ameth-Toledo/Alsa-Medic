@@ -25,7 +25,7 @@ export default function ChatPanel(props: ChatPanelProps) {
 						Kaláshnikov
 					</h2>
 					<p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
-						Asistente · respuestas simuladas
+						Asistente · IA con datos del sistema
 					</p>
 				</div>
 				{soundEnabled && (
@@ -49,7 +49,7 @@ export default function ChatPanel(props: ChatPanelProps) {
 				</button>
 			</div>
 
-			<div ref={logRef} role="log" aria-live="polite" className="flex flex-1 flex-col gap-2.5 overflow-y-auto p-4">
+			<div ref={logRef} role="log" aria-live="polite" className="flex flex-1 flex-col gap-2.5 overflow-x-hidden overflow-y-auto p-4">
 				{messages.map((message) => (
 					<div
 						key={message.id}
@@ -74,7 +74,7 @@ export default function ChatPanel(props: ChatPanelProps) {
 				)}
 			</div>
 
-			<div className="flex shrink-0 gap-2 overflow-x-auto px-4 pt-1 pb-2.5">
+			<div className="flex shrink-0 flex-wrap gap-2 px-4 pt-1 pb-2.5">
 				{chatSuggestions.map((suggestion) => (
 					<button
 						key={suggestion}
@@ -92,7 +92,7 @@ export default function ChatPanel(props: ChatPanelProps) {
 					ref={inputRef}
 					value={draft}
 					onChange={(event) => setDraft(event.target.value)}
-					maxLength={200}
+					maxLength={500}
 					autoComplete="off"
 					placeholder="Pregunta sobre el sistema…"
 					aria-label="Tu pregunta"
