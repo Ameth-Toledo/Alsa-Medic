@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Respaldos y scripts con datos reales del negocio (nunca al repositorio)
+*respaldo*.json
+alsa-medic-copia-*.json
+alsa-medic-datos-*.sql
