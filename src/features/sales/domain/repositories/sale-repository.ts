@@ -8,6 +8,8 @@ export interface SaleRepository {
 	/** `undefined` si la venta no existe. */
 	getSaleByFolio(folio: string): Promise<Sale | undefined>;
 	createSale(input: CreateSaleInput): Promise<Sale>;
+	/** Reemplaza fecha, cliente, proyecto, notas y conceptos; los abonos y notas de crédito se conservan. */
+	updateSale(folio: string, input: CreateSaleInput): Promise<Sale>;
 	/** Convierte una cotización en venta; la API la marca como convertida y copia sus renglones. */
 	createSaleFromQuotation(quotationId: string, date: string): Promise<Sale>;
 	registerPayment(input: RegisterSalePaymentInput): Promise<Sale>;

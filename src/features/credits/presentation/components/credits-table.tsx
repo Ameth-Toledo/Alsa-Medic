@@ -1,5 +1,6 @@
 import { CircleDollarSign, Trash2 } from "lucide-react";
 import { formatAmount } from "../../../../core/lib/format-amount";
+import { getCreditHref } from "../../../../core/lib/routes";
 import Badge from "../../../../shared/components/kit/badge";
 import {
 	iconButtonStyles,
@@ -14,8 +15,9 @@ export default function CreditsTable({
 	onDelete,
 }: CreditsTableProps) {
 	return (
-		<div className="overflow-x-auto">
+		<div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Créditos">
 			<table className={`${tableStyles.table} min-w-[1180px]`}>
+				<caption className="sr-only">Créditos</caption>
 				<thead className={tableStyles.head}>
 					<tr className={tableStyles.headRow}>
 						<th className={tableStyles.th}>Folio</th>
@@ -34,11 +36,11 @@ export default function CreditsTable({
 						const { credit, figures } = row;
 
 						return (
-							<tr key={credit.id} className={tableStyles.row}>
+							<tr key={credit.id} className={tableStyles.clickableRow}>
 								<td className={tableStyles.td}>
-									<span className="block font-semibold text-foreground">
+									<a href={getCreditHref(credit.id)} className={tableStyles.stretchedLink}>
 										{credit.folio}
-									</span>
+									</a>
 									{figures.isSettled && (
 										<span className="mt-1 inline-flex">
 											<Badge tone="green">Liquidado</Badge>

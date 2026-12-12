@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { getClientBalance, getSaleBalance, getSaleStatus } from "../../domain/sale-status-rules";
+import NewSaleModal from "../components/new-sale-modal";
 import ConfirmDeleteSaleModal from "../components/confirm-delete-sale-modal";
 import RegisterCreditNoteModal from "../components/register-credit-note-modal";
 import RegisterPaymentModal from "../components/register-payment-modal";
@@ -40,12 +41,14 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 		notFound,
 		registerPayment,
 		registerCreditNote,
+		updateSale,
 		deleteSale,
 		retry,
 	} = useSaleDetail(folio);
 	const [isPaymentOpen, setIsPaymentOpen] = useState(false);
 	const [isCreditNoteOpen, setIsCreditNoteOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const [isEditOpen, setIsEditOpen] = useState(false);
 	const documents = useSaleDocuments(sale);
 
 	const [deleteError, setDeleteError] = useState("");
@@ -144,8 +147,10 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 							</button>
 							<button
 								type="button"
-								disabled
-								title="Edición disponible en otro issue"
+								onClick={() => setIsEditOpen(true)}
+								aria-expanded={isEditOpen}
+								aria-controls="new-sale-panel"
+								title="Editar venta"
 								aria-label="Editar venta"
 								className={iconButton}
 							>
@@ -227,6 +232,12 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 						sale={sale}
 						onClose={() => setIsCreditNoteOpen(false)}
 						onApply={registerCreditNote}
+					/>
+					<NewSaleModal
+						open={isEditOpen}
+						sale={sale}
+						onClose={() => setIsEditOpen(false)}
+						onCreate={updateSale}
 					/>
 					<ConfirmDeleteSaleModal
 						open={isDeleteOpen}

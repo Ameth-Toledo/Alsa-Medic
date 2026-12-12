@@ -9,7 +9,9 @@ import {
 	getSalesUseCase,
 	registerCreditNoteUseCase,
 	registerSalePaymentUseCase,
+	updateSaleUseCase,
 } from "../../di/sale-use-cases";
+import type { CreateSaleInput } from "../../domain/models/create-sale-input";
 import type { RegisterCreditNoteInput } from "../../domain/models/register-credit-note-input";
 import type { RegisterSalePaymentInput } from "../../domain/models/register-sale-payment-input";
 import type { RegisterPaymentResult } from "../models/register-payment-result";
@@ -59,6 +61,12 @@ export function useSaleDetail(folio: string = "") {
 			run(() => registerSalePaymentUseCase.execute(input), "No se pudo registrar el abono."),
 		registerCreditNote: (input: RegisterCreditNoteInput) =>
 			run(() => registerCreditNoteUseCase.execute(input), "No se pudo registrar la nota de crédito."),
+		/** Lanza el error (total menor a lo abonado, sin existencia…) para que el formulario lo muestre. */
+		updateSale: async (input: CreateSaleInput) => {
+			if (!data?.sale) throw new Error("No se encontró la venta.");
+			await updateSaleUseCase.execute(data.sale, input);
+			await reload();
+		},
 		deleteSale: () => run(() => deleteSaleUseCase.execute(resolvedFolio ?? ""), "No se pudo eliminar la venta."),
 		retry,
 	};

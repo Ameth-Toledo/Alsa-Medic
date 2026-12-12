@@ -37,6 +37,7 @@ function setup() {
 		getSaleByFolio: unused,
 		createSale: unused,
 		createSaleFromQuotation: unused,
+		updateSale: unused,
 		registerPayment: async (input) => {
 			received.payments.push(input);
 			return {

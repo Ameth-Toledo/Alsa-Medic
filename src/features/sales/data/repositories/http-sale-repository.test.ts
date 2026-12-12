@@ -64,6 +64,45 @@ describe("HttpSaleRepository", () => {
 		expect(updated.folio).toBe("VTA-0001");
 	});
 
+	it("edita con PUT a la venta por su folio, mandando el mismo cuerpo que al crear", async () => {
+		const { http, calls } = createRecordingHttpClient(() => ok(sale));
+
+		const updated = await new HttpSaleRepository(http).updateSale("VTA-0001", {
+			client: "Clínica",
+			clientId: "c1",
+			projectId: "pr1",
+			date: "2026-12-06",
+			notes: "ajustada",
+			concepts: [{ description: "Guantes", type: "Producto", quantity: 3, unitPrice: 150, productId: "p1" }],
+		});
+
+		expect(updated.folio).toBe("VTA-0001");
+		expect(calls[0]).toEqual({
+			method: "PUT",
+			path: "/api/v1/sales/VTA-0001",
+			body: {
+				client_id: "c1",
+				project_id: "pr1",
+				date: "2026-12-06",
+				notes: "ajustada",
+				concepts: [{ description: "Guantes", type: "Producto", quantity: 3, unit_price: 150, product_id: "p1" }],
+			},
+		});
+	});
+
+	it("al editar, un total menor a lo abonado llega como el mensaje de la API", async () => {
+		const { http } = createRecordingHttpClient(() => failure(409, "el total no puede ser menor a lo ya abonado y acreditado en la venta"));
+
+		await expect(
+			new HttpSaleRepository(http).updateSale("VTA-0001", {
+				client: "Clínica",
+				clientId: "c1",
+				date: "2026-12-06",
+				concepts: [{ description: "x", type: "Servicio", quantity: 1, unitPrice: 1 }],
+			}),
+		).rejects.toThrow(/no puede ser menor a lo ya abonado/);
+	});
+
 	it("crea mandando product_id solo en los renglones del inventario", async () => {
 		const { http, calls } = createRecordingHttpClient(() => ok(sale, 201));
 

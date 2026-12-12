@@ -14,3 +14,11 @@ export function getQuotationHref(id: string) {
 export function getSaleHref(folio: string) {
 	return `/ventas/detalle?folio=${encodeURIComponent(folio)}`;
 }
+
+export function getCreditHref(id: string) {
+	return `/creditos/detalle?id=${encodeURIComponent(id)}`;
+}
+
+export function getClientHref(id: string) {
+	return `/clientes/detalle?id=${encodeURIComponent(id)}`;
+}

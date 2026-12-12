@@ -16,8 +16,12 @@ export default function NewSaleModal(props: NewSaleModalProps) {
 		<Drawer
 			open={open}
 			id="new-sale-panel"
-			title="Nueva venta"
-			subtitle="Selecciona cliente y agrega productos o servicios"
+			title={props.sale ? `Editar ${props.sale.folio}` : "Nueva venta"}
+			subtitle={
+				props.sale
+					? "Corrige conceptos, precios o datos; los abonos ya registrados se conservan"
+					: "Selecciona cliente y agrega productos o servicios"
+			}
 			onClose={onClose}
 			onSubmit={sale.submit}
 			initialFocus="#sale-client"
@@ -32,10 +36,10 @@ export default function NewSaleModal(props: NewSaleModalProps) {
 					</button>
 					<button
 						type="submit"
-						disabled={sale.isSaving}
+						disabled={sale.isSaving || sale.total < sale.applied}
 						className="rounded-lg bg-[#D5FF66] px-4 py-2 text-xs font-medium text-[#0a0a0a] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
 					>
-						{sale.isSaving ? "Guardando…" : "✓ Crear venta"}
+						{sale.isSaving ? "Guardando…" : props.sale ? "✓ Guardar cambios" : "✓ Crear venta"}
 					</button>
 				</>
 			}
@@ -44,6 +48,22 @@ export default function NewSaleModal(props: NewSaleModalProps) {
 				<p role="alert" className="mb-4 text-xs text-red-600 dark:text-red-400">
 					{sale.submitError || sale.optionsError}
 				</p>
+			)}
+
+			{props.sale && (
+				<div
+					role="status"
+					className={`mb-4 rounded-lg border p-3 text-xs ${
+						sale.total < sale.applied
+							? "border-red-500/40 bg-red-500/5 text-red-600 dark:text-red-400"
+							: "border-border bg-muted/40 text-muted-foreground"
+					}`}
+				>
+					Ya abonado y acreditado: {formatAmount(sale.applied)}.{" "}
+					{sale.total < sale.applied
+						? "El total no puede ser menor a lo ya aplicado."
+						: "El saldo se recalcula con el total nuevo."}
+				</div>
 			)}
 
 			<div className="grid gap-4 @sm:grid-cols-2">
@@ -109,7 +129,7 @@ export default function NewSaleModal(props: NewSaleModalProps) {
 					<input
 						id="sale-folio"
 						type="text"
-						value="Automático"
+						value={props.sale?.folio ?? "Automático"}
 						readOnly
 						className={`${saleInputClass} text-muted-foreground`}
 					/>

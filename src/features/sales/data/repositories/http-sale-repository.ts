@@ -49,6 +49,23 @@ export function toSale(api: SaleApi): Sale {
 	};
 }
 
+/** Cuerpo que la API espera al crear o editar una venta. */
+function toSaleBody(input: CreateSaleInput) {
+	return {
+		client_id: input.clientId,
+		project_id: input.projectId ?? null,
+		date: input.date,
+		notes: input.notes ?? null,
+		concepts: input.concepts.map((concept) => ({
+			description: concept.description,
+			type: concept.type,
+			quantity: concept.quantity,
+			unit_price: concept.unitPrice,
+			product_id: concept.productId ?? null,
+		})),
+	};
+}
+
 export class HttpSaleRepository implements SaleRepository {
 	constructor(private readonly http: HttpClient) {}
 
@@ -67,21 +84,17 @@ export class HttpSaleRepository implements SaleRepository {
 	async createSale(input: CreateSaleInput): Promise<Sale> {
 		if (!input.clientId) throw new ApiError(400, "Selecciona un cliente registrado.");
 
-		const response = await this.http.post<SaleApi>(PATH, {
-			client_id: input.clientId,
-			project_id: input.projectId ?? null,
-			date: input.date,
-			notes: input.notes ?? null,
-			concepts: input.concepts.map((concept) => ({
-				description: concept.description,
-				type: concept.type,
-				quantity: concept.quantity,
-				unit_price: concept.unitPrice,
-				product_id: concept.productId ?? null,
-			})),
-		});
+		const response = await this.http.post<SaleApi>(PATH, toSaleBody(input));
 
 		return toSale(unwrap(response, "No se pudo crear la venta."));
+	}
+
+	async updateSale(folio: string, input: CreateSaleInput): Promise<Sale> {
+		if (!input.clientId) throw new ApiError(400, "Selecciona un cliente registrado.");
+
+		const response = await this.http.put<SaleApi>(saleUrl(folio), toSaleBody(input));
+
+		return toSale(unwrap(response, "No se pudo guardar la venta."));
 	}
 
 	async createSaleFromQuotation(quotationId: string, date: string): Promise<Sale> {
