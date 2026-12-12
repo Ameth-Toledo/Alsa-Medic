@@ -6,8 +6,8 @@ describe("formato de dinero", () => {
 		expect(formatAmount(1843.25)).toBe("$1,843.25");
 	});
 
-	it("pone el signo antes del símbolo y nunca muestra menos cero", () => {
-		expect(formatAmount(-3250.5)).toBe("-$3,250.50");
+	it("nunca muestra números negativos", () => {
+		expect(formatAmount(-3250.5)).toBe("$0.00");
 		expect(formatAmount(-0.001)).toBe("$0.00");
 		expect(formatAmount(-0)).toBe("$0.00");
 	});

@@ -15,6 +15,7 @@ export function useClientPaymentForm({ open, sales, onClose, onApply }: ClientPa
 	const [date, setDate] = useState("");
 	const [method, setMethod] = useState<string>(salePaymentMethods[0]);
 	const [reference, setReference] = useState("");
+	const [projectId, setProjectId] = useState("");
 	const [errors, setErrors] = useState<ClientPaymentErrors>({});
 	const [submitError, setSubmitError] = useState("");
 	const [isSaving, setIsSaving] = useState(false);
@@ -32,6 +33,7 @@ export function useClientPaymentForm({ open, sales, onClose, onApply }: ClientPa
 		setDate(toIsoDate(new Date()));
 		setMethod(salePaymentMethods[0]);
 		setReference("");
+		setProjectId("");
 		setErrors({});
 		setSubmitError("");
 		setIsSaving(false);
@@ -62,7 +64,7 @@ export function useClientPaymentForm({ open, sales, onClose, onApply }: ClientPa
 		savingRef.current = true;
 		setIsSaving(true);
 		try {
-			await onApply({ saleFolio, amount: value, date, method, reference });
+			await onApply({ saleFolio, amount: value, date, method, reference, projectId: projectId || undefined });
 			onClose();
 		} catch (error) {
 			setSubmitError(getErrorMessage(error, "No se pudo registrar el abono."));
@@ -78,6 +80,7 @@ export function useClientPaymentForm({ open, sales, onClose, onApply }: ClientPa
 		date,
 		method,
 		reference,
+		projectId,
 		errors,
 		submitError,
 		isSaving,
@@ -86,6 +89,7 @@ export function useClientPaymentForm({ open, sales, onClose, onApply }: ClientPa
 		setDate,
 		setMethod,
 		setReference,
+		setProjectId,
 		chooseSale,
 		submit,
 	};

@@ -1,5 +1,5 @@
 ---
-import TransactionsView from '../../features/transactions/presentation/views/transactions-view';
+import TransactionsScreen from '../../app/screens/transactions-screen';
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 ---
 
@@ -8,5 +8,5 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro';
 	activeHref="/ingresos-egresos"
 	headerLabel="Ingresos y Egresos"
 >
-	<TransactionsView client:load />
+	<TransactionsScreen client:load />
 </DashboardLayout>

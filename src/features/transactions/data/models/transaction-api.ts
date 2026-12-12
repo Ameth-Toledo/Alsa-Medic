@@ -11,6 +11,7 @@ export interface TransactionApi {
 	project_id?: string | null;
 	project?: string | null;
 	sale_folio?: string | null;
+	sale_payment_id?: string | null;
 }
 
 export interface CategoryApi {

@@ -4,4 +4,6 @@ export interface ClientPaymentInput {
 	date: string;
 	method: string;
 	reference?: string;
+	/** Sin proyecto, el ingreso toma el de la venta. */
+	projectId?: string;
 }

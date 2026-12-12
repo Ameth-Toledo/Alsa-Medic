@@ -4,7 +4,9 @@ import Drawer from "@/shared/components/ui/drawer";
 import { formatAmount } from "@/core/lib/format-amount";
 import { Info } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import type { RegisterSalePaymentInput } from "../../domain/models/register-sale-payment-input";
+import type { SaleProject } from "../../domain/models/sale-project";
+import type { SalePayment } from "../../domain/models/sale-payment";
+import type { SalePaymentSubmission } from "../models/sale-payment-submission";
 import type { Sale } from "../../domain/models/sale";
 import {
 	salePaymentMethods,
@@ -16,8 +18,11 @@ import type { RegisterPaymentResult } from "../models/register-payment-result";
 interface RegisterPaymentModalProps {
 	open: boolean;
 	sale: Sale | undefined;
+	/** Abono a corregir; sin él, el formulario registra uno nuevo. */
+	payment?: SalePayment;
+	projects: SaleProject[];
 	onClose: () => void;
-	onApply: (input: RegisterSalePaymentInput) => Promise<RegisterPaymentResult>;
+	onApply: (input: SalePaymentSubmission) => Promise<RegisterPaymentResult>;
 }
 
 interface PaymentErrors {
@@ -28,11 +33,13 @@ interface PaymentErrors {
 
 const inputClass =
 	"h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
-const errorClass = "mt-1 text-[10px] text-red-600 dark:text-red-400";
+const errorClass = "mt-1 text-xs text-red-600 dark:text-red-400";
 
 export default function RegisterPaymentModal({
 	open,
 	sale,
+	payment,
+	projects,
 	onClose,
 	onApply,
 }: RegisterPaymentModalProps) {
@@ -41,24 +48,27 @@ export default function RegisterPaymentModal({
 	const [method, setMethod] = useState<SalePaymentMethod>("Efectivo");
 	const [reference, setReference] = useState("");
 	const [note, setNote] = useState("");
+	const [projectId, setProjectId] = useState("");
 	const [errors, setErrors] = useState<PaymentErrors>({});
 	const [submitError, setSubmitError] = useState("");
 	const [isSaving, setIsSaving] = useState(false);
 
-	const balance = sale ? getSaleBalance(sale) : 0;
+	// Al corregir un abono, su monto actual vuelve a quedar disponible.
+	const balance = sale ? roundMoney(getSaleBalance(sale) + (payment?.amount ?? 0)) : 0;
 
 	useEffect(() => {
 		if (!open || !sale) return;
 
-		setAmount(String(getSaleBalance(sale)));
-		setDate(new Date().toISOString().slice(0, 10));
-		setMethod("Efectivo");
-		setReference("");
-		setNote("");
+		setAmount(String(payment?.amount ?? getSaleBalance(sale)));
+		setDate(payment?.date ?? new Date().toISOString().slice(0, 10));
+		setMethod(payment?.method ?? "Efectivo");
+		setReference(payment?.reference ?? "");
+		setNote(payment?.note ?? "");
+		setProjectId(payment ? (payment.projectId ?? "") : (sale.projectId ?? ""));
 		setErrors({});
 		setSubmitError("");
 		setIsSaving(false);
-	}, [open, sale]);
+	}, [open, sale, payment]);
 
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -87,6 +97,8 @@ export default function RegisterPaymentModal({
 				method,
 				reference,
 				note,
+				projectId: projectId || undefined,
+				paymentId: payment?.id,
 			});
 			if (!result.ok) {
 				setSubmitError(result.error ?? "No se pudo registrar el abono.");
@@ -102,8 +114,8 @@ export default function RegisterPaymentModal({
 		<Drawer
 			open={open && Boolean(sale)}
 			id="register-payment-panel"
-			title="Registrar abono"
-			subtitle={sale ? `${sale.folio} · saldo ${formatAmount(balance)}` : undefined}
+			title={payment ? "Editar abono" : "Registrar abono"}
+			subtitle={sale ? `${sale.folio} · ${payment ? "disponible" : "saldo"} ${formatAmount(balance)}` : undefined}
 			onClose={onClose}
 			onSubmit={handleSubmit}
 			initialFocus="#payment-amount"
@@ -121,7 +133,7 @@ export default function RegisterPaymentModal({
 						disabled={isSaving}
 						className="rounded-lg bg-[#D5FF66] px-4 py-2 text-xs font-medium text-[#0a0a0a] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
 					>
-						{isSaving ? "Aplicando…" : "✓ Aplicar abono"}
+						{isSaving ? (payment ? "Guardando…" : "Aplicando…") : payment ? "✓ Guardar cambios" : "✓ Aplicar abono"}
 					</button>
 				</>
 			}
@@ -141,9 +153,15 @@ export default function RegisterPaymentModal({
 							value={amount}
 							onChange={(event) => setAmount(event.target.value)}
 							aria-invalid={Boolean(errors.amount)}
+							aria-describedby={errors.amount ? "payment-amount-error" : undefined}
+							aria-required="true"
 							className={inputClass}
 						/>
-						{errors.amount && <p className={errorClass}>{errors.amount}</p>}
+						{errors.amount && (
+							<p id="payment-amount-error" role="alert" className={errorClass}>
+								{errors.amount}
+							</p>
+						)}
 					</div>
 
 					<div className="space-y-1">
@@ -156,9 +174,15 @@ export default function RegisterPaymentModal({
 							value={date}
 							onChange={(event) => setDate(event.target.value)}
 							aria-invalid={Boolean(errors.date)}
+							aria-describedby={errors.date ? "payment-date-error" : undefined}
+							aria-required="true"
 							className={inputClass}
 						/>
-						{errors.date && <p className={errorClass}>{errors.date}</p>}
+						{errors.date && (
+							<p id="payment-date-error" role="alert" className={errorClass}>
+								{errors.date}
+							</p>
+						)}
 					</div>
 
 					<div className="space-y-1">
@@ -170,6 +194,8 @@ export default function RegisterPaymentModal({
 							value={method}
 							onChange={(event) => setMethod(event.target.value as SalePaymentMethod)}
 							aria-invalid={Boolean(errors.method)}
+							aria-describedby={errors.method ? "payment-method-error" : undefined}
+							aria-required="true"
 							className={inputClass}
 						>
 							{salePaymentMethods.map((item) => (
@@ -178,7 +204,11 @@ export default function RegisterPaymentModal({
 								</option>
 							))}
 						</select>
-						{errors.method && <p className={errorClass}>{errors.method}</p>}
+						{errors.method && (
+							<p id="payment-method-error" role="alert" className={errorClass}>
+								{errors.method}
+							</p>
+						)}
 					</div>
 
 					<div className="space-y-1">
@@ -194,6 +224,27 @@ export default function RegisterPaymentModal({
 							className={inputClass}
 						/>
 					</div>
+				</div>
+
+				<div className="space-y-1">
+					<label htmlFor="payment-project" className="text-xs text-muted-foreground">
+						Proyecto
+					</label>
+					<select
+						id="payment-project"
+						value={projectId}
+						onChange={(event) => setProjectId(event.target.value)}
+						className={inputClass}
+					>
+						<option value="">
+							{payment || !sale?.projectId ? "— Sin proyecto —" : "Proyecto de la venta"}
+						</option>
+						{projects.map((item) => (
+							<option key={item.id} value={item.id}>
+								{item.name}
+							</option>
+						))}
+					</select>
 				</div>
 
 				<div className="space-y-1">
@@ -213,12 +264,25 @@ export default function RegisterPaymentModal({
 				<div className="flex gap-2 rounded-lg bg-muted/40 p-3 text-[11px] leading-5 text-muted-foreground">
 					<Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
 					<p>
-						El abono se registrará como <strong>ingreso</strong> en Ingresos y Egresos y
-						reducirá el saldo de la venta y del cliente.
+						{payment ? (
+							<>
+								Al guardar se actualiza su <strong>ingreso</strong> en Ingresos y Egresos y el saldo de
+								la venta y del cliente.
+							</>
+						) : (
+							<>
+								El abono se registrará como <strong>ingreso</strong> en Ingresos y Egresos y
+								reducirá el saldo de la venta y del cliente.
+							</>
+						)}
 					</p>
 				</div>
 
-				{submitError && <p className={errorClass}>{submitError}</p>}
+				{submitError && (
+					<p role="alert" className={errorClass}>
+						{submitError}
+					</p>
+				)}
 			</div>
 		</Drawer>
 	);

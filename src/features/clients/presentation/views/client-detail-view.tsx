@@ -132,6 +132,7 @@ export default function ClientDetailView() {
 				open={view.isPaymentOpen}
 				clientName={client.name}
 				sales={pendingSales}
+				projects={view.projects}
 				onClose={view.closePayment}
 				onApply={view.registerPayment}
 			/>

@@ -4,6 +4,7 @@ import { GetSaleBalanceUseCase } from "../domain/use-cases/get-sale-balance";
 import { GetSaleByFolioUseCase } from "../domain/use-cases/get-sale-by-folio";
 import { GetSalesUseCase } from "../domain/use-cases/get-sales";
 import { UpdateSaleUseCase } from "../domain/use-cases/update-sale";
+import { UpdateSalePaymentUseCase } from "../domain/use-cases/update-sale-payment";
 import { RegisterCreditNoteUseCase } from "../domain/use-cases/register-credit-note";
 import { RegisterSalePaymentUseCase } from "../domain/use-cases/register-sale-payment";
 import { saleRepository } from "./sale-repository";
@@ -16,3 +17,4 @@ export const registerSalePaymentUseCase = new RegisterSalePaymentUseCase(saleRep
 export const registerCreditNoteUseCase = new RegisterCreditNoteUseCase(saleRepository);
 export const deleteSaleUseCase = new DeleteSaleUseCase(saleRepository);
 export const updateSaleUseCase = new UpdateSaleUseCase(saleRepository);
+export const updateSalePaymentUseCase = new UpdateSalePaymentUseCase(saleRepository);

@@ -4,6 +4,7 @@
  * calculadas, para que nunca tenga que inventar ni sumar.
  */
 import { formatAmount } from "../../../core/lib/format-amount";
+import { formatResult } from "../../../core/lib/format-result";
 import { roundMoney } from "../../../core/lib/round-money";
 import type { AssistantAnswer } from "./models/assistant-answer";
 import type { AssistantMovement } from "./models/assistant-movement";
@@ -83,8 +84,8 @@ export function buildDataContext(snapshot: SystemSnapshot, today: string) {
 		"RESUMEN",
 		`- Por cobrar (nos deben clientes): ${formatAmount(sum(pending, (s) => s.balance))} en ${pending.length} venta(s)`,
 		`- Por pagar (debemos a proveedores): ${formatAmount(sum(owed, (s) => s.balance))} a ${owed.length} proveedor(es)`,
-		`- Disponible en efectivo/bancos: ${formatAmount(all.balance)} (ingresos ${formatAmount(all.income)} − egresos ${formatAmount(all.expense)}). Es efectivo, no utilidad.`,
-		`- Mes actual: ingresos ${formatAmount(current.income)}, egresos ${formatAmount(current.expense)}, balance ${formatAmount(current.balance)}`,
+		`- Disponible en efectivo/bancos: ${formatResult(all.balance, "de déficit")} (ingresos ${formatAmount(all.income)} − egresos ${formatAmount(all.expense)}). Es efectivo, no utilidad.`,
+		`- Mes actual: ingresos ${formatAmount(current.income)}, egresos ${formatAmount(current.expense)}, balance ${formatResult(current.balance, "de déficit")}`,
 		`- Ventas: ${sales.length}; facturado ${formatAmount(sum(sales, (s) => s.total))}, cobrado ${formatAmount(sum(sales, (s) => s.paid))}, por cobrar ${formatAmount(sum(sales, (s) => s.balance))}`,
 		`- Créditos: ingresos por crédito ${formatAmount(snapshot.creditIncome)}, pagos de crédito ${formatAmount(snapshot.creditPayments)} (el saldo por crédito aún no existe: falta el módulo Créditos)`,
 		`- Inventario a costo (dato de ejemplo): ${formatAmount(snapshot.inventoryCost)} (existencias por producto aún no disponibles)`,
@@ -92,7 +93,7 @@ export function buildDataContext(snapshot: SystemSnapshot, today: string) {
 		"MOVIMIENTOS POR MES (mes: ingresos / egresos / balance)",
 		...months.map((key) => {
 			const t = totals(byMonth.get(key) ?? []);
-			return `- ${key}: ${formatAmount(t.income)} / ${formatAmount(t.expense)} / ${formatAmount(t.balance)}`;
+			return `- ${key}: ${formatAmount(t.income)} / ${formatAmount(t.expense)} / ${formatResult(t.balance, "de déficit")}`;
 		}),
 		"",
 		"VENTAS (folio | cliente | total | abonado | saldo | estado)",
@@ -115,7 +116,7 @@ export function buildDataContext(snapshot: SystemSnapshot, today: string) {
 		...capped(
 			projects.map(
 				(p) =>
-					`- ${p.code} | ${p.name} | ${p.status} | ${formatAmount(p.billed)} | ${formatAmount(p.collected)} | ${formatAmount(p.due)} | ${formatAmount(p.expenses)} | ${formatAmount(p.profit)} | ${p.href}`,
+					`- ${p.code} | ${p.name} | ${p.status} | ${formatAmount(p.billed)} | ${formatAmount(p.collected)} | ${formatAmount(p.due)} | ${formatAmount(p.expenses)} | ${formatResult(p.profit, "de pérdida")} | ${p.href}`,
 			),
 		),
 		"",

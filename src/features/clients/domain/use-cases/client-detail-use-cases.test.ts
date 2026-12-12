@@ -26,6 +26,7 @@ function ports() {
 		registerPayment: async (input) => {
 			registered.push(input);
 		},
+		getProjects: async () => [],
 	};
 	const clients = { getClients: async () => [client] } as unknown as ClientRepository;
 

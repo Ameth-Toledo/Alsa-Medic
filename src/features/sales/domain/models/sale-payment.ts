@@ -7,4 +7,7 @@ export interface SalePayment {
 	method: SalePaymentMethod;
 	reference?: string;
 	note?: string;
+	/** Proyecto al que se asignó el ingreso del abono. */
+	projectId?: string;
+	project?: string;
 }

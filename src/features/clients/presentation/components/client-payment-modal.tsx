@@ -13,7 +13,7 @@ const inputClass =
 const errorClass = "mt-1 text-xs text-red-600 dark:text-red-400";
 
 export default function ClientPaymentModal(props: ClientPaymentModalProps) {
-	const { open, clientName, sales, onClose } = props;
+	const { open, clientName, sales, projects, onClose } = props;
 	const form = useClientPaymentForm(props);
 	const { errors } = form;
 
@@ -50,6 +50,7 @@ export default function ClientPaymentModal(props: ClientPaymentModalProps) {
 							value={form.saleFolio}
 							onChange={(event) => form.chooseSale(event.target.value)}
 							aria-invalid={Boolean(errors.sale)}
+							aria-required="true"
 							aria-describedby={errors.sale ? "client-payment-sale-error" : undefined}
 							className={inputClass}
 						>
@@ -131,6 +132,25 @@ export default function ClientPaymentModal(props: ClientPaymentModalProps) {
 								className={inputClass}
 							/>
 						</div>
+					</div>
+
+					<div className="space-y-1">
+						<label htmlFor="client-payment-project" className="text-xs text-muted-foreground">
+							Proyecto
+						</label>
+						<select
+							id="client-payment-project"
+							value={form.projectId}
+							onChange={(event) => form.setProjectId(event.target.value)}
+							className={inputClass}
+						>
+							<option value="">Proyecto de la venta</option>
+							{projects.map((item) => (
+								<option key={item.id} value={item.id}>
+									{item.name}
+								</option>
+							))}
+						</select>
 					</div>
 
 					<p className="rounded-lg bg-muted/40 p-3 text-xs leading-5 text-muted-foreground">

@@ -1,6 +1,8 @@
 "use client";
 
 import { ArrowDown, ArrowLeftRight, ArrowUp, SearchX } from "lucide-react";
+import type { ReactNode } from "react";
+import type { Transaction } from "../../domain/models/transaction";
 import ConfirmDialog from "../../../../shared/components/kit/confirm-dialog";
 import {
 	EmptyState,
@@ -16,7 +18,12 @@ import TransactionModal from "../components/transaction-modal";
 import TransactionsTable from "../components/transactions-table";
 import { LEDGER_PAGE_SIZE, useLedgerView } from "../viewmodels/use-ledger-view";
 
-export default function TransactionsView() {
+interface TransactionsViewProps {
+	/** Editor del abono de venta que originó un ingreso; lo aporta la pantalla que une Ventas y el libro. */
+	renderPaymentEditor?: (transaction: Transaction, onClose: () => void, onSaved: () => void) => ReactNode;
+}
+
+export default function TransactionsView({ renderPaymentEditor }: TransactionsViewProps) {
 	const ledger = useLedgerView();
 
 	const actions = (
@@ -77,6 +84,7 @@ export default function TransactionsView() {
 									<TransactionsTable
 										rows={ledger.rows}
 										onEdit={ledger.openEdit}
+										onEditPayment={ledger.openPaymentEditor}
 										onDelete={ledger.askDelete}
 									/>
 									<Pagination
@@ -112,6 +120,8 @@ export default function TransactionsView() {
 					onSave={ledger.save}
 				/>
 			)}
+			{ledger.paymentToEdit &&
+				renderPaymentEditor?.(ledger.paymentToEdit, ledger.closePaymentEditor, ledger.paymentSaved)}
 			{ledger.toDelete && (
 				<ConfirmDialog
 					title="Eliminar movimiento"

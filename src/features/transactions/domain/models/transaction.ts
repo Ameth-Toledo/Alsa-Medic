@@ -19,6 +19,8 @@ export interface Transaction {
 	code?: string;
 	/** Venta que originó el cobro. */
 	saleFolio?: string;
+	/** Abono de venta que originó el cobro: permite corregirlo desde el libro. */
+	salePaymentId?: string;
 	/** Proyecto identificado por nombre, como lo guardan las ventas. */
 	projectName?: string;
 }

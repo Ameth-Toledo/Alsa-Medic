@@ -41,7 +41,7 @@ describe("HttpClientAccountAdapter", () => {
 		expect(calls[0]).toEqual({
 			method: "POST",
 			path: "/api/v1/sales/VTA-0001/payments",
-			body: { amount: 100, date: "2026-12-05", method: "Transferencia", reference: "R-1", note: null },
+			body: { amount: 100, date: "2026-12-05", method: "Transferencia", reference: "R-1", note: null, project_id: null },
 		});
 	});
 

@@ -49,7 +49,7 @@ export default function RecentTransactionsTable({
 								<td
 									className={`${tableStyles.td} ${tableStyles.amount} ${isIncome ? toneStyles.muted : `font-semibold ${toneStyles.negative}`}`}
 								>
-									{isIncome ? "—" : formatAmount(-item.amount)}
+									{isIncome ? "—" : formatAmount(item.amount)}
 								</td>
 							</tr>
 						);

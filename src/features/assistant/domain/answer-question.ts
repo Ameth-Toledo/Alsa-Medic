@@ -5,6 +5,7 @@
  * vivir en el servidor.
  */
 import { formatAmount } from "../../../core/lib/format-amount";
+import { formatResult } from "../../../core/lib/format-result";
 import { roundMoney } from "../../../core/lib/round-money";
 import { normalizeText } from "../../../core/lib/text";
 import type { AssistantAnswer } from "./models/assistant-answer";
@@ -66,7 +67,7 @@ export function answerQuestion(
 	const project = findByName(q, data.projects, (item) => item.name);
 	if (project) {
 		return answer(
-			`${project.code} · ${project.name} (${project.status})\nFacturado: ${formatAmount(project.billed)}\nCobrado: ${formatAmount(project.collected)}\nPor cobrar: ${formatAmount(project.due)}\nEgresos: ${formatAmount(project.expenses)}\nUtilidad (caja): ${formatAmount(project.profit)}`,
+			`${project.code} · ${project.name} (${project.status})\nFacturado: ${formatAmount(project.billed)}\nCobrado: ${formatAmount(project.collected)}\nPor cobrar: ${formatAmount(project.due)}\nEgresos: ${formatAmount(project.expenses)}\nUtilidad (caja): ${formatResult(project.profit, "de pérdida")}`,
 			project.href,
 			"Ver el proyecto",
 		);
@@ -126,7 +127,7 @@ export function answerQuestion(
 		const month = getTotals(movements.filter((item) => item.date.startsWith(today.slice(0, 7))));
 		const all = getTotals(movements);
 		return answer(
-			`Este mes\nIngresos: ${formatAmount(month.income)}\nEgresos: ${formatAmount(month.expense)}\nBalance: ${formatAmount(month.balance)}\n\nHistórico\nIngresos: ${formatAmount(all.income)}\nEgresos: ${formatAmount(all.expense)}`,
+			`Este mes\nIngresos: ${formatAmount(month.income)}\nEgresos: ${formatAmount(month.expense)}\nBalance: ${formatResult(month.balance, "de déficit")}\n\nHistórico\nIngresos: ${formatAmount(all.income)}\nEgresos: ${formatAmount(all.expense)}`,
 			"/ingresos-egresos",
 			"Ver Ingresos y Egresos",
 		);
@@ -135,7 +136,7 @@ export function answerQuestion(
 	if (/banco|efectivo|disponible|dinero|cuanto tengo/.test(q)) {
 		const totals = getTotals(movements);
 		return answer(
-			`Disponible en efectivo / banco: ${formatAmount(totals.balance)}\nIngresos ${formatAmount(totals.income)} − Egresos ${formatAmount(totals.expense)}\nEs efectivo, no utilidad.`,
+			`Disponible en efectivo / banco: ${formatResult(totals.balance, "de déficit")}\nIngresos ${formatAmount(totals.income)} − Egresos ${formatAmount(totals.expense)}\nEs efectivo, no utilidad.`,
 			"/bancos",
 			"Ver Bancos",
 		);

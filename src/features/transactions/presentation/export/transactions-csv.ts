@@ -24,7 +24,7 @@ export function buildTransactionsCsv(
 			escapeCsvText(
 				projects.find((project) => project.id === item.projectId)?.name ?? "",
 			),
-			(item.type === "Ingreso" ? item.amount : -item.amount).toFixed(2),
+			item.amount.toFixed(2),
 		].join(","),
 	);
 
