@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { getErrorMessage } from "../../../../core/http/api-error";
 import { ErrorState, LoadingState } from "../../../../shared/components/kit/data-states";
 import { useRemoteData } from "../../../../shared/hooks/use-remote-data";
+import ChangePasswordForm from "../../../auth/presentation/components/change-password-form";
 import CategoryInput from "../components/category-input";
 import type { BusinessSettings } from "../../domain/models/business-settings";
 import type { Currency } from "../../domain/models/currency";
@@ -241,6 +242,8 @@ export default function SettingsView() {
 					</button>
 				</div>
 			</form>
+
+			<ChangePasswordForm />
 		</section>
 	);
 }
