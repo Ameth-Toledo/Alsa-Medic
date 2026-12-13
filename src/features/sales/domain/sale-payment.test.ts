@@ -38,6 +38,7 @@ function setup() {
 		createSale: unused,
 		createSaleFromQuotation: unused,
 		updateSale: unused,
+		updatePayment: unused,
 		registerPayment: async (input) => {
 			received.payments.push(input);
 			return {

@@ -47,7 +47,24 @@ describe("HttpSaleRepository", () => {
 		expect(calls[0]).toEqual({
 			method: "POST",
 			path: "/api/v1/sales/VTA-0001/payments",
-			body: { amount: 80, date: "2026-12-05", method: "Efectivo", reference: null, note: null },
+			body: { amount: 80, date: "2026-12-05", method: "Efectivo", reference: null, note: null, project_id: null },
+		});
+	});
+
+	it("el abono lleva el proyecto elegido y se corrige con PUT al abono", async () => {
+		const { http, calls } = createRecordingHttpClient((call) =>
+			call.method === "PUT" ? ok(sale) : ok({ sale, income: { id: "i1" } }, 201),
+		);
+		const repo = new HttpSaleRepository(http);
+
+		await repo.registerPayment({ folio: "VTA-0001", amount: 10, date: "2026-12-05", method: "Efectivo", projectId: "pr1" });
+		await repo.updatePayment({ folio: "VTA-0001", paymentId: "g1", amount: 20, date: "2026-12-06", method: "Tarjeta", projectId: "pr2" });
+
+		expect(calls[0].body).toMatchObject({ project_id: "pr1" });
+		expect(calls[1]).toEqual({
+			method: "PUT",
+			path: "/api/v1/sales/VTA-0001/payments/g1",
+			body: { amount: 20, date: "2026-12-06", method: "Tarjeta", reference: null, note: null, project_id: "pr2" },
 		});
 	});
 

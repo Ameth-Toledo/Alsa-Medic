@@ -8,6 +8,7 @@ import {
 import { formatAmount } from "../../../../core/lib/format-amount";
 import { toneStyles } from "../../../../shared/components/kit/styles";
 import type { Tone } from "../../../../shared/components/kit/types/tone";
+import { formatResult } from "../../../../core/lib/format-result";
 import { formatMargin } from "../lib/format-margin";
 import type { IncomeStatementSectionProps } from "../models/income-statement-section-props";
 
@@ -66,14 +67,14 @@ export default function IncomeStatementSection({
 				/>
 				<Metric
 					label="Egresos totales"
-					value={formatAmount(-statement.expenses)}
+					value={formatAmount(statement.expenses)}
 					detail="Pagos del periodo"
 					Icon={ArrowDownRight}
 					tone={statement.expenses > 0 ? "negative" : "muted"}
 				/>
 				<Metric
 					label="Utilidad neta"
-					value={formatAmount(statement.profit)}
+					value={formatResult(statement.profit, "de pérdida")}
 					detail="Ingresos menos egresos"
 					Icon={Scale}
 					tone={profitTone}

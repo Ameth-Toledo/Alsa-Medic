@@ -1,8 +1,15 @@
+import { Pencil } from "lucide-react";
 import { formatAmount } from "@/core/lib/format-amount";
+import { iconButtonStyles } from "@/shared/components/kit/styles";
 import type { SalePayment } from "../../domain/models/sale-payment";
 import { formatSaleDate } from "../format-sale-date";
 
-export default function SalePaymentHistory({ payments }: { payments: SalePayment[] }) {
+interface SalePaymentHistoryProps {
+	payments: SalePayment[];
+	onEdit?: (payment: SalePayment) => void;
+}
+
+export default function SalePaymentHistory({ payments, onEdit }: SalePaymentHistoryProps) {
 	if (payments.length === 0) {
 		return (
 			<p className="py-6 text-center text-xs text-muted-foreground">
@@ -21,6 +28,7 @@ export default function SalePaymentHistory({ payments }: { payments: SalePayment
 					<div className="min-w-0 space-y-1">
 						<p className="text-xs font-medium text-foreground">
 							{formatSaleDate(payment.date)} · {payment.method}
+							{payment.project ? ` · ${payment.project}` : ""}
 						</p>
 						{(payment.reference || payment.note) && (
 							<p className="text-[11px] text-muted-foreground">
@@ -28,9 +36,22 @@ export default function SalePaymentHistory({ payments }: { payments: SalePayment
 							</p>
 						)}
 					</div>
-					<p className="text-sm font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
-						{formatAmount(payment.amount)}
-					</p>
+					<div className="flex items-center gap-1">
+						<p className="text-sm font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+							{formatAmount(payment.amount)}
+						</p>
+						{onEdit && (
+							<button
+								type="button"
+								onClick={() => onEdit(payment)}
+								aria-label={`Editar abono de ${formatAmount(payment.amount)} del ${formatSaleDate(payment.date)}`}
+								title="Editar abono"
+								className={iconButtonStyles}
+							>
+								<Pencil aria-hidden="true" className="size-4" />
+							</button>
+						)}
+					</div>
 				</div>
 			))}
 		</div>

@@ -7,4 +7,6 @@ export interface RegisterSalePaymentInput {
 	method: SalePaymentMethod;
 	reference?: string;
 	note?: string;
+	/** Sin proyecto, el ingreso toma el de la venta. */
+	projectId?: string;
 }

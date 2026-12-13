@@ -1,5 +1,5 @@
 import { formatDate } from "../../../../core/lib/format-date";
-import { formatSignedAmount } from "../../../../core/lib/format-signed-amount";
+import { formatAmount } from "../../../../core/lib/format-amount";
 import Badge from "../../../../shared/components/kit/badge";
 import { tableStyles, toneStyles } from "../../../../shared/components/kit/styles";
 import type { ProjectTransactionsTableProps } from "../models/project-transactions-table-props";
@@ -36,7 +36,7 @@ export default function ProjectTransactionsTable({ transactions }: ProjectTransa
 								<td
 									className={`${tableStyles.td} ${tableStyles.amount} font-semibold ${isIncome ? toneStyles.positive : toneStyles.negative}`}
 								>
-									{formatSignedAmount(isIncome ? item.amount : -item.amount)}
+									{formatAmount(item.amount)}
 								</td>
 							</tr>
 						);

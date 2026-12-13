@@ -9,11 +9,12 @@ import {
 	getSalesUseCase,
 	registerCreditNoteUseCase,
 	registerSalePaymentUseCase,
+	updateSalePaymentUseCase,
 	updateSaleUseCase,
 } from "../../di/sale-use-cases";
 import type { CreateSaleInput } from "../../domain/models/create-sale-input";
 import type { RegisterCreditNoteInput } from "../../domain/models/register-credit-note-input";
-import type { RegisterSalePaymentInput } from "../../domain/models/register-sale-payment-input";
+import type { SalePaymentSubmission } from "../models/sale-payment-submission";
 import type { RegisterPaymentResult } from "../models/register-payment-result";
 
 export function useSaleDetail(folio: string = "") {
@@ -57,8 +58,11 @@ export function useSaleDetail(folio: string = "") {
 		isLoading: resolvedFolio === null || isLoading,
 		error,
 		notFound: ready && !error && !data?.sale,
-		registerPayment: (input: RegisterSalePaymentInput) =>
-			run(() => registerSalePaymentUseCase.execute(input), "No se pudo registrar el abono."),
+		/** Registra el abono o, con `paymentId`, corrige uno existente. */
+		savePayment: ({ paymentId, ...input }: SalePaymentSubmission) =>
+			paymentId
+				? run(() => updateSalePaymentUseCase.execute({ ...input, paymentId }), "No se pudo guardar el abono.")
+				: run(() => registerSalePaymentUseCase.execute(input), "No se pudo registrar el abono."),
 		registerCreditNote: (input: RegisterCreditNoteInput) =>
 			run(() => registerCreditNoteUseCase.execute(input), "No se pudo registrar la nota de crédito."),
 		/** Lanza el error (total menor a lo abonado, sin existencia…) para que el formulario lo muestre. */

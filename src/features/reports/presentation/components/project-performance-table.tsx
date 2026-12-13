@@ -1,4 +1,5 @@
 import { ChartNoAxesCombined } from "lucide-react";
+import { formatResult } from "../../../../core/lib/format-result";
 import { formatAmount } from "../../../../core/lib/format-amount";
 import Badge from "../../../../shared/components/kit/badge";
 import { tableStyles, toneStyles } from "../../../../shared/components/kit/styles";
@@ -90,7 +91,7 @@ export default function ProjectPerformanceTable({
 												row.profit >= 0 ? toneStyles.positive : toneStyles.negative
 											}`}
 										>
-											{formatAmount(row.profit)}
+											{formatResult(row.profit, "de pérdida")}
 										</td>
 									</tr>
 								);

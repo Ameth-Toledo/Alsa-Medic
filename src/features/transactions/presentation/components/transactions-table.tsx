@@ -1,6 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { formatDate } from "../../../../core/lib/format-date";
-import { formatSignedAmount } from "../../../../core/lib/format-signed-amount";
+import { formatAmount } from "../../../../core/lib/format-amount";
 import Badge from "../../../../shared/components/kit/badge";
 import {
 	iconButtonStyles,
@@ -12,6 +12,7 @@ import type { TransactionsTableProps } from "../models/transactions-table-props"
 export default function TransactionsTable({
 	rows,
 	onEdit,
+	onEditPayment,
 	onDelete,
 }: TransactionsTableProps) {
 	return (
@@ -61,11 +62,23 @@ export default function TransactionsTable({
 								<td
 									className={`${tableStyles.td} ${tableStyles.amount} font-semibold ${isIncome ? toneStyles.positive : toneStyles.negative}`}
 								>
-									{formatSignedAmount(isIncome ? item.amount : -item.amount)}
+									{formatAmount(item.amount)}
 								</td>
 								<td className={`${tableStyles.td} text-right`}>
 									{item.automatic ? (
-										<span className="text-muted-foreground">automático</span>
+										item.saleFolio && item.salePaymentId ? (
+											<button
+												type="button"
+												onClick={() => onEditPayment(item)}
+												aria-label={`Editar abono ${code}`}
+												title={`Editar el abono de ${item.saleFolio}`}
+												className={iconButtonStyles}
+											>
+												<Pencil aria-hidden="true" className="size-4" />
+											</button>
+										) : (
+											<span className="text-muted-foreground">automático</span>
+										)
 									) : (
 										<>
 											<button

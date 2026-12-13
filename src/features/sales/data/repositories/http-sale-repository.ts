@@ -3,6 +3,7 @@ import type { HttpClient } from "../../../../core/http/http-client";
 import type { CreateSaleInput } from "../../domain/models/create-sale-input";
 import type { CreditNoteReason } from "../../domain/models/credit-note-reason";
 import type { RegisterCreditNoteInput } from "../../domain/models/register-credit-note-input";
+import type { UpdateSalePaymentInput } from "../../domain/models/update-sale-payment-input";
 import type { RegisterSalePaymentInput } from "../../domain/models/register-sale-payment-input";
 import type { Sale } from "../../domain/models/sale";
 import type { SalePaymentMethod } from "../../domain/models/sale-payment-method";
@@ -38,6 +39,8 @@ export function toSale(api: SaleApi): Sale {
 			method: payment.method as SalePaymentMethod,
 			reference: payment.reference ?? undefined,
 			note: payment.note ?? undefined,
+			projectId: payment.project_id ?? undefined,
+			project: payment.project ?? undefined,
 		})),
 		creditNotes: api.credit_notes.map((note) => ({
 			id: note.id,
@@ -113,9 +116,23 @@ export class HttpSaleRepository implements SaleRepository {
 			method: input.method,
 			reference: input.reference ?? null,
 			note: input.note ?? null,
+			project_id: input.projectId ?? null,
 		});
 
 		return toSale(unwrap(response, "No se pudo registrar el abono.").sale);
+	}
+
+	async updatePayment(input: UpdateSalePaymentInput): Promise<Sale> {
+		const response = await this.http.put<SaleApi>(`${saleUrl(input.folio)}/payments/${encodeURIComponent(input.paymentId)}`, {
+			amount: input.amount,
+			date: input.date,
+			method: input.method,
+			reference: input.reference ?? null,
+			note: input.note ?? null,
+			project_id: input.projectId ?? null,
+		});
+
+		return toSale(unwrap(response, "No se pudo guardar el abono."));
 	}
 
 	async registerCreditNote(input: RegisterCreditNoteInput): Promise<Sale> {

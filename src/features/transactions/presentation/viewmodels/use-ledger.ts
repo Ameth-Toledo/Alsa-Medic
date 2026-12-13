@@ -34,5 +34,5 @@ export function useLedger() {
 		await reload();
 	};
 
-	return { data, error, isLoading, retry, saveTransaction, deleteTransaction };
+	return { data, error, isLoading, retry, reload, saveTransaction, deleteTransaction };
 }

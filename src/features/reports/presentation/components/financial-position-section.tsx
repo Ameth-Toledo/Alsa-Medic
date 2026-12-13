@@ -1,5 +1,6 @@
 import { Building2, Package, Scale, Users } from "lucide-react";
 import { formatAmount } from "../../../../core/lib/format-amount";
+import { formatResult } from "../../../../core/lib/format-result";
 import { toneStyles } from "../../../../shared/components/kit/styles";
 import type { FinancialPositionSectionProps } from "../models/financial-position-section-props";
 
@@ -34,6 +35,7 @@ export default function FinancialPositionSection({
 			detail: "Por cobrar menos por pagar",
 			Icon: Scale,
 			tone: position.net >= 0 ? toneStyles.positive : toneStyles.negative,
+			against: "en contra",
 		},
 	];
 
@@ -55,14 +57,14 @@ export default function FinancialPositionSection({
 			</div>
 
 			<div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-				{cards.map(({ label, value, detail, Icon, tone }) => (
+				{cards.map(({ label, value, detail, Icon, tone, against }) => (
 					<div key={label} className="rounded-lg border border-border p-4">
 						<div className="flex items-center justify-between gap-2">
 							<p className="text-xs text-muted-foreground">{label}</p>
 							<Icon aria-hidden="true" className="size-4 text-muted-foreground" />
 						</div>
 						<p className={`mt-3 text-lg font-semibold tabular-nums ${tone}`}>
-							{formatAmount(value)}
+							{against ? formatResult(value, against) : formatAmount(value)}
 						</p>
 						<p className="mt-1 text-[11px] text-muted-foreground">{detail}</p>
 					</div>

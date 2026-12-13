@@ -11,6 +11,7 @@ import {
 	Wallet,
 } from "lucide-react";
 import { formatAmount } from "@/core/lib/format-amount";
+import { formatResult } from "@/core/lib/format-result";
 import { ErrorState, LoadingState } from "@/shared/components/kit/data-states";
 import AccountsReceivablePanel from "../components/accounts-receivable-panel";
 import FinancialCard from "../components/financial-card";
@@ -61,14 +62,14 @@ function Metrics({ data }: { data: DashboardOverview }) {
 			<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
 				<FinancialCard
 					label="Balance general"
-					value={money(overview.patrimony)}
+					value={formatResult(overview.patrimony, "en contra")}
 					helper="Patrimonio: efectivo + por cobrar + inventario - deudas"
 					icon={<Scale aria-hidden="true" className="size-4" />}
 					emphasis
 				/>
 				<FinancialCard
 					label="Bancos (efectivo)"
-					value={money(overview.banks)}
+					value={formatResult(overview.banks, "de déficit")}
 					helper="Disponible ya: ingresos - egresos"
 					icon={<Wallet aria-hidden="true" className="size-4" />}
 					tone={overview.banks < 0 ? "negative" : "default"}
@@ -93,7 +94,7 @@ function Metrics({ data }: { data: DashboardOverview }) {
 				/>
 				<FinancialCard
 					label="Utilidades"
-					value={money(overview.utilities)}
+					value={formatResult(overview.utilities, "de pérdida")}
 					helper="Tu efectivo vs. lo que realmente vale tu negocio"
 					icon={<TrendingUp aria-hidden="true" className="size-4" />}
 					tone={overview.utilities >= 0 ? "positive" : "negative"}
@@ -110,7 +111,7 @@ function Metrics({ data }: { data: DashboardOverview }) {
 				<div className="flex flex-wrap items-stretch gap-3">
 					<FinancialCard
 						label="Bancos"
-						value={money(overview.banks)}
+						value={formatResult(overview.banks, "de déficit")}
 						helper="efectivo hoy"
 						icon={<Wallet aria-hidden="true" className="size-4" />}
 						tone={overview.banks < 0 ? "negative" : "default"}
@@ -143,7 +144,7 @@ function Metrics({ data }: { data: DashboardOverview }) {
 					<Operator>=</Operator>
 					<FinancialCard
 						label="Disponible Proyectado"
-						value={money(overview.projectedAvailable)}
+						value={formatResult(overview.projectedAvailable, "en contra")}
 						icon={<TrendingUp aria-hidden="true" className="size-4" />}
 						className="min-w-[180px] flex-1"
 					/>
@@ -160,7 +161,7 @@ function Metrics({ data }: { data: DashboardOverview }) {
 				<div className="flex flex-wrap items-stretch gap-3">
 					<FinancialCard
 						label="Disponible proyectado"
-						value={money(overview.projectedAvailable)}
+						value={formatResult(overview.projectedAvailable, "en contra")}
 						icon={<TrendingUp aria-hidden="true" className="size-4" />}
 						className="min-w-[180px] flex-1"
 					/>
@@ -175,7 +176,7 @@ function Metrics({ data }: { data: DashboardOverview }) {
 					<Operator>=</Operator>
 					<FinancialCard
 						label="Balance general (patrimonio)"
-						value={money(overview.patrimony)}
+						value={formatResult(overview.patrimony, "en contra")}
 						icon={<Scale aria-hidden="true" className="size-4" />}
 						emphasis
 						className="min-w-[220px] flex-1"

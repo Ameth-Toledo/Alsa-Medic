@@ -22,6 +22,8 @@ export interface SaleApi {
 		method: string;
 		reference?: string | null;
 		note?: string | null;
+		project_id?: string | null;
+		project?: string | null;
 	}[];
 	credit_notes: {
 		id: string;

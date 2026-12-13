@@ -1,6 +1,5 @@
 import { ArrowDown, ArrowUp, TrendingDown, TrendingUp } from "lucide-react";
 import { formatAmount } from "../../../../core/lib/format-amount";
-import { formatSignedAmount } from "../../../../core/lib/format-signed-amount";
 import { toneStyles } from "../../../../shared/components/kit/styles";
 import type { BalanceTrendProps } from "../models/balance-trend-props";
 
@@ -24,15 +23,15 @@ export default function BalanceTrend({ trend, bars, monthLabel }: BalanceTrendPr
 						) : (
 							<TrendingDown aria-hidden="true" className="size-3.5" />
 						)}
-						{formatSignedAmount(netChange)} vs mes anterior
+						{formatAmount(Math.abs(netChange))} {improved ? "más" : "menos"} que el mes anterior
 					</span>
 				)}
 			</div>
 			<p
 				className={`break-words text-xl font-semibold tabular-nums ${net < 0 ? toneStyles.negative : net > 0 ? toneStyles.positive : toneStyles.neutral}`}
 			>
-				{formatSignedAmount(net)}
-				<span className="ml-2 text-xs font-normal text-muted-foreground">neto</span>
+				{formatAmount(Math.abs(net))}
+				<span className="ml-2 text-xs font-normal text-muted-foreground">{net < 0 ? "déficit" : "neto"}</span>
 			</p>
 			<div
 				role="group"
@@ -43,7 +42,7 @@ export default function BalanceTrend({ trend, bars, monthLabel }: BalanceTrendPr
 					<div
 						key={bar.month + index}
 						tabIndex={0}
-						aria-label={`${bar.month}: ${formatSignedAmount(bar.net)} de neto`}
+						aria-label={`${bar.month}: ${formatAmount(Math.abs(bar.net))} de ${bar.net < 0 ? "déficit" : "neto"}`}
 						className="group/bar relative flex h-full flex-1 cursor-default items-end rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
 					>
 						<span
@@ -53,11 +52,11 @@ export default function BalanceTrend({ trend, bars, monthLabel }: BalanceTrendPr
 						>
 							<span className="block font-medium text-foreground">{bar.month}</span>
 							<span className="block text-muted-foreground">
-								Neto:{" "}
+								{bar.net < 0 ? "Déficit" : "Neto"}:{" "}
 								<span
 									className={`font-medium ${bar.net < 0 ? toneStyles.negative : bar.net > 0 ? toneStyles.positive : toneStyles.neutral}`}
 								>
-									{formatSignedAmount(bar.net)}
+									{formatAmount(Math.abs(bar.net))}
 								</span>
 							</span>
 						</span>

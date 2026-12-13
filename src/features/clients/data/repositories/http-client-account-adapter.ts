@@ -3,6 +3,7 @@ import type { HttpClient } from "../../../../core/http/http-client";
 import { isSameEntity } from "../../../../core/lib/is-same-entity";
 import type { Client } from "../../domain/models/client";
 import type { ClientAccountSale } from "../../domain/models/client-account-sale";
+import type { ClientPaymentProject } from "../../domain/models/client-payment-project";
 import type { ClientPaymentInput } from "../../domain/models/client-payment-input";
 import type { ClientAccountPort } from "../../domain/repositories/client-account-port";
 import type { SaleAccountApi } from "../models/client-account-api";
@@ -41,6 +42,12 @@ export class HttpClientAccountAdapter implements ClientAccountPort {
 			}));
 	}
 
+	async getProjects(): Promise<ClientPaymentProject[]> {
+		const response = await this.http.get<{ id: string; name: string }[]>("/api/v1/projects");
+
+		return unwrap(response, "No se pudieron cargar los proyectos.").map(({ id, name }) => ({ id, name }));
+	}
+
 	async registerPayment(input: ClientPaymentInput): Promise<void> {
 		const response = await this.http.post(`${SALES}/${encodeURIComponent(input.saleFolio)}/payments`, {
 			amount: input.amount,
@@ -48,6 +55,7 @@ export class HttpClientAccountAdapter implements ClientAccountPort {
 			method: input.method,
 			reference: input.reference ?? null,
 			note: null,
+			project_id: input.projectId ?? null,
 		});
 
 		unwrapEmpty(response, "No se pudo registrar el abono.");

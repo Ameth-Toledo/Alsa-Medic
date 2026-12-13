@@ -21,6 +21,6 @@ describe("exportación CSV", () => {
 		const csv = buildTransactionsCsv([movement], [project]);
 
 		expect(csv.startsWith("\uFEFFfecha,folio,tipo,concepto,categoría,proyecto,monto")).toBe(true);
-		expect(csv).toContain(`2026-08-30,MOV-0007,Egreso,"'=SUMA(""a"")","Logística","Proyecto Alpha",-1850.00`);
+		expect(csv).toContain(`2026-08-30,MOV-0007,Egreso,"'=SUMA(""a"")","Logística","Proyecto Alpha",1850.00`);
 	});
 });

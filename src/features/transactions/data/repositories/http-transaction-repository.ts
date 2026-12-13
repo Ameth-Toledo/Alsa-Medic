@@ -22,6 +22,7 @@ export function toTransaction(api: TransactionApi): Transaction {
 		projectName: api.project ?? undefined,
 		code: api.folio,
 		saleFolio: api.sale_folio ?? undefined,
+		salePaymentId: api.sale_payment_id ?? undefined,
 	};
 }
 

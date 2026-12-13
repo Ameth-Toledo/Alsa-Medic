@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { notifyDataChanged } from "../../../../shared/hooks/data-events";
 import { toIsoDate } from "../../../../core/lib/format-date";
 import { emptyTransactionFilters } from "../../domain/empty-transaction-filters";
 import { filterTransactions } from "../../domain/filter-transactions";
@@ -21,12 +22,13 @@ export const LEDGER_PAGE_SIZE = 10;
 
 /** Estado de la pantalla: filtros, página, modales y filas listas para pintar. */
 export function useLedgerView() {
-	const { data, error, isLoading, retry, saveTransaction, deleteTransaction } =
+	const { data, error, isLoading, retry, reload, saveTransaction, deleteTransaction } =
 		useLedger();
 	const [filters, setFilters] = useState(emptyTransactionFilters);
 	const [page, setPage] = useState(1);
 	const [modal, setModal] = useState<TransactionModalState>(null);
 	const [toDelete, setToDelete] = useState<Transaction | null>(null);
+	const [paymentToEdit, setPaymentToEdit] = useState<Transaction | null>(null);
 
 	const today = toIsoDate(new Date());
 	const transactions = data?.transactions;
@@ -82,6 +84,7 @@ export function useLedgerView() {
 		page: currentPage,
 		modal,
 		toDelete,
+		paymentToEdit,
 		changePage: setPage,
 		updateFilters,
 		clearFilters: () => updateFilters(emptyTransactionFilters),
@@ -92,6 +95,14 @@ export function useLedgerView() {
 		openEdit: (transaction: Transaction) =>
 			setModal({ type: transaction.type, transaction }),
 		closeModal: () => setModal(null),
+		openPaymentEditor: setPaymentToEdit,
+		closePaymentEditor: () => setPaymentToEdit(null),
+		/** El abono ya se guardó en la API: se cierra el editor y se vuelve a leer el libro. */
+		paymentSaved: async () => {
+			setPaymentToEdit(null);
+			await reload();
+			notifyDataChanged();
+		},
 		save: (form: TransactionForm) =>
 			saveTransaction(form, modal?.transaction),
 		askDelete: setToDelete,

@@ -55,7 +55,7 @@ export default function SupplierMovementsTable({
 								>
 									{movement.kind === "purchase"
 										? `+${formatAmount(getPurchaseTotal(movement.record))}`
-										: formatAmount(-movement.record.amount)}
+										: formatAmount(movement.record.amount)}
 								</td>
 								<td className={`${tableStyles.td} text-right`}>
 									<button

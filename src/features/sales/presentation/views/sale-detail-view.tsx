@@ -8,6 +8,8 @@ import {
 	Trash2,
 } from "lucide-react";
 import { useState } from "react";
+import type { SalePayment } from "../../domain/models/sale-payment";
+import { useSaleProjects } from "../viewmodels/use-sale-projects";
 import { getClientBalance, getSaleBalance, getSaleStatus } from "../../domain/sale-status-rules";
 import NewSaleModal from "../components/new-sale-modal";
 import ConfirmDeleteSaleModal from "../components/confirm-delete-sale-modal";
@@ -39,7 +41,7 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 		isLoading,
 		error,
 		notFound,
-		registerPayment,
+		savePayment,
 		registerCreditNote,
 		updateSale,
 		deleteSale,
@@ -49,6 +51,8 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 	const [isCreditNoteOpen, setIsCreditNoteOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const [isEditOpen, setIsEditOpen] = useState(false);
+	const [editingPayment, setEditingPayment] = useState<SalePayment | undefined>();
+	const projects = useSaleProjects(isPaymentOpen);
 	const documents = useSaleDocuments(sale);
 
 	const [deleteError, setDeleteError] = useState("");
@@ -208,7 +212,13 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 								Historial de abonos
 							</h2>
 							<div className="mt-4">
-								<SalePaymentHistory payments={sale.payments ?? []} />
+								<SalePaymentHistory
+									payments={sale.payments ?? []}
+									onEdit={(payment) => {
+										setEditingPayment(payment);
+										setIsPaymentOpen(true);
+									}}
+								/>
 							</div>
 						</section>
 
@@ -224,8 +234,13 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 					<RegisterPaymentModal
 						open={isPaymentOpen}
 						sale={sale}
-						onClose={() => setIsPaymentOpen(false)}
-						onApply={registerPayment}
+						payment={editingPayment}
+						projects={projects}
+						onClose={() => {
+							setIsPaymentOpen(false);
+							setEditingPayment(undefined);
+						}}
+						onApply={savePayment}
 					/>
 					<RegisterCreditNoteModal
 						open={isCreditNoteOpen}

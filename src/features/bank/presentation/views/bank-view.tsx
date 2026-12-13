@@ -11,6 +11,7 @@ import {
 	Wallet,
 } from "lucide-react";
 import { formatAmount } from "../../../../core/lib/format-amount";
+import { formatResult } from "../../../../core/lib/format-result";
 import {
 	EmptyState,
 	ErrorState,
@@ -77,7 +78,7 @@ export default function BankView({ renderTransactionModal }: BankViewProps) {
 					<p
 						className={`mt-3 break-words text-3xl font-bold tabular-nums ${balance < 0 ? toneStyles.negative : balance > 0 ? toneStyles.positive : toneStyles.neutral}`}
 					>
-						{formatAmount(balance)}
+						{formatResult(balance, "de déficit")}
 					</p>
 					<p className="mt-2 text-xs text-muted-foreground">
 						Ingresos {formatAmount(income)} − Egresos {formatAmount(expense)}
