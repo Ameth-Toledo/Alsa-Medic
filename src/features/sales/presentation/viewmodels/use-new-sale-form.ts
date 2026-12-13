@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getErrorMessage } from "../../../../core/http/api-error";
 import { toIsoDate } from "../../../../core/lib/format-date";
+import { buildSaleForm } from "../../domain/build-sale-form";
 import { buildCreateSaleInput } from "../../domain/build-create-sale-input";
 import { findSaleProject } from "../../domain/find-sale-project";
+import { getSaleApplied } from "../../domain/get-sale-applied";
 import { getSaleFormTotal } from "../../domain/get-sale-form-total";
 import type { SaleFormOptions } from "../../domain/models/sale-form-options";
 import type { SaleConceptForm } from "../../domain/models/sale-concept-form";
@@ -20,6 +22,7 @@ const NO_OPTIONS: SaleFormOptions = { clients: [], projects: [], catalogItems: [
 export function useNewSaleForm({
 	open,
 	initialProjectId,
+	sale,
 	onClose,
 	onCreate,
 }: NewSaleModalProps) {
@@ -37,7 +40,11 @@ export function useNewSaleForm({
 		quantity: "1",
 		unitPrice: "0",
 	});
-	const emptyForm = (): SaleForm => ({
+	const emptyForm = (): SaleForm =>
+		sale
+			? buildSaleForm(sale, () => nextLineKey.current++)
+			: blankForm();
+	const blankForm = (): SaleForm => ({
 		client: "",
 		project: findSaleProject(projectOptions, initialProjectId)?.id ?? "",
 		date: toIsoDate(new Date()),
@@ -58,7 +65,7 @@ export function useNewSaleForm({
 		setIsSaving(false);
 		setSubmitError("");
 		// El formulario se reinicia al abrir o al cambiar el proyecto inicial.
-	}, [open, initialProjectId]);
+	}, [open, initialProjectId, sale]);
 
 	useEffect(() => {
 		if (!open) return;
@@ -71,7 +78,7 @@ export function useNewSaleForm({
 				setOptions(loaded);
 				// El proyecto sugerido por la URL puede ser un nombre o un id; se resuelve al llegar las opciones.
 				const project = findSaleProject(loaded.projects, initialProjectId);
-				if (project) setForm((current) => (current.project ? current : { ...current, project: project.id }));
+				if (project && !sale) setForm((current) => (current.project ? current : { ...current, project: project.id }));
 			})
 			.catch((error) => {
 				if (!cancelled) setOptionsError(getErrorMessage(error, "No se pudieron cargar clientes y productos."));
@@ -126,7 +133,7 @@ export function useNewSaleForm({
 			await onCreate(buildCreateSaleInput(form, options.clients, projectOptions));
 			onClose();
 		} catch (error) {
-			setSubmitError(getErrorMessage(error, "No se pudo crear la venta. Inténtalo de nuevo."));
+			setSubmitError(getErrorMessage(error, sale ? "No se pudo guardar la venta. Inténtalo de nuevo." : "No se pudo crear la venta. Inténtalo de nuevo."));
 		} finally {
 			setIsSaving(false);
 		}
@@ -142,6 +149,8 @@ export function useNewSaleForm({
 		catalogItems: options.catalogItems,
 		projectOptions,
 		total: getSaleFormTotal(form.lines),
+		/** Lo ya abonado y acreditado al editar; el total nuevo no puede ser menor. */
+		applied: sale ? getSaleApplied(sale) : 0,
 		update,
 		updateLine,
 		changeCatalog,

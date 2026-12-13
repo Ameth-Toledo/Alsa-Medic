@@ -1,4 +1,5 @@
 ---
+import ClientDetailView from '../../../features/clients/presentation/views/client-detail-view';
 import DashboardLayout from '../../../layouts/DashboardLayout.astro';
 ---
 
@@ -7,10 +8,5 @@ import DashboardLayout from '../../../layouts/DashboardLayout.astro';
 	activeHref="/clientes"
 	headerLabel="Clientes"
 >
-	<div class="space-y-2">
-		<h1 class="text-lg font-semibold text-foreground">Detalle de cliente</h1>
-		<p class="text-xs text-muted-foreground">
-			El detalle del cliente estará disponible próximamente.
-		</p>
-	</div>
+	<ClientDetailView client:load />
 </DashboardLayout>

@@ -35,6 +35,8 @@ export default function Drawer({
 	useEffect(() => {
 		if (!open) return;
 
+		// Al cerrar, el foco vuelve a lo que abrió el panel en lugar de caer en <body>.
+		const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		const first = initialFocus
 			? panelRef.current?.querySelector<HTMLElement>(initialFocus)
 			: null;
@@ -67,7 +69,10 @@ export default function Drawer({
 		};
 
 		window.addEventListener("keydown", handleKeyDown);
-		return () => window.removeEventListener("keydown", handleKeyDown);
+		return () => {
+			window.removeEventListener("keydown", handleKeyDown);
+			if (trigger?.isConnected) trigger.focus();
+		};
 	}, [open, onClose, initialFocus]);
 
 	return (
@@ -87,11 +92,11 @@ export default function Drawer({
 				aria-labelledby={`${id}-title`}
 				aria-hidden={!open}
 				inert={!open}
-				className={`fixed inset-y-0 right-0 z-[70] flex w-1/2 min-w-[360px] flex-col border-l border-border bg-background shadow-xl transition-transform duration-300 ease-out ${
+				className={`fixed inset-y-0 right-0 z-[70] flex w-full max-w-full flex-col sm:w-1/2 sm:min-w-[360px] border-l border-border bg-background shadow-xl transition-transform duration-300 ease-out ${
 					open ? "translate-x-0" : "pointer-events-none translate-x-full"
 				}`}
 			>
-				<div className="flex h-16 shrink-0 items-start justify-between gap-4 border-b border-border p-4">
+				<div className="flex min-h-16 shrink-0 items-start justify-between gap-4 border-b border-border p-4">
 					<div>
 						<h2 id={`${id}-title`} className="text-sm font-semibold text-foreground">
 							{title}
