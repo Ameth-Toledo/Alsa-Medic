@@ -1,9 +1,10 @@
 import type { LowStockItem } from "../../domain/models/low-stock-item";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 export default function LowStockPanel({ items }: { items: LowStockItem[] }) {
 
 	return (
-		<section className="rounded-xl border border-border bg-background p-5">
+		<section className={cardStyles.panel}>
 			<div>
 				<h2 className="text-sm font-semibold text-foreground">Stock bajo</h2>
 			</div>

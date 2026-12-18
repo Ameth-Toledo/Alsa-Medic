@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cn } from "@/core/lib/utils";
+import { cardStyles } from "@/shared/components/kit/styles";
 
 export interface FinancialCardProps {
 	label: string;
@@ -31,7 +32,8 @@ export default function FinancialCard({
 	return (
 		<article
 			className={cn(
-				"min-w-0 rounded-xl border border-border bg-background p-5",
+				"min-w-0",
+				cardStyles.panel,
 				className,
 			)}
 		>

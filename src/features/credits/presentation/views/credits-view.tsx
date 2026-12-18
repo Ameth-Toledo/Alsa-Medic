@@ -7,7 +7,7 @@ import {
 	ErrorState,
 	LoadingState,
 } from "../../../../shared/components/kit/data-states";
-import { buttonStyles } from "../../../../shared/components/kit/styles";
+import { buttonStyles, cardStyles } from "../../../../shared/components/kit/styles";
 import { SummaryGrid } from "../../../../shared/components/kit/summary-card";
 import ViewHeader from "../../../../shared/components/kit/view-header";
 import CreditDeleteModal from "../components/credit-delete-modal";
@@ -75,7 +75,7 @@ export default function CreditsView() {
 					]}
 				/>
 
-				<div className="overflow-hidden rounded-xl border border-border bg-background">
+				<div className={cardStyles.panelFlush}>
 					{!hasCredits ? (
 						<EmptyState
 							Icon={CreditCard}

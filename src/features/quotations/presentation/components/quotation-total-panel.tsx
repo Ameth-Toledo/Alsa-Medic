@@ -1,7 +1,7 @@
 import { CircleCheck, FileDown } from "lucide-react";
 import { formatAmount } from "../../../../core/lib/format-amount";
 import { SelectField } from "../../../../shared/components/kit/form-field";
-import { buttonStyles, linkStyles } from "../../../../shared/components/kit/styles";
+import { buttonStyles, cardStyles, linkStyles } from "../../../../shared/components/kit/styles";
 import type { QuotationStatus } from "../../domain/models/quotation-status";
 import type { QuotationTotalPanelProps } from "../models/quotation-total-panel-props";
 
@@ -18,7 +18,7 @@ export default function QuotationTotalPanel({
 	return (
 		<section
 			aria-label="Total y estado"
-			className="space-y-4 rounded-xl border border-border bg-background p-5"
+			className={`${cardStyles.panel} space-y-4`}
 		>
 			<div>
 				<p className="text-xs text-muted-foreground">Total cotizado</p>

@@ -1,10 +1,11 @@
 import { formatAmount } from "@/core/lib/format-amount";
 import type { AccountReceivable } from "../../domain/models/account-receivable";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 export default function AccountsReceivablePanel({ accounts }: { accounts: AccountReceivable[] }) {
 
 	return (
-		<section className="rounded-xl border border-border bg-background p-5">
+		<section className={cardStyles.panel}>
 			<div>
 				<h2 className="text-sm font-semibold text-foreground">
 					Cuentas por cobrar

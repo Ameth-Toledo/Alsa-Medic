@@ -1,5 +1,6 @@
 import { formatAmount } from "../../../../core/lib/format-amount";
 import type { CategoryBreakdownCardProps } from "../models/category-breakdown-card-props";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 export default function CategoryBreakdownCard({
 	title,
@@ -10,7 +11,7 @@ export default function CategoryBreakdownCard({
 	const barColor = tone === "income" ? "bg-emerald-500" : "bg-[#EB6834]";
 
 	return (
-		<section className="break-inside-avoid rounded-xl border border-border bg-background p-5">
+		<section className={`${cardStyles.panel} break-inside-avoid`}>
 			<div>
 				<h2 className="text-sm font-semibold text-foreground">{title}</h2>
 				<p className="mt-1 text-xs text-muted-foreground">

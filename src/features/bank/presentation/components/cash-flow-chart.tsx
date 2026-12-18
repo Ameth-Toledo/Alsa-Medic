@@ -13,6 +13,7 @@ import {
 import { formatAmount } from "../../../../core/lib/format-amount";
 import { formatThousandsTick } from "../../../../core/lib/chart-axis";
 import type { CashFlowChartProps } from "../models/cash-flow-chart-props";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 const INCOME_COLOR = "#2A78D6";
 const EXPENSE_COLOR = "#EB6834";
@@ -42,7 +43,7 @@ export default function CashFlowChart({ points, ticks }: CashFlowChartProps) {
 	];
 
 	return (
-		<section className="rounded-xl border border-border bg-background p-5">
+		<section className={cardStyles.panel}>
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
 					<h2 className="text-sm font-semibold text-foreground">Flujo de efectivo</h2>

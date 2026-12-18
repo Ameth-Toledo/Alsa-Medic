@@ -14,6 +14,7 @@ import {
 } from "../../domain/models/sale-payment-method";
 import { getSaleBalance, roundMoney } from "../../domain/sale-status-rules";
 import type { RegisterPaymentResult } from "../models/register-payment-result";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 interface RegisterPaymentModalProps {
 	open: boolean;
@@ -261,7 +262,7 @@ export default function RegisterPaymentModal({
 					/>
 				</div>
 
-				<div className="flex gap-2 rounded-lg bg-muted/40 p-3 text-[11px] leading-5 text-muted-foreground">
+				<div className={`${cardStyles.note} flex gap-2 leading-5`}>
 					<Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
 					<p>
 						{payment ? (
