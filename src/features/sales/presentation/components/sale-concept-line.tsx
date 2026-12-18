@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import type { SaleConceptType } from "../../domain/models/sale-concept-type";
 import type { SaleConceptLineProps } from "../models/sale-concept-line-props";
-import { saleErrorClass, saleInputClass } from "../models/sale-form-styles";
+import { fieldStyles } from "../../../../shared/components/kit/styles";
 
 /** Un renglón de la venta: artículo o descripción manual, tipo, cantidad y precio. */
 export default function SaleConceptLine({
@@ -19,7 +19,7 @@ export default function SaleConceptLine({
 				<div className="space-y-1">
 					<label
 						htmlFor={`concept-catalog-${line.key}`}
-						className="text-[10px] text-muted-foreground"
+						className={fieldStyles.label}
 					>
 						Descripción
 					</label>
@@ -27,7 +27,7 @@ export default function SaleConceptLine({
 						id={`concept-catalog-${line.key}`}
 						value={line.catalogId}
 						onChange={(event) => onCatalogChange(line.key, event.target.value)}
-						className={saleInputClass}
+						className={fieldStyles.control}
 					>
 						<option value="manual">— Manual —</option>
 						{catalogItems.map((item) => (
@@ -42,21 +42,22 @@ export default function SaleConceptLine({
 							value={line.description}
 							onChange={(event) => onChange(line.key, { description: event.target.value })}
 							placeholder="Descripción"
+							aria-invalid={Boolean(errors?.description)}
 							aria-label={`Descripción del concepto ${position}`}
-							className={saleInputClass}
+							className={fieldStyles.control}
 						/>
 					) : (
-						<p className="text-[10px] leading-4 text-muted-foreground">
+						<p className={`${fieldStyles.label} leading-4`}>
 							{line.description}
 						</p>
 					)}
-					{errors?.description && <p className={saleErrorClass}>{errors.description}</p>}
+					{errors?.description && <p className={fieldStyles.error}>{errors.description}</p>}
 				</div>
 
 				<div className="space-y-1">
 					<label
 						htmlFor={`concept-type-${line.key}`}
-						className="text-[10px] text-muted-foreground"
+						className={fieldStyles.label}
 					>
 						Tipo
 					</label>
@@ -66,7 +67,7 @@ export default function SaleConceptLine({
 						onChange={(event) =>
 							onChange(line.key, { type: event.target.value as SaleConceptType })
 						}
-						className={saleInputClass}
+						className={fieldStyles.control}
 					>
 						<option value="Producto">Producto</option>
 						<option value="Servicio">Servicio</option>
@@ -76,7 +77,7 @@ export default function SaleConceptLine({
 				<div className="space-y-1">
 					<label
 						htmlFor={`concept-quantity-${line.key}`}
-						className="text-[10px] text-muted-foreground"
+						className={fieldStyles.label}
 					>
 						Cantidad
 					</label>
@@ -87,15 +88,16 @@ export default function SaleConceptLine({
 						step="1"
 						value={line.quantity}
 						onChange={(event) => onChange(line.key, { quantity: event.target.value })}
-						className={saleInputClass}
+						aria-invalid={Boolean(errors?.quantity)}
+						className={fieldStyles.control}
 					/>
-					{errors?.quantity && <p className={saleErrorClass}>{errors.quantity}</p>}
+					{errors?.quantity && <p className={fieldStyles.error}>{errors.quantity}</p>}
 				</div>
 
 				<div className="space-y-1">
 					<label
 						htmlFor={`concept-price-${line.key}`}
-						className="text-[10px] text-muted-foreground"
+						className={fieldStyles.label}
 					>
 						Precio unit.
 					</label>
@@ -106,9 +108,10 @@ export default function SaleConceptLine({
 						step="0.01"
 						value={line.unitPrice}
 						onChange={(event) => onChange(line.key, { unitPrice: event.target.value })}
-						className={saleInputClass}
+						aria-invalid={Boolean(errors?.unitPrice)}
+						className={fieldStyles.control}
 					/>
-					{errors?.unitPrice && <p className={saleErrorClass}>{errors.unitPrice}</p>}
+					{errors?.unitPrice && <p className={fieldStyles.error}>{errors.unitPrice}</p>}
 				</div>
 
 				<button

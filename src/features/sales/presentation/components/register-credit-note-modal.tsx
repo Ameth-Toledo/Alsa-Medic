@@ -10,6 +10,7 @@ import type { Sale } from "../../domain/models/sale";
 import { creditNoteReasons } from "../../domain/models/credit-note-reason";
 import { getSaleBalance, roundMoney } from "../../domain/sale-status-rules";
 import type { RegisterPaymentResult } from "../models/register-payment-result";
+import { buttonStyles, fieldStyles } from "../../../../shared/components/kit/styles";
 
 interface RegisterCreditNoteModalProps {
 	open: boolean;
@@ -24,9 +25,6 @@ interface CreditNoteErrors {
 	reason?: string;
 }
 
-const inputClass =
-	"h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
-const errorClass = "mt-1 text-[10px] text-red-600 dark:text-red-400";
 
 function parseAmountInput(value: string) {
 	return roundMoney(Number(value.replace(/\s/g, "").replace(",", ".")));
@@ -115,14 +113,14 @@ export default function RegisterCreditNoteModal({
 					<button
 						type="button"
 						onClick={onClose}
-						className="rounded-lg border border-border px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						className={buttonStyles.secondary}
 					>
 						Cancelar
 					</button>
 					<button
 						type="submit"
 						disabled={isSaving}
-						className="rounded-lg bg-[#D5FF66] px-4 py-2 text-xs font-medium text-[#0a0a0a] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+						className={buttonStyles.primary}
 					>
 						{isSaving ? "Aplicando…" : "✓ Aplicar nota"}
 					</button>
@@ -142,9 +140,9 @@ export default function RegisterCreditNoteModal({
 							value={amount}
 							onChange={(event) => setAmount(event.target.value)}
 							aria-invalid={Boolean(errors.amount)}
-							className={inputClass}
+							className={fieldStyles.control}
 						/>
-						{errors.amount && <p className={errorClass}>{errors.amount}</p>}
+						{errors.amount && <p className={fieldStyles.error}>{errors.amount}</p>}
 					</div>
 
 					<div className="space-y-1">
@@ -157,9 +155,9 @@ export default function RegisterCreditNoteModal({
 							value={date}
 							onChange={(event) => setDate(event.target.value)}
 							aria-invalid={Boolean(errors.date)}
-							className={inputClass}
+							className={fieldStyles.control}
 						/>
-						{errors.date && <p className={errorClass}>{errors.date}</p>}
+						{errors.date && <p className={fieldStyles.error}>{errors.date}</p>}
 					</div>
 				</div>
 
@@ -172,7 +170,7 @@ export default function RegisterCreditNoteModal({
 						value={reason}
 						onChange={(event) => setReason(event.target.value as CreditNoteReason)}
 						aria-invalid={Boolean(errors.reason)}
-						className={inputClass}
+						className={fieldStyles.control}
 					>
 						{creditNoteReasons.map((item) => (
 							<option key={item} value={item}>
@@ -180,7 +178,7 @@ export default function RegisterCreditNoteModal({
 							</option>
 						))}
 					</select>
-					{errors.reason && <p className={errorClass}>{errors.reason}</p>}
+					{errors.reason && <p className={fieldStyles.error}>{errors.reason}</p>}
 				</div>
 
 				<div className="space-y-1">
@@ -193,7 +191,7 @@ export default function RegisterCreditNoteModal({
 						onChange={(event) => setNote(event.target.value)}
 						placeholder="Detalle del ajuste (opcional)"
 						rows={3}
-						className={`${inputClass} h-auto py-2`}
+						className={`${fieldStyles.control} ${fieldStyles.area}`}
 					/>
 				</div>
 
@@ -205,7 +203,7 @@ export default function RegisterCreditNoteModal({
 					</p>
 				</div>
 
-				{submitError && <p className={errorClass}>{submitError}</p>}
+				{submitError && <p className={fieldStyles.error}>{submitError}</p>}
 			</div>
 		</Drawer>
 	);
