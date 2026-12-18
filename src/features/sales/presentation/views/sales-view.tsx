@@ -9,6 +9,7 @@ import SalesFilters from "../components/sales-filters";
 import SalesSummary from "../components/sales-summary";
 import SalesTable from "../components/sales-table";
 import { useSales } from "../viewmodels/use-sales";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 const statusFilters: Record<ReturnType<typeof getSaleStatus>, SaleStatusFilter> = {
 	Pendiente: "Pendientes",
@@ -58,11 +59,11 @@ export default function SalesView() {
 			</div>
 
 			{isLoading ? (
-				<div className="rounded-xl border border-border bg-background p-5 text-xs text-muted-foreground">
+				<div className={`${cardStyles.panel} text-xs text-muted-foreground`}>
 					Cargando ventas…
 				</div>
 			) : error ? (
-				<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-5 text-xs">
+				<div className={`${cardStyles.panel} flex flex-wrap items-center justify-between gap-3 text-xs`}>
 					<p className="text-red-600 dark:text-red-400">{error}</p>
 					<button
 						type="button"
@@ -76,7 +77,7 @@ export default function SalesView() {
 				<>
 					<SalesSummary sales={sales} />
 
-					<div className="space-y-4 rounded-xl border border-border bg-background p-5">
+					<div className={`${cardStyles.panel} space-y-4`}>
 						<SalesFilters
 							query={query}
 							onQueryChange={setQuery}

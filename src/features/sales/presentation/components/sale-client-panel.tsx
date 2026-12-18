@@ -1,6 +1,7 @@
 import { formatAmount } from "@/core/lib/format-amount";
 import { Eye } from "lucide-react";
 import BlobatarAvatar from "@/shared/components/kit/blobatar-avatar";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 interface SaleClientPanelProps {
 	client: string;
@@ -9,7 +10,7 @@ interface SaleClientPanelProps {
 
 export default function SaleClientPanel({ client, totalBalance }: SaleClientPanelProps) {
 	return (
-		<section className="rounded-xl border border-border bg-background p-5">
+		<section className={cardStyles.panel}>
 			<div className="flex items-center gap-3">
 				<BlobatarAvatar name={client} size={40} />
 				<div className="min-w-0 flex-1">

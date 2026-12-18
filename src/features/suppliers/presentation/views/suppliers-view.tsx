@@ -8,7 +8,7 @@ import {
 	LoadingState,
 } from "../../../../shared/components/kit/data-states";
 import SearchField from "../../../../shared/components/kit/search-field";
-import { buttonStyles } from "../../../../shared/components/kit/styles";
+import { buttonStyles, cardStyles } from "../../../../shared/components/kit/styles";
 import { SummaryGrid } from "../../../../shared/components/kit/summary-card";
 import ViewHeader from "../../../../shared/components/kit/view-header";
 import SupplierModal from "../components/supplier-modal";
@@ -70,7 +70,7 @@ export default function SuppliersView() {
 					]}
 				/>
 
-				<div className="overflow-hidden rounded-xl border border-border bg-background">
+				<div className={cardStyles.panelFlush}>
 					{summary.count === 0 ? (
 						<EmptyState
 							Icon={Truck}

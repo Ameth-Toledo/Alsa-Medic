@@ -1,6 +1,7 @@
 import { formatAmount } from "@/core/lib/format-amount";
 import type { RecentSaleStatus } from "../../domain/models/recent-sale-status";
 import type { RecentSale } from "../../domain/models/recent-sale";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 function statusClass(status: RecentSaleStatus) {
 	return status === "Pagado"
@@ -11,7 +12,7 @@ function statusClass(status: RecentSaleStatus) {
 export default function RecentSalesTable({ sales }: { sales: RecentSale[] }) {
 
 	return (
-		<section className="rounded-xl border border-border bg-background p-5">
+		<section className={cardStyles.panel}>
 			<div>
 				<h2 className="text-sm font-semibold text-foreground">Ventas recientes</h2>
 				<p className="mt-1 text-xs text-muted-foreground">

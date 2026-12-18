@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { formatRelativeTime } from '../../domain/format-relative-time';
 import type { NotificationsViewModel } from '../viewmodels/use-notifications';
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 interface NotificationsPanelProps {
 	open: boolean;
@@ -80,7 +81,7 @@ export default function NotificationsPanel({
 							{items.map((notification) => (
 								<li
 									key={notification.id}
-									className="rounded-lg border border-border p-3"
+									className={cardStyles.inset}
 								>
 									<div className="flex items-start justify-between gap-3">
 										<p className="text-xs font-medium text-foreground">

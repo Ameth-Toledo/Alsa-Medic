@@ -1,7 +1,7 @@
 import { Building2, Package, Scale, Users } from "lucide-react";
 import { formatAmount } from "../../../../core/lib/format-amount";
 import { formatResult } from "../../../../core/lib/format-result";
-import { toneStyles } from "../../../../shared/components/kit/styles";
+import { cardStyles, toneStyles } from "../../../../shared/components/kit/styles";
 import type { FinancialPositionSectionProps } from "../models/financial-position-section-props";
 
 export default function FinancialPositionSection({
@@ -42,7 +42,7 @@ export default function FinancialPositionSection({
 	return (
 		<section
 			aria-labelledby="financial-position-title"
-			className="break-inside-avoid rounded-xl border border-border bg-background p-5"
+			className={`${cardStyles.panel} break-inside-avoid`}
 		>
 			<div>
 				<h2
@@ -58,7 +58,7 @@ export default function FinancialPositionSection({
 
 			<div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
 				{cards.map(({ label, value, detail, Icon, tone, against }) => (
-					<div key={label} className="rounded-lg border border-border p-4">
+					<div key={label} className={cardStyles.inset}>
 						<div className="flex items-center justify-between gap-2">
 							<p className="text-xs text-muted-foreground">{label}</p>
 							<Icon aria-hidden="true" className="size-4 text-muted-foreground" />

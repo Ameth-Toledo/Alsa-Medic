@@ -3,6 +3,7 @@
 import type { SaleDocumentsFolderProps } from "../models/sale-documents-folder-props";
 import { useDocumentsFolder } from "../viewmodels/use-documents-folder";
 import "../styles/sale-documents-folder.css";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 /** Carpeta animada con los documentos de la venta; cada archivo genera su PDF. */
 export default function SaleDocumentsFolder({ documents }: SaleDocumentsFolderProps) {
@@ -10,7 +11,7 @@ export default function SaleDocumentsFolder({ documents }: SaleDocumentsFolderPr
 	const count = String(documents.length).padStart(2, "0");
 
 	return (
-		<section className="rounded-xl border border-border bg-background p-5">
+		<section className={cardStyles.panel}>
 			<h2 className="text-sm font-semibold text-foreground">Documentos</h2>
 			<p className="mt-1 text-xs text-muted-foreground">
 				{isOpen

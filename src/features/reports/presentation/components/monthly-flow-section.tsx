@@ -12,6 +12,7 @@ import {
 	YAxis,
 } from "recharts";
 import type { MonthlyFlowSectionProps } from "../models/monthly-flow-section-props";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 const INCOME_COLOR = "#2A78D6";
 const EXPENSE_COLOR = "#EB6834";
@@ -24,7 +25,7 @@ function FlowTooltip({ active, payload, label }: TooltipContentProps) {
 	if (!active || !payload?.length) return null;
 
 	return (
-		<div className="rounded-lg bg-background px-3 py-2 text-xs shadow-lg">
+		<div className="rounded-lg border border-border bg-background px-3 py-2 text-xs shadow-lg">
 			<p className="font-medium text-foreground">{label}</p>
 			{payload.map((entry) => (
 				<p key={String(entry.dataKey ?? entry.name)} className="text-muted-foreground">
@@ -47,7 +48,7 @@ export default function MonthlyFlowSection({
 	return (
 		<section
 			aria-labelledby="monthly-flow-title"
-			className="break-inside-avoid rounded-xl border border-border bg-background p-5"
+			className={`${cardStyles.panel} break-inside-avoid`}
 		>
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>

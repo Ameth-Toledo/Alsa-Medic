@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import type { SaleConceptType } from "../../domain/models/sale-concept-type";
 import type { SaleConceptLineProps } from "../models/sale-concept-line-props";
 import { saleErrorClass, saleInputClass } from "../models/sale-form-styles";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 /** Un renglón de la venta: artículo o descripción manual, tipo, cantidad y precio. */
 export default function SaleConceptLine({
@@ -14,7 +15,7 @@ export default function SaleConceptLine({
 	onRemove,
 }: SaleConceptLineProps) {
 	return (
-		<div className="rounded-lg border border-border p-3">
+		<div className={cardStyles.inset}>
 			<div className="grid gap-3 @2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
 				<div className="space-y-1">
 					<label

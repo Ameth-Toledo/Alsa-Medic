@@ -2,7 +2,7 @@
 
 import { formatAmount } from "../../../../core/lib/format-amount";
 import { formatDate } from "../../../../core/lib/format-date";
-import { buttonStyles } from "../../../../shared/components/kit/styles";
+import { buttonStyles, cardStyles } from "../../../../shared/components/kit/styles";
 import Drawer from "../../../../shared/components/ui/drawer";
 import { salePaymentMethods } from "../../../sales/domain/models/sale-payment-method";
 import type { ClientPaymentModalProps } from "../models/client-payment-modal-props";
@@ -153,7 +153,7 @@ export default function ClientPaymentModal(props: ClientPaymentModalProps) {
 						</select>
 					</div>
 
-					<p className="rounded-lg bg-muted/40 p-3 text-xs leading-5 text-muted-foreground">
+					<p className={`${cardStyles.note} leading-5`}>
 						El abono se registra como <strong>ingreso</strong> y baja el saldo de la venta y del cliente.
 					</p>
 

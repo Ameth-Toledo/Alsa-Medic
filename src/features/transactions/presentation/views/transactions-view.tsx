@@ -10,7 +10,7 @@ import {
 	LoadingState,
 } from "../../../../shared/components/kit/data-states";
 import Pagination from "../../../../shared/components/kit/pagination";
-import { buttonStyles } from "../../../../shared/components/kit/styles";
+import { buttonStyles, cardStyles } from "../../../../shared/components/kit/styles";
 import ViewHeader from "../../../../shared/components/kit/view-header";
 import LedgerFilters from "../components/ledger-filters";
 import LedgerSummary from "../components/ledger-summary";
@@ -49,7 +49,7 @@ export default function TransactionsView({ renderPaymentEditor }: TransactionsVi
 			<>
 				<LedgerSummary totals={ledger.totals} />
 
-				<div className="overflow-hidden rounded-xl border border-border bg-background">
+				<div className={cardStyles.panelFlush}>
 					{ledger.isEmpty ? (
 						<EmptyState
 							Icon={ArrowLeftRight}

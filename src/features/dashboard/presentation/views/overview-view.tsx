@@ -22,6 +22,7 @@ import RecentSalesTable from "../components/recent-sales-table";
 import RevenueMixChart from "../components/revenue-mix-chart";
 import type { DashboardOverview } from "../../domain/models/dashboard-overview";
 import { useDashboard } from "../viewmodels/use-dashboard";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 const name = "Sara";
 
@@ -184,7 +185,7 @@ function Metrics({ data }: { data: DashboardOverview }) {
 				</div>
 			</div>
 
-			<div className="rounded-xl border border-border p-5">
+			<div className={cardStyles.panel}>
 				<p className="flex items-center gap-2 text-xs font-semibold text-foreground">
 					<Info aria-hidden="true" className="size-4 text-muted-foreground" />
 					Cómo se calcula

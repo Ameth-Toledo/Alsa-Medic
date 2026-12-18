@@ -13,6 +13,19 @@ export const iconButtonStyles =
 export const linkStyles =
 	"rounded text-xs font-medium text-[#1f63b5] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring dark:text-[#6aa6ea]";
 
+/** Contenedores: panel con relleno, panel sin relleno (tablas), grupo suave, recuadro y nota. */
+export const cardStyles = {
+	panel: "rounded-xl border border-border bg-background p-5",
+	/** Panel sin relleno: la tabla o el encabezado propio llegan hasta el borde. */
+	panelFlush: "overflow-hidden rounded-xl border border-border bg-background",
+	/** Agrupa campos de una misma sección (Configuración, cambio de contraseña). */
+	group: "rounded-xl border border-border bg-muted/40 p-4",
+	/** Recuadro pequeño dentro de otro panel: una línea de concepto, un abono, una cifra. */
+	inset: "rounded-lg border border-border p-3",
+	/** Aviso informativo dentro de un formulario o panel. */
+	note: "rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground",
+};
+
 export const toneStyles = {
 	neutral: "text-foreground",
 	muted: "text-muted-foreground",
