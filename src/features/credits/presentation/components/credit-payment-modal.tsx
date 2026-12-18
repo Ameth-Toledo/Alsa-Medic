@@ -11,7 +11,7 @@ import Drawer from "../../../../shared/components/ui/drawer";
 import type { CreditPaymentMethod } from "../../domain/models/credit-payment-method";
 import { creditPaymentMethods } from "../../domain/models/credit-payment-method";
 import type { CreditPaymentModalProps } from "../models/credit-payment-modal-props";
-import { useCreditDrawer } from "../viewmodels/use-credit-drawer";
+import { useDrawerPresence } from "../../../../shared/hooks/use-drawer-presence";
 import { useCreditPaymentForm } from "../viewmodels/use-credit-payment-form";
 
 export default function CreditPaymentModal({
@@ -19,7 +19,7 @@ export default function CreditPaymentModal({
 	onClose,
 	onSave,
 }: CreditPaymentModalProps) {
-	const { isOpen, handleClose } = useCreditDrawer(onClose);
+	const { isOpen, handleClose } = useDrawerPresence(onClose);
 	const {
 		form,
 		errors,
@@ -51,7 +51,7 @@ export default function CreditPaymentModal({
 				</>
 			}
 		>
-			<div className="grid gap-4 sm:grid-cols-2">
+			<div className="grid gap-4 @sm:grid-cols-2">
 				<TextField
 					wide
 					id="credit-payment-amount"
@@ -91,7 +91,7 @@ export default function CreditPaymentModal({
 					value={form.note}
 					onChange={(event) => update({ note: event.target.value })}
 				/>
-				<div className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground sm:col-span-2">
+				<div className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground @sm:col-span-2">
 					Saldo pendiente:{" "}
 					<strong className="text-foreground">{formatAmount(balance)}</strong> ·
 					Capital:{" "}
@@ -106,7 +106,7 @@ export default function CreditPaymentModal({
 				{saveError && (
 					<p
 						role="alert"
-						className="text-xs text-red-600 sm:col-span-2 dark:text-red-400"
+						className="text-xs text-red-600 @sm:col-span-2 dark:text-red-400"
 					>
 						{saveError}
 					</p>
