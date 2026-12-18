@@ -5,7 +5,7 @@ import type { CreditPayment } from "../../domain/models/credit-payment";
 
 export default function CreditPaymentsTable({ payments }: { payments: CreditPayment[] }) {
 	return (
-		<div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Pagos realizados">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Pagos realizados">
 			<table className={`${tableStyles.table} min-w-[560px]`}>
 				<caption className="sr-only">Pagos realizados</caption>
 				<thead className={tableStyles.head}>

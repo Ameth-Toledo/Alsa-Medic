@@ -36,7 +36,7 @@ export default function ProjectPerformanceTable({
 					</p>
 				</div>
 			) : (
-				<div className="overflow-x-auto">
+				<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Rendimiento por proyecto">
 					<table className={`${tableStyles.table} report-table min-w-[860px] print:min-w-0`}>
 						<thead className={tableStyles.head}>
 							<tr className={tableStyles.headRow}>
@@ -53,19 +53,9 @@ export default function ProjectPerformanceTable({
 								const href = `/proyectos/detalle?id=${encodeURIComponent(row.projectId)}`;
 
 								return (
-									<tr
-										key={row.projectId}
-										onClick={() => {
-											window.location.href = href;
-										}}
-										className={`${tableStyles.row} cursor-pointer transition-colors hover:bg-muted/40`}
-									>
+									<tr key={row.projectId} className={tableStyles.clickableRow}>
 										<td className={tableStyles.td}>
-											<a
-												href={href}
-												onClick={(event) => event.stopPropagation()}
-												className="font-semibold text-foreground hover:underline"
-											>
+											<a href={href} className={tableStyles.stretchedLink}>
 												{row.name}
 											</a>
 											<span className="block text-[11px] text-muted-foreground">

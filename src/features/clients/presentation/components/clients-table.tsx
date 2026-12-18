@@ -10,7 +10,7 @@ import type { ClientsTableProps } from "../models/clients-table-props";
 
 export default function ClientsTable({ rows, onEdit }: ClientsTableProps) {
 	return (
-		<div className="overflow-x-auto">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Clientes">
 			<table className={`${tableStyles.table} min-w-[940px]`}>
 				<thead className={tableStyles.head}>
 					<tr className={tableStyles.headRow}>
@@ -33,19 +33,11 @@ export default function ClientsTable({ rows, onEdit }: ClientsTableProps) {
 								: undefined;
 
 						return (
-							<tr
-								key={client.id}
-								onClick={() => window.location.assign(row.detailHref)}
-								className={`${tableStyles.row} cursor-pointer transition-colors hover:bg-muted/40`}
-							>
+							<tr key={client.id} className={tableStyles.clickableRow}>
 								<td className={tableStyles.td}>
 									<div className="flex items-center gap-3">
 										<BlobatarAvatar name={client.name} size={32} />
-										<a
-											href={row.detailHref}
-											onClick={(event) => event.stopPropagation()}
-											className="font-semibold text-foreground hover:underline"
-										>
+										<a href={row.detailHref} className={tableStyles.stretchedLink}>
 											{client.name}
 										</a>
 									</div>
