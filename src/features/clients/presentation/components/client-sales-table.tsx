@@ -7,7 +7,7 @@ import type { ClientAccountSale } from "../../domain/models/client-account-sale"
 
 export default function ClientSalesTable({ sales }: { sales: ClientAccountSale[] }) {
 	return (
-		<div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Ventas del cliente">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Ventas del cliente">
 			<table className={`${tableStyles.table} min-w-[560px]`}>
 				<caption className="sr-only">Ventas del cliente</caption>
 				<thead className={tableStyles.head}>

@@ -15,7 +15,7 @@ export default function CreditsTable({
 	onDelete,
 }: CreditsTableProps) {
 	return (
-		<div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Créditos">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Créditos">
 			<table className={`${tableStyles.table} min-w-[1180px]`}>
 				<caption className="sr-only">Créditos</caption>
 				<thead className={tableStyles.head}>

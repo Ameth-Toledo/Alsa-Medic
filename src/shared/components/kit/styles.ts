@@ -23,16 +23,25 @@ export const toneStyles = {
 };
 
 export const tableStyles = {
+	/** Contenedor con scroll horizontal; en teclado se puede enfocar y desplazar. */
+	scroll:
+		"overflow-x-auto rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring",
 	table: "w-full text-left text-xs",
-	head: "text-muted-foreground",
+	head: "bg-muted/60 text-muted-foreground",
+	/** Encabezado fijo al desplazar tablas largas. */
+	headSticky: "sticky top-0 z-10 bg-muted text-muted-foreground",
 	headRow: "border-b border-border",
-	th: "whitespace-nowrap px-3 py-2.5 font-medium",
+	th: "whitespace-nowrap px-3 py-2.5 text-xs font-semibold uppercase tracking-wide",
 	row: "border-b border-border last:border-0",
 	/** Fila completa navegable: el enlace principal se estira sobre ella. */
 	clickableRow:
-		"relative transform-gpu border-b border-border transition-colors last:border-0 hover:bg-muted",
+		"relative transform-gpu cursor-pointer border-b border-border transition-colors last:border-0 hover:bg-muted/60",
 	stretchedLink:
 		"rounded font-semibold text-foreground outline-none after:absolute after:inset-0 focus-visible:ring-2 focus-visible:ring-ring",
-	td: "whitespace-nowrap px-3 py-2.5 align-middle",
+	td: "whitespace-nowrap px-3 py-3 align-middle",
+	/** Celda de texto largo: permite saltos de línea. */
+	tdWrap: "px-3 py-3 align-middle",
 	amount: "text-right tabular-nums",
+	/** Etiqueta pequeña dentro de una celda (tipo, proyecto, categoría). */
+	chip: "inline-flex rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground",
 };

@@ -1,6 +1,7 @@
 import { formatAmount } from "@/core/lib/format-amount";
 import type { RecentSaleStatus } from "../../domain/models/recent-sale-status";
 import type { RecentSale } from "../../domain/models/recent-sale";
+import { tableStyles } from "@/shared/components/kit/styles";
 
 function statusClass(status: RecentSaleStatus) {
 	return status === "Pagado"
@@ -19,33 +20,33 @@ export default function RecentSalesTable({ sales }: { sales: RecentSale[] }) {
 				</p>
 			</div>
 
-			<div className="mt-4 overflow-x-auto">
-				<table className="w-full min-w-[560px] text-left text-xs">
-					<thead className="text-muted-foreground">
-						<tr className="border-b border-border">
-							<th className="py-2 pr-4 font-medium">Folio</th>
-							<th className="py-2 pr-4 font-medium">Cliente</th>
-							<th className="py-2 pr-4 font-medium">Total</th>
-							<th className="py-2 pr-4 font-medium">Saldo</th>
-							<th className="py-2 font-medium">Estado</th>
+			<div className={`mt-4 ${tableStyles.scroll}`} tabIndex={0} role="region" aria-label="Ventas recientes">
+				<table className={`${tableStyles.table} min-w-[560px]`}>
+					<thead className={tableStyles.head}>
+						<tr className={tableStyles.headRow}>
+							<th scope="col" className={tableStyles.th}>Folio</th>
+							<th scope="col" className={tableStyles.th}>Cliente</th>
+							<th scope="col" className={`${tableStyles.th} text-right`}>Total</th>
+							<th scope="col" className={`${tableStyles.th} text-right`}>Saldo</th>
+							<th scope="col" className={tableStyles.th}>Estado</th>
 						</tr>
 					</thead>
 					<tbody>
 						{sales.map((sale) => (
-							<tr key={sale.folio} className="border-b border-border last:border-0">
-								<td className="py-3 pr-4 font-medium text-foreground">
+							<tr key={sale.folio} className={tableStyles.row}>
+								<td className={`${tableStyles.td} font-medium text-foreground`}>
 									{sale.folio}
 								</td>
-								<td className="py-3 pr-4 text-muted-foreground">
+								<td className={`${tableStyles.tdWrap} text-muted-foreground`}>
 									{sale.cliente}
 								</td>
-								<td className="py-3 pr-4 text-foreground">
+								<td className={`${tableStyles.td} ${tableStyles.amount} text-foreground`}>
 									{formatAmount(sale.total)}
 								</td>
-								<td className="py-3 pr-4 text-foreground">
+								<td className={`${tableStyles.td} ${tableStyles.amount} text-foreground`}>
 									{formatAmount(sale.saldo)}
 								</td>
-								<td className={`py-3 font-medium ${statusClass(sale.estado)}`}>
+								<td className={`${tableStyles.td} font-medium ${statusClass(sale.estado)}`}>
 									{sale.estado}
 								</td>
 							</tr>
