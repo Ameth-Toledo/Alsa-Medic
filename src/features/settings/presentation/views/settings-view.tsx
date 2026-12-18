@@ -11,9 +11,8 @@ import type { BusinessSettings } from "../../domain/models/business-settings";
 import type { Currency } from "../../domain/models/currency";
 import type { ThemeMode } from "../../domain/models/theme-mode";
 import { applyTheme, loadSettings, saveSettings } from "../viewmodels/use-settings";
+import { fieldStyles } from "../../../../shared/components/kit/styles";
 
-const inputClassName =
-	"min-h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 export default function SettingsView() {
 	const { data, error, isLoading, retry } = useRemoteData(loadSettings, "No se pudo cargar la configuración.");
@@ -79,7 +78,7 @@ export default function SettingsView() {
 				<div className="space-y-4 rounded-2xl border border-border bg-muted/30 p-4">
 					<div className="grid gap-4 sm:grid-cols-2">
 						<div className="space-y-2 sm:col-span-2">
-							<label htmlFor="businessName" className="block text-xs font-medium text-foreground">
+							<label htmlFor="businessName" className={`block ${fieldStyles.label}`}>
 								Nombre del negocio
 							</label>
 							<input
@@ -87,12 +86,12 @@ export default function SettingsView() {
 								type="text"
 								value={settings.businessName}
 								onChange={(event) => update("businessName", event.target.value)}
-								className={inputClassName}
+								className={fieldStyles.control}
 							/>
 						</div>
 
 						<div className="space-y-2 sm:col-span-2">
-							<label htmlFor="slogan" className="block text-xs font-medium text-foreground">
+							<label htmlFor="slogan" className={`block ${fieldStyles.label}`}>
 								Eslogan / giro
 							</label>
 							<input
@@ -101,7 +100,7 @@ export default function SettingsView() {
 								value={settings.slogan}
 								onChange={(event) => update("slogan", event.target.value)}
 								placeholder="Se muestra bajo el nombre del negocio"
-								className={inputClassName}
+								className={fieldStyles.control}
 							/>
 							<p className="text-[11px] text-muted-foreground">
 								Se muestra debajo del nombre del negocio.
@@ -109,7 +108,7 @@ export default function SettingsView() {
 						</div>
 
 						<div className="space-y-2">
-							<label htmlFor="phone" className="block text-xs font-medium text-foreground">
+							<label htmlFor="phone" className={`block ${fieldStyles.label}`}>
 								Teléfono
 							</label>
 							<input
@@ -118,12 +117,12 @@ export default function SettingsView() {
 								value={settings.phone}
 								onChange={(event) => update("phone", event.target.value)}
 								placeholder="55 1234 5678"
-								className={inputClassName}
+								className={fieldStyles.control}
 							/>
 						</div>
 
 						<div className="space-y-2">
-							<label htmlFor="rfc" className="block text-xs font-medium text-foreground">
+							<label htmlFor="rfc" className={`block ${fieldStyles.label}`}>
 								RFC
 							</label>
 							<input
@@ -132,12 +131,12 @@ export default function SettingsView() {
 								value={settings.rfc}
 								onChange={(event) => update("rfc", event.target.value.toUpperCase())}
 								placeholder="ABC123456XYZ"
-								className={inputClassName}
+								className={fieldStyles.control}
 							/>
 						</div>
 
 						<div className="space-y-2 sm:col-span-2">
-							<label htmlFor="address" className="block text-xs font-medium text-foreground">
+							<label htmlFor="address" className={`block ${fieldStyles.label}`}>
 								Dirección
 							</label>
 							<textarea
@@ -146,19 +145,19 @@ export default function SettingsView() {
 								value={settings.address}
 								onChange={(event) => update("address", event.target.value)}
 								placeholder="Calle, número, colonia, ciudad"
-								className={`${inputClassName} resize-none py-2`}
+								className={`${fieldStyles.control} ${fieldStyles.area}`}
 							/>
 						</div>
 
 						<div className="space-y-2">
-							<label htmlFor="currency" className="block text-xs font-medium text-foreground">
+							<label htmlFor="currency" className={`block ${fieldStyles.label}`}>
 								Moneda
 							</label>
 							<select
 								id="currency"
 								value={settings.currency}
 								onChange={(event) => update("currency", event.target.value as Currency)}
-								className={inputClassName}
+								className={fieldStyles.control}
 							>
 								<option value="MXN">MXN — Peso mexicano</option>
 								<option value="USD">USD — Dólar estadounidense</option>
