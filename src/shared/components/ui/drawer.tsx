@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { hasFinePointer } from "@/core/lib/has-fine-pointer";
+import { dialogStyles, iconButtonStyles } from "@/shared/components/kit/styles";
 
 interface DrawerProps {
 	open: boolean;
@@ -80,7 +81,7 @@ export default function Drawer({
 			<div
 				aria-hidden="true"
 				onClick={onClose}
-				className={`fixed inset-0 z-[65] bg-black/50 transition-opacity duration-300 ${
+				className={`fixed inset-0 z-[65] ${dialogStyles.backdrop} transition-opacity duration-300 motion-reduce:transition-none ${
 					open ? "opacity-100" : "pointer-events-none opacity-0"
 				}`}
 			/>
@@ -92,24 +93,24 @@ export default function Drawer({
 				aria-labelledby={`${id}-title`}
 				aria-hidden={!open}
 				inert={!open}
-				className={`fixed inset-y-0 right-0 z-[70] flex w-full max-w-full flex-col sm:w-1/2 sm:min-w-[360px] border-l border-border bg-background shadow-xl transition-transform duration-300 ease-out ${
+				className={`fixed inset-y-0 right-0 z-[70] flex w-full max-w-full flex-col sm:w-1/2 sm:min-w-[360px] border-l border-border ${dialogStyles.surface} transition-transform duration-300 ease-out motion-reduce:transition-none ${
 					open ? "translate-x-0" : "pointer-events-none translate-x-full"
 				}`}
 			>
-				<div className="flex min-h-16 shrink-0 items-start justify-between gap-4 border-b border-border p-4">
+				<div className={`${dialogStyles.header} min-h-16`}>
 					<div>
-						<h2 id={`${id}-title`} className="text-sm font-semibold text-foreground">
+						<h2 id={`${id}-title`} className={dialogStyles.title}>
 							{title}
 						</h2>
 						{subtitle && (
-							<p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>
+							<p className={dialogStyles.subtitle}>{subtitle}</p>
 						)}
 					</div>
 					<button
 						type="button"
 						onClick={onClose}
 						aria-label="Cerrar"
-						className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						className={iconButtonStyles}
 					>
 						<X aria-hidden="true" className="size-4" />
 					</button>
@@ -123,7 +124,7 @@ export default function Drawer({
 					<div className="@container min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
 						{children}
 					</div>
-					<div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-border p-5">
+					<div className={dialogStyles.footer}>
 						{footer}
 					</div>
 				</form>

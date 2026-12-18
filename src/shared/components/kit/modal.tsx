@@ -3,7 +3,7 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type FormEvent } from "react";
 import { hasFinePointer } from "../../../core/lib/has-fine-pointer";
-import { iconButtonStyles } from "./styles";
+import { dialogStyles, iconButtonStyles } from "./styles";
 import type { ModalProps } from "./types/modal-props";
 
 const focusableSelector =
@@ -72,21 +72,21 @@ export default function Modal({
 	};
 
 	return (
-		<div className="fixed inset-x-0 top-[var(--vv-top,0px)] z-[70] flex h-[var(--vv-height,100dvh)] items-center justify-center bg-black/50 p-2 sm:p-4">
+		<div className={`fixed inset-x-0 top-[var(--vv-top,0px)] z-[70] flex h-[var(--vv-height,100dvh)] items-center justify-center ${dialogStyles.backdrop} p-2 sm:p-4`}>
 			<div
 				ref={dialogRef}
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby={titleId}
-				className={`flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-background shadow-xl ${size === "sm" ? "max-w-md" : "max-w-xl"}`}
+				className={`flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-border ${dialogStyles.surface} ${size === "sm" ? "max-w-md" : "max-w-xl"}`}
 			>
-				<div className="flex items-start justify-between gap-4 border-b border-border p-5">
+				<div className={dialogStyles.header}>
 					<div className="min-w-0">
-						<h2 id={titleId} className="text-sm font-semibold text-foreground">
+						<h2 id={titleId} className={dialogStyles.title}>
 							{title}
 						</h2>
 						{subtitle && (
-							<p className="mt-1 break-words text-xs text-muted-foreground">
+							<p className={dialogStyles.subtitle}>
 								{subtitle}
 							</p>
 						)}
@@ -105,7 +105,7 @@ export default function Modal({
 					<div className="grid min-h-0 content-start gap-4 overflow-y-auto p-5 sm:grid-cols-2">
 						{children}
 					</div>
-					<div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-border px-5 py-4">
+					<div className={dialogStyles.footer}>
 						{footer}
 					</div>
 				</form>
