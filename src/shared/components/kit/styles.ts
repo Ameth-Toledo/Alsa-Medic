@@ -7,6 +7,16 @@ export const buttonStyles = {
 	danger: `${buttonBase} bg-red-700 text-white hover:bg-red-800`,
 };
 
+/** Campos de formulario: un solo alto, borde, foco y mensaje de error. */
+export const fieldStyles = {
+	control:
+		"h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-red-500",
+	/** Cuadro de texto de varias líneas: crece con el contenido y no se redimensiona a mano. */
+	area: "h-auto! resize-none py-2",
+	label: "text-xs text-muted-foreground",
+	error: "mt-1 text-xs text-red-600 dark:text-red-400",
+};
+
 export const iconButtonStyles =
 	"relative z-10 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 

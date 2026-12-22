@@ -2,15 +2,12 @@
 
 import { formatAmount } from "../../../../core/lib/format-amount";
 import { formatDate } from "../../../../core/lib/format-date";
-import { buttonStyles } from "../../../../shared/components/kit/styles";
+import { buttonStyles, fieldStyles } from "../../../../shared/components/kit/styles";
 import Drawer from "../../../../shared/components/ui/drawer";
 import { salePaymentMethods } from "../../../sales/domain/models/sale-payment-method";
 import type { ClientPaymentModalProps } from "../models/client-payment-modal-props";
 import { useClientPaymentForm } from "../viewmodels/use-client-payment-form";
 
-const inputClass =
-	"h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
-const errorClass = "mt-1 text-xs text-red-600 dark:text-red-400";
 
 export default function ClientPaymentModal(props: ClientPaymentModalProps) {
 	const { open, clientName, sales, projects, onClose } = props;
@@ -52,7 +49,7 @@ export default function ClientPaymentModal(props: ClientPaymentModalProps) {
 							aria-invalid={Boolean(errors.sale)}
 							aria-required="true"
 							aria-describedby={errors.sale ? "client-payment-sale-error" : undefined}
-							className={inputClass}
+							className={fieldStyles.control}
 						>
 							{sales.map((sale) => (
 								<option key={sale.folio} value={sale.folio}>
@@ -60,7 +57,7 @@ export default function ClientPaymentModal(props: ClientPaymentModalProps) {
 								</option>
 							))}
 						</select>
-						{errors.sale && <p id="client-payment-sale-error" role="alert" className={errorClass}>{errors.sale}</p>}
+						{errors.sale && <p id="client-payment-sale-error" role="alert" className={fieldStyles.error}>{errors.sale}</p>}
 					</div>
 
 					<div className="grid gap-4 sm:grid-cols-2">
@@ -79,9 +76,9 @@ export default function ClientPaymentModal(props: ClientPaymentModalProps) {
 								aria-invalid={Boolean(errors.amount)}
 								aria-describedby={errors.amount ? "client-payment-amount-error" : undefined}
 								aria-required="true"
-								className={inputClass}
+								className={fieldStyles.control}
 							/>
-							{errors.amount && <p id="client-payment-amount-error" role="alert" className={errorClass}>{errors.amount}</p>}
+							{errors.amount && <p id="client-payment-amount-error" role="alert" className={fieldStyles.error}>{errors.amount}</p>}
 						</div>
 
 						<div className="space-y-1">
@@ -96,9 +93,9 @@ export default function ClientPaymentModal(props: ClientPaymentModalProps) {
 								aria-invalid={Boolean(errors.date)}
 								aria-describedby={errors.date ? "client-payment-date-error" : undefined}
 								aria-required="true"
-								className={inputClass}
+								className={fieldStyles.control}
 							/>
-							{errors.date && <p id="client-payment-date-error" role="alert" className={errorClass}>{errors.date}</p>}
+							{errors.date && <p id="client-payment-date-error" role="alert" className={fieldStyles.error}>{errors.date}</p>}
 						</div>
 
 						<div className="space-y-1">
@@ -109,7 +106,7 @@ export default function ClientPaymentModal(props: ClientPaymentModalProps) {
 								id="client-payment-method"
 								value={form.method}
 								onChange={(event) => form.setMethod(event.target.value)}
-								className={inputClass}
+								className={fieldStyles.control}
 							>
 								{salePaymentMethods.map((item) => (
 									<option key={item} value={item}>
@@ -129,7 +126,7 @@ export default function ClientPaymentModal(props: ClientPaymentModalProps) {
 								value={form.reference}
 								onChange={(event) => form.setReference(event.target.value)}
 								placeholder="Opcional"
-								className={inputClass}
+								className={fieldStyles.control}
 							/>
 						</div>
 					</div>
@@ -142,7 +139,7 @@ export default function ClientPaymentModal(props: ClientPaymentModalProps) {
 							id="client-payment-project"
 							value={form.projectId}
 							onChange={(event) => form.setProjectId(event.target.value)}
-							className={inputClass}
+							className={fieldStyles.control}
 						>
 							<option value="">Proyecto de la venta</option>
 							{projects.map((item) => (
@@ -158,7 +155,7 @@ export default function ClientPaymentModal(props: ClientPaymentModalProps) {
 					</p>
 
 					{form.submitError && (
-						<p role="alert" className={errorClass}>
+						<p role="alert" className={fieldStyles.error}>
 							{form.submitError}
 						</p>
 					)}

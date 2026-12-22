@@ -9,7 +9,7 @@ import {
 } from "../../../../shared/components/kit/data-states";
 import SearchField from "../../../../shared/components/kit/search-field";
 import SegmentedControl from "../../../../shared/components/kit/segmented-control";
-import { buttonStyles } from "../../../../shared/components/kit/styles";
+import { buttonStyles, fieldStyles } from "../../../../shared/components/kit/styles";
 import { SummaryGrid } from "../../../../shared/components/kit/summary-card";
 import ViewHeader from "../../../../shared/components/kit/view-header";
 import type { ProjectFilters } from "../../domain/models/project-filters";
@@ -106,7 +106,7 @@ export default function ProjectsView() {
 											status: event.target.value as ProjectFilters["status"],
 										})
 									}
-									className="h-9 rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+									className={`${fieldStyles.control} sm:w-auto`}
 								>
 									<option value="">Todos los estados</option>
 									{projectStatuses.map((status) => (

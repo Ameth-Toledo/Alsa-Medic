@@ -1,7 +1,6 @@
 import { X } from "lucide-react";
-import { iconButtonStyles } from "../../../../shared/components/kit/styles";
+import { fieldStyles, iconButtonStyles } from "../../../../shared/components/kit/styles";
 import type { QuotationLineFieldsProps } from "../models/quotation-line-fields-props";
-import { quotationErrorClass, quotationInputClass } from "../models/quotation-form-styles";
 
 /** Un producto a cotizar: del inventario o escrito a mano, con cantidad y precio. */
 export default function QuotationLineFields({
@@ -27,7 +26,7 @@ export default function QuotationLineFields({
 						id={id("product")}
 						value={line.productId}
 						onChange={(event) => onProductChange(line.key, event.target.value)}
-						className={quotationInputClass}
+						className={fieldStyles.control}
 					>
 						<option value="manual">— Manual —</option>
 						{products.map((product) => (
@@ -43,10 +42,10 @@ export default function QuotationLineFields({
 						placeholder="Producto del inventario o escribe uno nuevo"
 						aria-label={`Descripción del producto ${position}`}
 						aria-invalid={Boolean(errors?.description)}
-						className={quotationInputClass}
+						className={fieldStyles.control}
 					/>
 					{errors?.description && (
-						<p role="alert" className={quotationErrorClass}>{errors.description}</p>
+						<p role="alert" className={fieldStyles.error}>{errors.description}</p>
 					)}
 				</div>
 
@@ -64,10 +63,10 @@ export default function QuotationLineFields({
 							value={line.quantity}
 							onChange={(event) => onChange(line.key, { quantity: event.target.value })}
 							aria-invalid={Boolean(errors?.quantity)}
-							className={`${quotationInputClass} text-right tabular-nums`}
+							className={`${fieldStyles.control} text-right tabular-nums`}
 						/>
 						{errors?.quantity && (
-							<p role="alert" className={quotationErrorClass}>{errors.quantity}</p>
+							<p role="alert" className={fieldStyles.error}>{errors.quantity}</p>
 						)}
 					</div>
 
@@ -84,10 +83,10 @@ export default function QuotationLineFields({
 							value={line.unitPrice}
 							onChange={(event) => onChange(line.key, { unitPrice: event.target.value })}
 							aria-invalid={Boolean(errors?.unitPrice)}
-							className={`${quotationInputClass} text-right tabular-nums`}
+							className={`${fieldStyles.control} text-right tabular-nums`}
 						/>
 						{errors?.unitPrice && (
-							<p role="alert" className={quotationErrorClass}>{errors.unitPrice}</p>
+							<p role="alert" className={fieldStyles.error}>{errors.unitPrice}</p>
 						)}
 					</div>
 

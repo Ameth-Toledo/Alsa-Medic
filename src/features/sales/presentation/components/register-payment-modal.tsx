@@ -14,6 +14,7 @@ import {
 } from "../../domain/models/sale-payment-method";
 import { getSaleBalance, roundMoney } from "../../domain/sale-status-rules";
 import type { RegisterPaymentResult } from "../models/register-payment-result";
+import { buttonStyles, fieldStyles } from "../../../../shared/components/kit/styles";
 
 interface RegisterPaymentModalProps {
 	open: boolean;
@@ -31,9 +32,6 @@ interface PaymentErrors {
 	method?: string;
 }
 
-const inputClass =
-	"h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
-const errorClass = "mt-1 text-xs text-red-600 dark:text-red-400";
 
 export default function RegisterPaymentModal({
 	open,
@@ -124,14 +122,14 @@ export default function RegisterPaymentModal({
 					<button
 						type="button"
 						onClick={onClose}
-						className="rounded-lg border border-border px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						className={buttonStyles.secondary}
 					>
 						Cancelar
 					</button>
 					<button
 						type="submit"
 						disabled={isSaving}
-						className="rounded-lg bg-[#D5FF66] px-4 py-2 text-xs font-medium text-[#0a0a0a] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+						className={buttonStyles.primary}
 					>
 						{isSaving ? (payment ? "Guardando…" : "Aplicando…") : payment ? "✓ Guardar cambios" : "✓ Aplicar abono"}
 					</button>
@@ -155,10 +153,10 @@ export default function RegisterPaymentModal({
 							aria-invalid={Boolean(errors.amount)}
 							aria-describedby={errors.amount ? "payment-amount-error" : undefined}
 							aria-required="true"
-							className={inputClass}
+							className={fieldStyles.control}
 						/>
 						{errors.amount && (
-							<p id="payment-amount-error" role="alert" className={errorClass}>
+							<p id="payment-amount-error" role="alert" className={fieldStyles.error}>
 								{errors.amount}
 							</p>
 						)}
@@ -176,10 +174,10 @@ export default function RegisterPaymentModal({
 							aria-invalid={Boolean(errors.date)}
 							aria-describedby={errors.date ? "payment-date-error" : undefined}
 							aria-required="true"
-							className={inputClass}
+							className={fieldStyles.control}
 						/>
 						{errors.date && (
-							<p id="payment-date-error" role="alert" className={errorClass}>
+							<p id="payment-date-error" role="alert" className={fieldStyles.error}>
 								{errors.date}
 							</p>
 						)}
@@ -196,7 +194,7 @@ export default function RegisterPaymentModal({
 							aria-invalid={Boolean(errors.method)}
 							aria-describedby={errors.method ? "payment-method-error" : undefined}
 							aria-required="true"
-							className={inputClass}
+							className={fieldStyles.control}
 						>
 							{salePaymentMethods.map((item) => (
 								<option key={item} value={item}>
@@ -205,7 +203,7 @@ export default function RegisterPaymentModal({
 							))}
 						</select>
 						{errors.method && (
-							<p id="payment-method-error" role="alert" className={errorClass}>
+							<p id="payment-method-error" role="alert" className={fieldStyles.error}>
 								{errors.method}
 							</p>
 						)}
@@ -221,7 +219,7 @@ export default function RegisterPaymentModal({
 							value={reference}
 							onChange={(event) => setReference(event.target.value)}
 							placeholder="Opcional"
-							className={inputClass}
+							className={fieldStyles.control}
 						/>
 					</div>
 				</div>
@@ -234,7 +232,7 @@ export default function RegisterPaymentModal({
 						id="payment-project"
 						value={projectId}
 						onChange={(event) => setProjectId(event.target.value)}
-						className={inputClass}
+						className={fieldStyles.control}
 					>
 						<option value="">
 							{payment || !sale?.projectId ? "— Sin proyecto —" : "Proyecto de la venta"}
@@ -257,7 +255,7 @@ export default function RegisterPaymentModal({
 						onChange={(event) => setNote(event.target.value)}
 						placeholder="Opcional"
 						rows={2}
-						className={`${inputClass} h-auto py-2`}
+						className={`${fieldStyles.control} ${fieldStyles.area}`}
 					/>
 				</div>
 
@@ -279,7 +277,7 @@ export default function RegisterPaymentModal({
 				</div>
 
 				{submitError && (
-					<p role="alert" className={errorClass}>
+					<p role="alert" className={fieldStyles.error}>
 						{submitError}
 					</p>
 				)}
