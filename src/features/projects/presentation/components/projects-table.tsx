@@ -12,7 +12,7 @@ import { ProjectKindBadge, ProjectStatusBadge } from "./project-badges";
 
 export default function ProjectsTable({ rows, onEdit }: ProjectsTableProps) {
 	return (
-		<div className="overflow-x-auto">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Proyectos">
 			<table className={`${tableStyles.table} min-w-[940px]`}>
 				<thead className={tableStyles.head}>
 					<tr className={tableStyles.headRow}>

@@ -15,7 +15,7 @@ export default function InventoryProductsTable({
 	onDelete,
 }: InventoryProductsTableProps) {
 	return (
-		<div className="overflow-x-auto">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Productos de inventario">
 			<table className={`${tableStyles.table} min-w-[1180px]`}>
 				<thead className={tableStyles.head}>
 					<tr className={tableStyles.headRow}>

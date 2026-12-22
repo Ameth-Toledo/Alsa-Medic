@@ -8,7 +8,7 @@ export default function TaxesTable({
 	totals,
 }: TaxesTableProps) {
 	return (
-		<div className="overflow-x-auto">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Impuestos">
 			<table className={`${tableStyles.table} min-w-[1100px]`}>
 				<thead className={tableStyles.head}>
 					<tr className={tableStyles.headRow}>
