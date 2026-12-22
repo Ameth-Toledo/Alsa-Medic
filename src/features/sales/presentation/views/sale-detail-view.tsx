@@ -257,7 +257,10 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 					<ConfirmDeleteSaleModal
 						open={isDeleteOpen}
 						sale={sale}
-						onClose={() => setIsDeleteOpen(false)}
+						onClose={() => {
+							setIsDeleteOpen(false);
+							setDeleteError("");
+						}}
 						onConfirm={handleDelete}
 						error={deleteError}
 					/>
