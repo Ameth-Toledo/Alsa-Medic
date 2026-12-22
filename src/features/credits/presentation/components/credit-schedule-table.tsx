@@ -20,10 +20,10 @@ export default function CreditScheduleTable({ rows }: { rows: CreditInstallmentR
 	const next = rows.find((row) => row.state !== "Pagada");
 
 	return (
-		<div className="max-h-[32rem] overflow-auto" tabIndex={0} role="region" aria-label="Tabla de amortización">
+		<div className={`max-h-[32rem] overflow-auto ${tableStyles.scroll}`} tabIndex={0} role="region" aria-label="Tabla de amortización">
 			<table className={`${tableStyles.table} min-w-[640px]`}>
 				<caption className="sr-only">Tabla de amortización</caption>
-				<thead className={`${tableStyles.head} sticky top-0 z-10 bg-background`}>
+				<thead className={tableStyles.headSticky}>
 					<tr className={tableStyles.headRow}>
 						<th scope="col" className={tableStyles.th}>
 							<abbr title="Número de cuota" className="no-underline">N.º</abbr>

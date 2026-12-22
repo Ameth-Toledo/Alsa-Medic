@@ -7,7 +7,7 @@ import QuotationStatusBadge from "./quotation-status-badge";
 
 export default function QuotationsTable({ rows, onPrint, onEdit }: QuotationsTableProps) {
 	return (
-		<div className="overflow-x-auto">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Cotizaciones">
 			<table className={`${tableStyles.table} min-w-[820px]`}>
 				<thead className={tableStyles.head}>
 					<tr className={tableStyles.headRow}>
@@ -23,7 +23,7 @@ export default function QuotationsTable({ rows, onPrint, onEdit }: QuotationsTab
 				<tbody>
 					{rows.map(({ quotation, total, conceptCount, detailHref }) => (
 						// Toda la fila abre el detalle, igual que en Ventas.
-						<tr key={quotation.id} className={`${tableStyles.clickableRow} cursor-pointer`}>
+						<tr key={quotation.id} className={tableStyles.clickableRow}>
 							<td className={tableStyles.td}>
 								<a href={detailHref} className={tableStyles.stretchedLink}>
 									{quotation.folio}
