@@ -130,7 +130,7 @@ export default function RegisterCreditNoteModal({
 			}
 		>
 			<div className="space-y-4">
-				<div className="grid gap-4 sm:grid-cols-2">
+				<div className="grid gap-4 @sm:grid-cols-2">
 					<div className="space-y-1">
 						<label htmlFor="credit-note-amount" className="text-xs text-muted-foreground">
 							Monto * ($)

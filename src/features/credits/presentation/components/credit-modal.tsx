@@ -12,11 +12,11 @@ import Drawer from "../../../../shared/components/ui/drawer";
 import type { CreditCalculationMethod } from "../../domain/models/credit-calculation-method";
 import { creditCalculationOptions } from "../models/credit-calculation-option";
 import type { CreditModalProps } from "../models/credit-modal-props";
-import { useCreditDrawer } from "../viewmodels/use-credit-drawer";
+import { useDrawerPresence } from "../../../../shared/hooks/use-drawer-presence";
 import { useCreditForm } from "../viewmodels/use-credit-form";
 
 export default function CreditModal({ onClose, onSave }: CreditModalProps) {
-	const { isOpen, handleClose } = useCreditDrawer(onClose);
+	const { isOpen, handleClose } = useDrawerPresence(onClose);
 	const { form, errors, saveError, isSaving, calculation, update, submit } =
 		useCreditForm({ onClose: handleClose, onSave });
 
@@ -40,7 +40,7 @@ export default function CreditModal({ onClose, onSave }: CreditModalProps) {
 				</>
 			}
 		>
-			<div className="grid gap-4 sm:grid-cols-2">
+			<div className="grid gap-4 @sm:grid-cols-2">
 				<TextField
 					wide
 					id="credit-creditor"
@@ -127,7 +127,7 @@ export default function CreditModal({ onClose, onSave }: CreditModalProps) {
 					value={form.notes}
 					onChange={(event) => update({ notes: event.target.value })}
 				/>
-				<div className="flex gap-3 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground sm:col-span-2">
+				<div className="flex gap-3 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground @sm:col-span-2">
 					<Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
 					<p>
 						Cuota mensual:{" "}
@@ -149,7 +149,7 @@ export default function CreditModal({ onClose, onSave }: CreditModalProps) {
 				{saveError && (
 					<p
 						role="alert"
-						className="text-xs text-red-600 sm:col-span-2 dark:text-red-400"
+						className="text-xs text-red-600 @sm:col-span-2 dark:text-red-400"
 					>
 						{saveError}
 					</p>

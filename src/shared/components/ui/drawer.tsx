@@ -31,6 +31,11 @@ export default function Drawer({
 	footer,
 }: DrawerProps) {
 	const panelRef = useRef<HTMLElement>(null);
+	const onCloseRef = useRef(onClose);
+
+	useEffect(() => {
+		onCloseRef.current = onClose;
+	}, [onClose]);
 
 	useEffect(() => {
 		if (!open) return;
@@ -47,7 +52,7 @@ export default function Drawer({
 
 		const handleKeyDown = (event: KeyboardEvent) => {
 			if (event.key === "Escape") {
-				onClose();
+				onCloseRef.current();
 				return;
 			}
 			if (event.key !== "Tab") return;
@@ -59,7 +64,12 @@ export default function Drawer({
 
 			const firstItem = focusable[0];
 			const lastItem = focusable[focusable.length - 1];
-			if (event.shiftKey && document.activeElement === firstItem) {
+			// Si el foco quedó fuera del panel (p. ej. tras quitar un botón), Tab vuelve a entrar.
+			const outside = !panelRef.current?.contains(document.activeElement);
+			if (outside) {
+				event.preventDefault();
+				(event.shiftKey ? lastItem : firstItem).focus();
+			} else if (event.shiftKey && document.activeElement === firstItem) {
 				event.preventDefault();
 				lastItem.focus();
 			} else if (!event.shiftKey && document.activeElement === lastItem) {
@@ -73,7 +83,7 @@ export default function Drawer({
 			window.removeEventListener("keydown", handleKeyDown);
 			if (trigger?.isConnected) trigger.focus();
 		};
-	}, [open, onClose, initialFocus]);
+	}, [open, initialFocus]);
 
 	return (
 		<>

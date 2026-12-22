@@ -63,7 +63,7 @@ export default function ClientPaymentModal(props: ClientPaymentModalProps) {
 						{errors.sale && <p id="client-payment-sale-error" role="alert" className={errorClass}>{errors.sale}</p>}
 					</div>
 
-					<div className="grid gap-4 sm:grid-cols-2">
+					<div className="grid gap-4 @sm:grid-cols-2">
 						<div className="space-y-1">
 							<label htmlFor="client-payment-amount" className="text-xs text-muted-foreground">
 								Monto del abono ($) *
