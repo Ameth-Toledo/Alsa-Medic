@@ -12,6 +12,7 @@ import {
 	YAxis,
 } from "recharts";
 import type { MonthlyFlow } from "../../domain/models/monthly-flow";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 const INCOME_COLOR = "#2A78D6";
 const EXPENSE_COLOR = "#EB6834";
@@ -29,7 +30,7 @@ function FlowTooltip({
 	if (!active || !payload?.length) return null;
 
 	return (
-		<div className="rounded-lg bg-background px-3 py-2 text-xs shadow-lg">
+		<div className="rounded-lg border border-border bg-background px-3 py-2 text-xs shadow-lg">
 			<p className="font-medium text-foreground">{label}</p>
 			{payload.map((entry) => (
 				<p key={String(entry.dataKey ?? entry.name)} className="text-muted-foreground">
@@ -46,7 +47,7 @@ function FlowTooltip({
 export default function MonthlyFlowChart({ flow }: { flow: MonthlyFlow[] }) {
 
 	return (
-		<section className="rounded-xl border border-border bg-background p-5">
+		<section className={cardStyles.panel}>
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
 					<h2 className="text-sm font-semibold text-foreground">Flujo mensual</h2>

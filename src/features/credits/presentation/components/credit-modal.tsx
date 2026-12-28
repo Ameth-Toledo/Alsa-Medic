@@ -7,7 +7,7 @@ import {
 	TextAreaField,
 	TextField,
 } from "../../../../shared/components/kit/form-field";
-import { buttonStyles } from "../../../../shared/components/kit/styles";
+import { buttonStyles, cardStyles } from "../../../../shared/components/kit/styles";
 import Drawer from "../../../../shared/components/ui/drawer";
 import type { CreditCalculationMethod } from "../../domain/models/credit-calculation-method";
 import { creditCalculationOptions } from "../models/credit-calculation-option";
@@ -127,7 +127,7 @@ export default function CreditModal({ onClose, onSave }: CreditModalProps) {
 					value={form.notes}
 					onChange={(event) => update({ notes: event.target.value })}
 				/>
-				<div className="flex gap-3 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground sm:col-span-2">
+				<div className={`${cardStyles.note} flex gap-3 sm:col-span-2`}>
 					<Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
 					<p>
 						Cuota mensual:{" "}

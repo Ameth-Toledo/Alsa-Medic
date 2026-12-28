@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { fieldStyles, iconButtonStyles } from "../../../../shared/components/kit/styles";
+import { cardStyles, fieldStyles, iconButtonStyles } from "../../../../shared/components/kit/styles";
 import type { QuotationLineFieldsProps } from "../models/quotation-line-fields-props";
 
 /** Un producto a cotizar: del inventario o escrito a mano, con cantidad y precio. */
@@ -16,7 +16,7 @@ export default function QuotationLineFields({
 	const id = (field: string) => `quotation-line-${field}-${line.key}`;
 
 	return (
-		<div className="rounded-lg border border-border p-3">
+		<div className={cardStyles.inset}>
 			<div className="grid gap-3 @lg:grid-cols-[minmax(0,1fr)_5.5rem_7rem_auto]">
 				<div className="min-w-0 space-y-1.5 @lg:col-span-1">
 					<label htmlFor={id("product")} className="text-[11px] text-muted-foreground">

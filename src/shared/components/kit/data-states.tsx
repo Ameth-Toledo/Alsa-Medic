@@ -1,5 +1,5 @@
 import { TriangleAlert } from "lucide-react";
-import { buttonStyles } from "./styles";
+import { buttonStyles, cardStyles } from "./styles";
 import type { EmptyStateProps } from "./types/empty-state-props";
 import type { ErrorStateProps } from "./types/error-state-props";
 import type { LoadingStateProps } from "./types/loading-state-props";
@@ -13,7 +13,7 @@ export function LoadingState({ label = "Cargando…" }: LoadingStateProps) {
 					<div key={item} className="h-28 animate-pulse rounded-xl bg-muted" />
 				))}
 			</div>
-			<div className="space-y-3 rounded-xl border border-border p-5">
+			<div className={`${cardStyles.panel} space-y-3`}>
 				{[0, 1, 2, 3].map((item) => (
 					<div key={item} className="h-9 animate-pulse rounded-lg bg-muted" />
 				))}
@@ -27,7 +27,7 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
 	return (
 		<div
 			role="alert"
-			className="flex flex-col items-center gap-3 rounded-xl border border-border p-10 text-center"
+			className={`${cardStyles.panel} flex flex-col items-center gap-3 p-10 text-center`}
 		>
 			<TriangleAlert
 				aria-hidden="true"
@@ -63,7 +63,7 @@ export function EmptyState({
 
 export function NotFoundState({ title, backHref, backLabel }: NotFoundStateProps) {
 	return (
-		<div className="flex flex-col items-center gap-3 rounded-xl border border-border px-4 py-12 text-center">
+		<div className={`${cardStyles.panel} flex flex-col items-center gap-3 py-12 text-center`}>
 			<p className="text-3xl font-bold text-foreground">404</p>
 			<h1 className="text-sm font-semibold text-foreground">{title}</h1>
 			<p className="text-xs text-muted-foreground">

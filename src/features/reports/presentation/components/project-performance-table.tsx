@@ -2,7 +2,7 @@ import { ChartNoAxesCombined } from "lucide-react";
 import { formatResult } from "../../../../core/lib/format-result";
 import { formatAmount } from "../../../../core/lib/format-amount";
 import Badge from "../../../../shared/components/kit/badge";
-import { tableStyles, toneStyles } from "../../../../shared/components/kit/styles";
+import { cardStyles, tableStyles, toneStyles } from "../../../../shared/components/kit/styles";
 import type { ProjectPerformanceTableProps } from "../models/project-performance-table-props";
 
 export default function ProjectPerformanceTable({
@@ -11,7 +11,7 @@ export default function ProjectPerformanceTable({
 	return (
 		<section
 			aria-labelledby="project-performance-title"
-			className="overflow-hidden rounded-xl border border-border bg-background break-inside-avoid"
+			className={`${cardStyles.panelFlush} break-inside-avoid`}
 		>
 			<div className="border-b border-border p-5">
 				<h2

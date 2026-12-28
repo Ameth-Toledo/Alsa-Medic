@@ -19,6 +19,7 @@ import {
 } from "../../../../shared/components/kit/data-states";
 import {
 	buttonStyles,
+	cardStyles,
 	linkStyles,
 	toneStyles,
 } from "../../../../shared/components/kit/styles";
@@ -67,7 +68,7 @@ export default function BankView({ renderTransactionModal }: BankViewProps) {
 
 		return (
 			<>
-				<section className="flex flex-col gap-6 rounded-xl border border-border bg-background p-6 lg:flex-row lg:items-stretch lg:justify-between">
+				<section className={`${cardStyles.panel} flex flex-col gap-6 lg:flex-row lg:items-stretch lg:justify-between`}>
 					<div className="min-w-0 lg:w-72 lg:shrink-0">
 					<div className="flex items-center justify-between gap-2">
 						<h2 className="text-xs text-muted-foreground">
@@ -93,7 +94,7 @@ export default function BankView({ renderTransactionModal }: BankViewProps) {
 					<BalanceTrend trend={data.trend} bars={trend.bars} monthLabel={trend.monthLabel} />
 				</section>
 
-				<div role="note" className="flex gap-3 rounded-xl border border-border bg-muted p-4 text-xs leading-5 text-foreground">
+				<div role="note" className={`${cardStyles.note} flex gap-3 leading-5`}>
 					<Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#2A78D6]" />
 					<p>
 						Esto es <strong>solo tu efectivo</strong>. El dinero que usaste para
@@ -117,8 +118,8 @@ export default function BankView({ renderTransactionModal }: BankViewProps) {
 
 				<CashFlowChart points={chart.points} ticks={chart.ticks} />
 
-				<section className="overflow-hidden rounded-xl border border-border bg-background">
-					<div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
+				<section className={cardStyles.panelFlush}>
+					<div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-5">
 						<h2 className="text-sm font-semibold text-foreground">
 							Movimientos recientes
 						</h2>

@@ -11,7 +11,7 @@ import type { BusinessSettings } from "../../domain/models/business-settings";
 import type { Currency } from "../../domain/models/currency";
 import type { ThemeMode } from "../../domain/models/theme-mode";
 import { applyTheme, loadSettings, saveSettings } from "../viewmodels/use-settings";
-import { fieldStyles } from "../../../../shared/components/kit/styles";
+import { cardStyles, fieldStyles } from "../../../../shared/components/kit/styles";
 
 
 export default function SettingsView() {
@@ -75,7 +75,7 @@ export default function SettingsView() {
 			</div>
 
 			<form onSubmit={handleSubmit} className="space-y-4">
-				<div className="space-y-4 rounded-2xl border border-border bg-muted/30 p-4">
+				<div className={`${cardStyles.group} space-y-4`}>
 					<div className="grid gap-4 sm:grid-cols-2">
 						<div className="space-y-2 sm:col-span-2">
 							<label htmlFor="businessName" className={`block ${fieldStyles.label}`}>
@@ -167,7 +167,7 @@ export default function SettingsView() {
 					</div>
 				</div>
 
-				<div className="space-y-4 rounded-2xl border border-border bg-muted/30 p-4">
+				<div className={`${cardStyles.group} space-y-4`}>
 					<div>
 						<h2 className="text-sm font-semibold text-foreground">Tema</h2>
 						<p className="mt-1 text-xs text-muted-foreground">
@@ -205,7 +205,7 @@ export default function SettingsView() {
 				</div>
 
 				<div className="grid gap-4 lg:grid-cols-2">
-					<div className="rounded-2xl border border-border bg-muted/30 p-4">
+					<div className={cardStyles.group}>
 						<CategoryInput
 							label="Categorías de ingresos"
 							items={settings.incomeCategories}
@@ -213,7 +213,7 @@ export default function SettingsView() {
 							onChange={(items) => update("incomeCategories", items)}
 						/>
 					</div>
-					<div className="rounded-2xl border border-border bg-muted/30 p-4">
+					<div className={cardStyles.group}>
 						<CategoryInput
 							label="Categorías de egresos"
 							items={settings.expenseCategories}

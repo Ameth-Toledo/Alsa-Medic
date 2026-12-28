@@ -1,4 +1,4 @@
-import { toneStyles } from "./styles";
+import { cardStyles, toneStyles } from "./styles";
 import type { SummaryGridProps } from "./types/summary-grid-props";
 import type { SummaryCardProps } from "./types/summary-card-props";
 
@@ -12,11 +12,7 @@ export function SummaryCard({
 }: SummaryCardProps) {
 	return (
 		<article
-			className={`min-w-0 rounded-xl border p-5 ${
-				emphasis
-					? "border-red-500/30 bg-red-500/5"
-					: "border-border bg-background"
-			}`}
+			className={`min-w-0 ${emphasis ? "rounded-xl border border-red-500/30 bg-red-500/5 p-5" : cardStyles.panel}`}
 		>
 			<div className="flex items-center justify-between gap-2">
 				<p className="text-xs text-muted-foreground">{label}</p>

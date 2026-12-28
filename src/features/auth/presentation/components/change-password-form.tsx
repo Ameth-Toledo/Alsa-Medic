@@ -3,6 +3,7 @@
 import { MIN_PASSWORD_LENGTH } from "../../domain/validate-change-password";
 import { useChangePassword } from "../viewmodels/use-change-password";
 import PasswordField from "./password-field";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 /** Cambio de contraseña del usuario con la sesión abierta. */
 export default function ChangePasswordForm() {
@@ -12,7 +13,7 @@ export default function ChangePasswordForm() {
 		<form
 			onSubmit={submit}
 			noValidate
-			className="space-y-4 rounded-2xl border border-border bg-muted/30 p-4"
+			className={`${cardStyles.group} space-y-4`}
 			aria-labelledby="change-password-title"
 		>
 			<div>

@@ -10,7 +10,7 @@ import type { Sale } from "../../domain/models/sale";
 import { creditNoteReasons } from "../../domain/models/credit-note-reason";
 import { getSaleBalance, roundMoney } from "../../domain/sale-status-rules";
 import type { RegisterPaymentResult } from "../models/register-payment-result";
-import { buttonStyles, fieldStyles } from "../../../../shared/components/kit/styles";
+import { buttonStyles, cardStyles, fieldStyles } from "../../../../shared/components/kit/styles";
 
 interface RegisterCreditNoteModalProps {
 	open: boolean;
@@ -195,7 +195,7 @@ export default function RegisterCreditNoteModal({
 					/>
 				</div>
 
-				<div className="flex gap-2 rounded-lg bg-muted/40 p-3 text-[11px] leading-5 text-muted-foreground">
+				<div className={`${cardStyles.note} flex gap-2 leading-5`}>
 					<Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
 					<p>
 						Una nota de crédito reduce la deuda del cliente sin registrarse como ingreso
