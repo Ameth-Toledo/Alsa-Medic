@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const transitionMs = 300;
 
-export function useCreditDrawer(onClose: () => void) {
+/** Monta el panel lateral con animación de entrada y de salida; `close(after)` espera la transición. */
+export function useDrawerPresence(onClose: () => void) {
 	const [isOpen, setIsOpen] = useState(false);
 	const onCloseRef = useRef(onClose);
 	const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);

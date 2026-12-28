@@ -11,7 +11,7 @@ function Field({
 	children,
 }: FieldWrapperProps) {
 	return (
-		<div className={`min-w-0 space-y-1 ${wide ? "sm:col-span-2" : ""}`}>
+		<div className={`min-w-0 space-y-1 ${wide ? "@sm:col-span-2" : ""}`}>
 			<label className="block space-y-1">
 				<span className={fieldStyles.label}>{label}</span>
 				{children}

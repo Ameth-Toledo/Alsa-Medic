@@ -42,7 +42,7 @@ export default function ClientModal(props: ClientModalProps) {
 				</>
 			}
 		>
-			<div className="grid gap-4 sm:grid-cols-2">
+			<div className="grid gap-4 @sm:grid-cols-2">
 				<TextField
 					wide
 					id="client-name"
@@ -97,7 +97,7 @@ export default function ClientModal(props: ClientModalProps) {
 				{saveError && (
 					<p
 						role="alert"
-						className="text-xs text-red-600 sm:col-span-2 dark:text-red-400"
+						className="text-xs text-red-600 @sm:col-span-2 dark:text-red-400"
 					>
 						{saveError}
 					</p>
