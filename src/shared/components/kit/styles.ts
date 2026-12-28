@@ -7,6 +7,16 @@ export const buttonStyles = {
 	danger: `${buttonBase} bg-red-700 text-white hover:bg-red-800`,
 };
 
+/** Cabecera, pie y capa de fondo comunes de los diálogos (Modal y Drawer). */
+export const dialogStyles = {
+	header: "flex shrink-0 items-start justify-between gap-4 border-b border-border p-5",
+	title: "text-sm font-semibold text-foreground",
+	subtitle: "mt-1 break-words text-xs text-muted-foreground",
+	footer: "flex shrink-0 flex-wrap justify-end gap-2 border-t border-border px-5 py-4",
+	backdrop: "bg-black/50",
+	surface: "bg-background shadow-xl",
+};
+
 /** Campos de formulario: un solo alto, borde, foco y mensaje de error. */
 export const fieldStyles = {
 	control:
