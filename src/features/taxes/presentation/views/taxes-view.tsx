@@ -15,7 +15,7 @@ import {
 	LoadingState,
 } from "../../../../shared/components/kit/data-states";
 import SegmentedControl from "../../../../shared/components/kit/segmented-control";
-import { buttonStyles } from "../../../../shared/components/kit/styles";
+import { buttonStyles, cardStyles } from "../../../../shared/components/kit/styles";
 import { SummaryGrid } from "../../../../shared/components/kit/summary-card";
 import ViewHeader from "../../../../shared/components/kit/view-header";
 import TaxesTable from "../components/taxes-table";
@@ -75,7 +75,7 @@ export default function TaxesView() {
 					]}
 				/>
 
-				<div className="rounded-xl border border-border bg-background p-4">
+				<div className={cardStyles.panel}>
 					<div className="flex flex-wrap items-center justify-between gap-3">
 						<SegmentedControl
 							label="Periodo"
@@ -98,7 +98,7 @@ export default function TaxesView() {
 					</div>
 				</div>
 
-				<div className="overflow-hidden rounded-xl border border-border bg-background">
+				<div className={cardStyles.panelFlush}>
 					{purchases.length === 0 ? (
 						<EmptyState
 							Icon={ReceiptText}

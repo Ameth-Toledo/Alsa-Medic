@@ -5,7 +5,7 @@ import type { QuotationLinesTableProps } from "../models/quotation-lines-table-p
 export default function QuotationLinesTable({ lines, totals, ivaRate }: QuotationLinesTableProps) {
 	const footRow = "border-t border-border";
 	return (
-		<div className="overflow-x-auto">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Conceptos de la cotización">
 			<table className={`${tableStyles.table} min-w-[560px]`}>
 				<thead className={tableStyles.head}>
 					<tr className={tableStyles.headRow}>
@@ -19,7 +19,7 @@ export default function QuotationLinesTable({ lines, totals, ivaRate }: Quotatio
 					{lines.map((line, index) => (
 						<tr key={`${index}-${line.description}`} className={tableStyles.row}>
 							{/* La descripción puede ocupar varias líneas. */}
-							<td className="min-w-[16rem] whitespace-pre-line break-words px-3 py-2.5 align-top text-foreground">
+							<td className="min-w-[16rem] whitespace-pre-line break-words px-3 py-3 align-top text-foreground">
 								{line.description}
 							</td>
 							<td className={`${tableStyles.td} ${tableStyles.amount} align-top text-muted-foreground`}>

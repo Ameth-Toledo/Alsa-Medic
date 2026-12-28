@@ -3,9 +3,9 @@
 import { formatAmount } from "@/core/lib/format-amount";
 import Drawer from "@/shared/components/ui/drawer";
 import type { NewSaleModalProps } from "../models/new-sale-modal-props";
-import { saleErrorClass, saleInputClass } from "../models/sale-form-styles";
 import { useNewSaleForm } from "../viewmodels/use-new-sale-form";
 import SaleConceptLine from "./sale-concept-line";
+import { buttonStyles, fieldStyles } from "../../../../shared/components/kit/styles";
 
 export default function NewSaleModal(props: NewSaleModalProps) {
 	const { open, onClose } = props;
@@ -30,14 +30,14 @@ export default function NewSaleModal(props: NewSaleModalProps) {
 					<button
 						type="button"
 						onClick={onClose}
-						className="rounded-lg border border-border px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						className={buttonStyles.secondary}
 					>
 						Cancelar
 					</button>
 					<button
 						type="submit"
 						disabled={sale.isSaving || sale.total < sale.applied}
-						className="rounded-lg bg-[#D5FF66] px-4 py-2 text-xs font-medium text-[#0a0a0a] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+						className={buttonStyles.primary}
 					>
 						{sale.isSaving ? "Guardando…" : props.sale ? "✓ Guardar cambios" : "✓ Crear venta"}
 					</button>
@@ -76,7 +76,7 @@ export default function NewSaleModal(props: NewSaleModalProps) {
 						value={form.client}
 						onChange={(event) => sale.update({ client: event.target.value })}
 						aria-invalid={Boolean(errors.client)}
-						className={saleInputClass}
+						className={fieldStyles.control}
 					>
 						<option value="">— Selecciona —</option>
 						{sale.clients.map((item) => (
@@ -85,7 +85,7 @@ export default function NewSaleModal(props: NewSaleModalProps) {
 							</option>
 						))}
 					</select>
-					{errors.client && <p className={saleErrorClass}>{errors.client}</p>}
+					{errors.client && <p className={fieldStyles.error}>{errors.client}</p>}
 				</div>
 
 				<div className="space-y-1">
@@ -96,7 +96,7 @@ export default function NewSaleModal(props: NewSaleModalProps) {
 						id="sale-project"
 						value={form.project}
 						onChange={(event) => sale.update({ project: event.target.value })}
-						className={saleInputClass}
+						className={fieldStyles.control}
 					>
 						<option value="">— Sin proyecto —</option>
 						{sale.projectOptions.map((item) => (
@@ -117,9 +117,9 @@ export default function NewSaleModal(props: NewSaleModalProps) {
 						value={form.date}
 						onChange={(event) => sale.update({ date: event.target.value })}
 						aria-invalid={Boolean(errors.date)}
-						className={saleInputClass}
+						className={fieldStyles.control}
 					/>
-					{errors.date && <p className={saleErrorClass}>{errors.date}</p>}
+					{errors.date && <p className={fieldStyles.error}>{errors.date}</p>}
 				</div>
 
 				<div className="space-y-1">
@@ -131,7 +131,7 @@ export default function NewSaleModal(props: NewSaleModalProps) {
 						type="text"
 						value={props.sale?.folio ?? "Automático"}
 						readOnly
-						className={`${saleInputClass} text-muted-foreground`}
+						className={`${fieldStyles.control} text-muted-foreground`}
 					/>
 				</div>
 			</div>
@@ -148,7 +148,7 @@ export default function NewSaleModal(props: NewSaleModalProps) {
 					</button>
 				</div>
 
-				{errors.concepts && <p className={saleErrorClass}>{errors.concepts}</p>}
+				{errors.concepts && <p className={fieldStyles.error}>{errors.concepts}</p>}
 
 				{form.lines.map((line, index) => (
 					<SaleConceptLine
@@ -174,7 +174,7 @@ export default function NewSaleModal(props: NewSaleModalProps) {
 					onChange={(event) => sale.update({ notes: event.target.value })}
 					placeholder="Observaciones de la venta…"
 					rows={3}
-					className={`${saleInputClass} h-auto py-2`}
+					className={`${fieldStyles.control} ${fieldStyles.area}`}
 				/>
 			</div>
 

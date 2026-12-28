@@ -7,10 +7,10 @@ import type { ClientStatementEntry } from "../../domain/models/client-statement-
 /** Estado de cuenta con saldo corrido: cargo (venta), abono y saldo después de cada movimiento. */
 export default function ClientStatementTable({ entries }: { entries: ClientStatementEntry[] }) {
 	return (
-		<div className="max-h-[32rem] overflow-auto" tabIndex={0} role="region" aria-label="Estado de cuenta con saldo corrido">
+		<div className={`max-h-[32rem] overflow-auto ${tableStyles.scroll}`} tabIndex={0} role="region" aria-label="Estado de cuenta con saldo corrido">
 			<table className={`${tableStyles.table} min-w-[640px]`}>
 				<caption className="sr-only">Estado de cuenta con saldo corrido</caption>
-				<thead className={`${tableStyles.head} sticky top-0 z-10 bg-background`}>
+				<thead className={tableStyles.headSticky}>
 					<tr className={tableStyles.headRow}>
 						<th scope="col" className={tableStyles.th}>Fecha</th>
 						<th scope="col" className={tableStyles.th}>Venta</th>

@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import type { RevenueMixCategory } from "../../domain/models/revenue-mix-category";
 import type { RevenueMixItem } from "../../domain/models/revenue-mix-item";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 const MIX_COLORS: Record<RevenueMixCategory, string> = {
 	Productos: "#2A78D6",
@@ -22,7 +23,7 @@ function MixTooltip({ active, payload }: TooltipContentProps) {
 	const entry = payload[0];
 
 	return (
-		<div className="rounded-lg bg-background px-3 py-2 text-xs shadow-lg">
+		<div className="rounded-lg border border-border bg-background px-3 py-2 text-xs shadow-lg">
 			<p className="font-medium text-foreground">{entry.name}</p>
 			<p className="text-muted-foreground">
 				<span className="font-medium text-foreground">{String(entry.value)}%</span>
@@ -34,7 +35,7 @@ function MixTooltip({ active, payload }: TooltipContentProps) {
 export default function RevenueMixChart({ mix }: { mix: RevenueMixItem[] }) {
 
 	return (
-		<section className="rounded-xl border border-border bg-background p-5">
+		<section className={cardStyles.panel}>
 			<div>
 				<h2 className="text-sm font-semibold text-foreground">
 					Composición de ventas

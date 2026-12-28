@@ -1,11 +1,10 @@
 import DownloadButton from "../../../../shared/components/kit/download-button";
 import SegmentedControl from "../../../../shared/components/kit/segmented-control";
-import { linkStyles } from "../../../../shared/components/kit/styles";
+import { fieldStyles, linkStyles } from "../../../../shared/components/kit/styles";
 import { ledgerPeriodOptions, ledgerTypeOptions } from "../models/ledger-filter-options";
 import type { LedgerFiltersProps } from "../models/ledger-filters-props";
 
-const selectStyles =
-	"h-9 min-w-40 max-w-full flex-1 rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none";
+const selectStyles = `${fieldStyles.control} min-w-40 max-w-full flex-1 sm:w-auto sm:flex-none`;
 
 export default function LedgerFilters({
 	filters,

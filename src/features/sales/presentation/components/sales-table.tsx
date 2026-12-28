@@ -15,20 +15,20 @@ const actionButton =
 
 export default function SalesTable({ sales }: SalesTableProps) {
 	return (
-		<div className="overflow-x-auto">
-			<table className="w-full min-w-[960px] text-left text-xs">
-				<thead className="text-muted-foreground">
-					<tr className="border-b border-border">
-						<th className="py-2 pr-4 font-medium">Folio</th>
-						<th className="py-2 pr-4 font-medium">Cotización</th>
-						<th className="py-2 pr-4 font-medium">Fecha</th>
-						<th className="py-2 pr-4 font-medium">Cliente</th>
-						<th className="py-2 pr-4 font-medium">Proyecto</th>
-						<th className="py-2 pl-4 text-right font-medium">Total</th>
-						<th className="py-2 pl-4 text-right font-medium">Abonado</th>
-						<th className="py-2 pl-4 text-right font-medium">Saldo</th>
-						<th className="py-2 pl-4 font-medium">Estado</th>
-						<th className="py-2 pl-4 text-right font-medium">Acciones</th>
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Ventas">
+			<table className={`${tableStyles.table} min-w-[960px]`}>
+				<thead className={tableStyles.head}>
+					<tr className={tableStyles.headRow}>
+						<th scope="col" className={tableStyles.th}>Folio</th>
+						<th scope="col" className={tableStyles.th}>Cotización</th>
+						<th scope="col" className={tableStyles.th}>Fecha</th>
+						<th scope="col" className={tableStyles.th}>Cliente</th>
+						<th scope="col" className={tableStyles.th}>Proyecto</th>
+						<th scope="col" className={`${tableStyles.th} text-right`}>Total</th>
+						<th scope="col" className={`${tableStyles.th} text-right`}>Abonado</th>
+						<th scope="col" className={`${tableStyles.th} text-right`}>Saldo</th>
+						<th scope="col" className={tableStyles.th}>Estado</th>
+						<th scope="col" className={`${tableStyles.th} text-right`}>Acciones</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -37,33 +37,33 @@ export default function SalesTable({ sales }: SalesTableProps) {
 
 						return (
 							// Toda la fila abre el detalle, igual que en Proyectos y Proveedores.
-							<tr key={sale.folio} className={`${tableStyles.clickableRow} cursor-pointer`}>
-								<td className="py-3 pr-4">
+							<tr key={sale.folio} className={tableStyles.clickableRow}>
+								<td className={tableStyles.td}>
 									<a href={getSaleHref(sale.folio)} className={tableStyles.stretchedLink}>
 										{sale.folio}
 									</a>
 								</td>
-								<td className="py-3 pr-4 text-muted-foreground">
+								<td className={`${tableStyles.td} text-muted-foreground`}>
 									{sale.quotationFolio ?? "—"}
 								</td>
-								<td className="py-3 pr-4 text-muted-foreground">
+								<td className={`${tableStyles.td} text-muted-foreground`}>
 									{formatSaleDate(sale.date)}
 								</td>
-								<td className="py-3 pr-4 text-foreground">{sale.client}</td>
-								<td className="py-3 pr-4">
+								<td className={`${tableStyles.td} text-foreground`}>{sale.client}</td>
+								<td className={tableStyles.td}>
 									{sale.project ? (
-										<span className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
+										<span className={tableStyles.chip}>
 											{sale.project}
 										</span>
 									) : (
 										<span className="text-muted-foreground">—</span>
 									)}
 								</td>
-								<td className="whitespace-nowrap py-3 pl-4 text-right font-medium text-foreground">
+								<td className={`${tableStyles.td} whitespace-nowrap text-right font-medium text-foreground`}>
 									{formatAmount(sale.total)}
 								</td>
 								<td
-									className={`whitespace-nowrap py-3 pl-4 text-right font-medium ${
+									className={`${tableStyles.td} ${tableStyles.amount} font-medium ${
 										sale.paid > 0
 											? "text-emerald-600 dark:text-emerald-400"
 											: "text-muted-foreground"
@@ -72,7 +72,7 @@ export default function SalesTable({ sales }: SalesTableProps) {
 									{formatAmount(sale.paid)}
 								</td>
 								<td
-									className={`whitespace-nowrap py-3 pl-4 text-right font-medium ${
+									className={`${tableStyles.td} ${tableStyles.amount} font-medium ${
 										balance > 0
 											? "text-red-600 dark:text-red-400"
 											: "text-muted-foreground"
@@ -80,10 +80,10 @@ export default function SalesTable({ sales }: SalesTableProps) {
 								>
 									{formatAmount(balance)}
 								</td>
-								<td className="py-3 pl-4">
+								<td className={tableStyles.td}>
 									<SaleStatusBadge status={getSaleStatus(sale)} />
 								</td>
-								<td className="py-3 pl-4 text-right">
+								<td className={`${tableStyles.td} text-right`}>
 									<a
 										href={getSaleHref(sale.folio)}
 										aria-label={`Ver detalle de ${sale.folio}`}

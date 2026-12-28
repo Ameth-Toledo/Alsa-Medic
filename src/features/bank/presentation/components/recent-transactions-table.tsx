@@ -8,7 +8,7 @@ export default function RecentTransactionsTable({
 	movements,
 }: RecentTransactionsTableProps) {
 	return (
-		<div className="overflow-x-auto">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Movimientos recientes">
 			<table className={`${tableStyles.table} min-w-[640px]`}>
 				<thead className={tableStyles.head}>
 					<tr className={tableStyles.headRow}>
