@@ -25,6 +25,7 @@ import SaleStatusBadge from "../components/sale-status-badge";
 import { formatSaleLongDate } from "../format-sale-date";
 import { useSaleDetail } from "../viewmodels/use-sale-detail";
 import { useSaleDocuments } from "../viewmodels/use-sale-documents";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 const primaryButton =
 	"inline-flex items-center justify-center gap-2 rounded-lg bg-[#D5FF66] px-4 py-2 text-xs font-medium text-[#0a0a0a] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
@@ -79,18 +80,18 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 			</a>
 
 			{isLoading ? (
-				<div className="rounded-xl border border-border bg-background p-5 text-xs text-muted-foreground">
+				<div className={`${cardStyles.panel} text-xs text-muted-foreground`}>
 					Cargando venta…
 				</div>
 			) : error ? (
-				<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-5 text-xs">
+				<div className={`${cardStyles.panel} flex flex-wrap items-center justify-between gap-3 text-xs`}>
 					<p className="text-red-600 dark:text-red-400">{error}</p>
 					<button type="button" onClick={retry} className={secondaryButton}>
 						Reintentar
 					</button>
 				</div>
 			) : notFound || !sale ? (
-				<div className="rounded-xl border border-border bg-background p-8 text-center">
+				<div className={`${cardStyles.panel} text-center`}>
 					<h1 className="text-sm font-semibold text-foreground">Venta no encontrada</h1>
 					<p className="mt-2 text-xs text-muted-foreground">
 						La venta {detailFolio || "solicitada"} no existe o fue eliminada.
@@ -172,7 +173,7 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 					</div>
 
 					<div className="space-y-6">
-						<div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-border bg-background p-5">
+						<div className={`${cardStyles.panel} flex flex-wrap items-end justify-between gap-3`}>
 							<div>
 								<p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
 									Cliente
@@ -186,7 +187,7 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 							</p>
 						</div>
 						<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
-							<section className="min-w-0 rounded-xl border border-border bg-background">
+							<section className={`${cardStyles.panelFlush} min-w-0`}>
 								<div className="border-b border-border p-5">
 									<h2 className="text-sm font-semibold text-foreground">Conceptos</h2>
 									<p className="mt-1 text-xs text-muted-foreground">
@@ -207,7 +208,7 @@ export default function SaleDetailView({ folio = "" }: { folio?: string }) {
 							</div>
 						</div>
 
-						<section className="rounded-xl border border-border bg-background p-5">
+						<section className={cardStyles.panel}>
 							<h2 className="text-sm font-semibold text-foreground">
 								Historial de abonos
 							</h2>

@@ -1,6 +1,6 @@
 import { Pencil } from "lucide-react";
 import { formatAmount } from "@/core/lib/format-amount";
-import { iconButtonStyles } from "@/shared/components/kit/styles";
+import { cardStyles, iconButtonStyles } from "@/shared/components/kit/styles";
 import type { SalePayment } from "../../domain/models/sale-payment";
 import { formatSaleDate } from "../format-sale-date";
 
@@ -23,7 +23,7 @@ export default function SalePaymentHistory({ payments, onEdit }: SalePaymentHist
 			{payments.map((payment) => (
 				<div
 					key={payment.id}
-					className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-border p-3"
+					className={`${cardStyles.inset} flex flex-wrap items-start justify-between gap-3`}
 				>
 					<div className="min-w-0 space-y-1">
 						<p className="text-xs font-medium text-foreground">

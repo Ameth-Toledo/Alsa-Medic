@@ -6,7 +6,7 @@ import type { ProjectSalesTableProps } from "../models/project-sales-table-props
 
 export default function ProjectSalesTable({ sales }: ProjectSalesTableProps) {
 	return (
-		<div className="overflow-x-auto">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Ventas del proyecto">
 			<table className={`${tableStyles.table} min-w-[640px]`}>
 				<thead className={tableStyles.head}>
 					<tr className={tableStyles.headRow}>

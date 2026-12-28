@@ -6,7 +6,7 @@ import {
 	Scale,
 } from "lucide-react";
 import { formatAmount } from "../../../../core/lib/format-amount";
-import { toneStyles } from "../../../../shared/components/kit/styles";
+import { cardStyles, toneStyles } from "../../../../shared/components/kit/styles";
 import type { Tone } from "../../../../shared/components/kit/types/tone";
 import { formatResult } from "../../../../core/lib/format-result";
 import { formatMargin } from "../lib/format-margin";
@@ -22,7 +22,7 @@ interface MetricProps {
 
 function Metric({ label, value, detail, Icon, tone }: MetricProps) {
 	return (
-		<div className="rounded-lg border border-border p-4">
+		<div className={cardStyles.inset}>
 			<div className="flex items-center justify-between gap-2">
 				<p className="text-xs text-muted-foreground">{label}</p>
 				<Icon aria-hidden="true" className="size-4 text-muted-foreground" />
@@ -43,7 +43,7 @@ export default function IncomeStatementSection({
 	return (
 		<section
 			aria-labelledby="income-statement-title"
-			className="break-inside-avoid rounded-xl border border-border bg-background p-5"
+			className={`${cardStyles.panel} break-inside-avoid`}
 		>
 			<div>
 				<h2

@@ -2,6 +2,7 @@ import { formatAmount } from "@/core/lib/format-amount";
 import { DollarSign } from "lucide-react";
 import type { Sale } from "../../domain/models/sale";
 import { getSaleBalance, getSaleCredit, getSaleProgress } from "../../domain/sale-status-rules";
+import { cardStyles } from "../../../../shared/components/kit/styles";
 
 interface SaleBalancePanelProps {
 	sale: Sale;
@@ -19,7 +20,7 @@ export default function SaleBalancePanel({
 	const progress = getSaleProgress(sale);
 
 	return (
-		<section className="rounded-xl border border-border bg-background p-5">
+		<section className={cardStyles.panel}>
 			<p className="text-xs text-muted-foreground">Saldo pendiente</p>
 			<p
 				className={`mt-2 text-2xl font-semibold tabular-nums ${

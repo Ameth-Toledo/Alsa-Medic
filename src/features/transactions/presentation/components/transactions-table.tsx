@@ -16,7 +16,7 @@ export default function TransactionsTable({
 	onDelete,
 }: TransactionsTableProps) {
 	return (
-		<div className="overflow-x-auto">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Ingresos y egresos">
 			<table className={`${tableStyles.table} min-w-[1060px]`}>
 				<thead className={tableStyles.head}>
 					<tr className={tableStyles.headRow}>
@@ -45,7 +45,7 @@ export default function TransactionsTable({
 										{isIncome ? "↑ Ingreso" : "↓ Egreso"}
 									</Badge>
 								</td>
-								<td className="min-w-52 max-w-72 break-words px-3 py-2.5 align-middle font-semibold text-foreground">
+								<td className="min-w-52 max-w-72 break-words px-3 py-3 align-middle font-semibold text-foreground">
 									{item.concept}
 									{item.automatic && (
 										<span className="ml-2 rounded border border-border px-1 text-[10px] font-normal text-muted-foreground">

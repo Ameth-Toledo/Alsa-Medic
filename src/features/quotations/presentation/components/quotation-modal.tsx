@@ -7,11 +7,10 @@ import {
 	TextAreaField,
 	TextField,
 } from "../../../../shared/components/kit/form-field";
-import { buttonStyles } from "../../../../shared/components/kit/styles";
+import { buttonStyles, fieldStyles } from "../../../../shared/components/kit/styles";
 import Drawer from "../../../../shared/components/ui/drawer";
 import type { QuotationStatus } from "../../domain/models/quotation-status";
 import type { QuotationModalProps } from "../models/quotation-modal-props";
-import { quotationErrorClass } from "../models/quotation-form-styles";
 import { useQuotationForm } from "../viewmodels/use-quotation-form";
 import QuotationLineFields from "./quotation-line-fields";
 
@@ -131,7 +130,7 @@ export default function QuotationModal(props: QuotationModalProps) {
 					</button>
 				</div>
 				{errors.lines && (
-					<p role="alert" className={quotationErrorClass}>{errors.lines}</p>
+					<p role="alert" className={fieldStyles.error}>{errors.lines}</p>
 				)}
 				{form.lines.map((line, index) => (
 					<QuotationLineFields

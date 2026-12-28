@@ -6,7 +6,7 @@ import {
 	TextAreaField,
 	TextField,
 } from "../../../../shared/components/kit/form-field";
-import { buttonStyles } from "../../../../shared/components/kit/styles";
+import { buttonStyles, cardStyles } from "../../../../shared/components/kit/styles";
 import Drawer from "../../../../shared/components/ui/drawer";
 import type { CreditPaymentMethod } from "../../domain/models/credit-payment-method";
 import { creditPaymentMethods } from "../../domain/models/credit-payment-method";
@@ -91,7 +91,7 @@ export default function CreditPaymentModal({
 					value={form.note}
 					onChange={(event) => update({ note: event.target.value })}
 				/>
-				<div className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground sm:col-span-2">
+				<div className={`${cardStyles.note} sm:col-span-2`}>
 					Saldo pendiente:{" "}
 					<strong className="text-foreground">{formatAmount(balance)}</strong> ·
 					Capital:{" "}

@@ -15,7 +15,7 @@ export default function SupplierMovementsTable({
 	onDelete,
 }: SupplierMovementsTableProps) {
 	return (
-		<div className="overflow-x-auto">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Movimientos del proveedor">
 			<table className={`${tableStyles.table} min-w-[640px]`}>
 				<thead className={tableStyles.head}>
 					<tr className={tableStyles.headRow}>
@@ -44,7 +44,7 @@ export default function SupplierMovementsTable({
 										{isPurchase ? "Compra" : "Pago"}
 									</Badge>
 								</td>
-								<td className="min-w-56 max-w-80 break-words px-3 py-2.5 align-middle text-foreground">
+								<td className="min-w-56 max-w-80 break-words px-3 py-3 align-middle text-foreground">
 									{detail}
 									<span className="block text-[11px] text-muted-foreground">
 										{note}

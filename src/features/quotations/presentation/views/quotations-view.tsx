@@ -10,7 +10,7 @@ import {
 import DownloadButton from "../../../../shared/components/kit/download-button";
 import SearchField from "../../../../shared/components/kit/search-field";
 import SegmentedControl from "../../../../shared/components/kit/segmented-control";
-import { buttonStyles } from "../../../../shared/components/kit/styles";
+import { buttonStyles, cardStyles } from "../../../../shared/components/kit/styles";
 import { SummaryGrid } from "../../../../shared/components/kit/summary-card";
 import ViewHeader from "../../../../shared/components/kit/view-header";
 import { quotationStatusFilters } from "../../domain/models/quotation-status-filter";
@@ -69,7 +69,7 @@ export default function QuotationsView() {
 					]}
 				/>
 
-				<div className="overflow-hidden rounded-xl border border-border bg-background">
+				<div className={cardStyles.panelFlush}>
 					{!view.hasQuotations ? (
 						<EmptyState
 							Icon={FileText}
