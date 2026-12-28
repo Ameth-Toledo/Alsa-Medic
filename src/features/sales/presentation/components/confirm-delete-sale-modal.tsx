@@ -1,5 +1,6 @@
 import type { Sale } from "../../domain/models/sale";
 import SalesModal from "./sales-modal";
+import { buttonStyles } from "../../../../shared/components/kit/styles";
 
 interface ConfirmDeleteSaleModalProps {
 	open: boolean;
@@ -35,7 +36,7 @@ export default function ConfirmDeleteSaleModal({
 					<button
 						type="button"
 						onClick={onClose}
-						className="rounded-lg border border-border px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						className={buttonStyles.secondary}
 					>
 						Cancelar
 					</button>

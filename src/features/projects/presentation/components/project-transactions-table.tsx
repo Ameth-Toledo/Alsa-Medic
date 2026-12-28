@@ -6,7 +6,7 @@ import type { ProjectTransactionsTableProps } from "../models/project-transactio
 
 export default function ProjectTransactionsTable({ transactions }: ProjectTransactionsTableProps) {
 	return (
-		<div className="overflow-x-auto">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Movimientos del proyecto">
 			<table className={`${tableStyles.table} min-w-[560px]`}>
 				<thead className={tableStyles.head}>
 					<tr className={tableStyles.headRow}>

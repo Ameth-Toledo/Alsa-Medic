@@ -7,7 +7,7 @@ export default function InventoryMovementsTable({
 	rows,
 }: InventoryMovementsTableProps) {
 	return (
-		<div className="overflow-x-auto">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Movimientos de inventario">
 			<table className={`${tableStyles.table} min-w-[860px]`}>
 				<thead className={tableStyles.head}>
 					<tr className={tableStyles.headRow}>

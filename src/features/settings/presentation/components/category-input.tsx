@@ -2,6 +2,7 @@
 
 import { Plus, X } from "lucide-react";
 import { useId, useState } from "react";
+import { buttonStyles, fieldStyles } from "../../../../shared/components/kit/styles";
 
 export interface CategoryInputProps {
 	label: string;
@@ -67,12 +68,12 @@ export default function CategoryInput({
 							add();
 						}
 					}}
-					className="min-h-10 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+					className={`${fieldStyles.control} min-w-0 flex-1`}
 				/>
 				<button
 					type="button"
 					onClick={add}
-					className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl border border-border px-3 text-xs font-medium text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+					className={`${buttonStyles.secondary} gap-1 px-3`}
 				>
 					<Plus aria-hidden="true" className="size-3.5" />
 					Agregar

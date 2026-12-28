@@ -1,14 +1,8 @@
+import { fieldStyles } from "./styles";
 import type { FieldWrapperProps } from "./types/field-wrapper-props";
 import type { SelectFieldProps } from "./types/select-field-props";
 import type { TextAreaFieldProps } from "./types/text-area-field-props";
 import type { TextFieldProps } from "./types/text-field-props";
-
-const controlStyles =
-	"w-full rounded-lg border bg-background px-3 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:bg-muted";
-
-function borderFor(error?: string) {
-	return error ? "border-red-500" : "border-border";
-}
 
 function Field({
 	label,
@@ -19,11 +13,11 @@ function Field({
 	return (
 		<div className={`min-w-0 space-y-1 ${wide ? "sm:col-span-2" : ""}`}>
 			<label className="block space-y-1">
-				<span className="text-xs text-muted-foreground">{label}</span>
+				<span className={fieldStyles.label}>{label}</span>
 				{children}
 			</label>
 			{error && (
-				<p role="alert" className="text-[11px] text-red-600 dark:text-red-400">
+				<p role="alert" className={fieldStyles.error}>
 					{error}
 				</p>
 			)}
@@ -42,7 +36,7 @@ export function TextField({
 			<input
 				{...props}
 				aria-invalid={Boolean(error)}
-				className={`${controlStyles} ${borderFor(error)} h-9`}
+				className={fieldStyles.control}
 			/>
 		</Field>
 	);
@@ -60,7 +54,7 @@ export function SelectField({
 			<select
 				{...props}
 				aria-invalid={Boolean(error)}
-				className={`${controlStyles} ${borderFor(error)} h-9`}
+				className={fieldStyles.control}
 			>
 				{children}
 			</select>
@@ -80,7 +74,7 @@ export function TextAreaField({
 				rows={3}
 				{...props}
 				aria-invalid={Boolean(error)}
-				className={`${controlStyles} ${borderFor(error)} py-2`}
+				className={`${fieldStyles.control} ${fieldStyles.area}`}
 			/>
 		</Field>
 	);

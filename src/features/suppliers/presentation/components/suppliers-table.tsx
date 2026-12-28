@@ -11,7 +11,7 @@ import type { SuppliersTableProps } from "../models/suppliers-table-props";
 
 export default function SuppliersTable({ rows, onEdit }: SuppliersTableProps) {
 	return (
-		<div className="overflow-x-auto">
+		<div className={tableStyles.scroll} tabIndex={0} role="region" aria-label="Proveedores">
 			<table className={`${tableStyles.table} min-w-[900px]`}>
 				<thead className={tableStyles.head}>
 					<tr className={tableStyles.headRow}>
